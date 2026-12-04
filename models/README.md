@@ -127,3 +127,24 @@ The pair test above asked the model for one word. A seat has to run the check it
 What changes: the 1.5B is out as the Checker seat. It took Builder's word and invented the evidence, which is the failure the Checker mandate exists to stop. Checker seat for kick-off: Laguna XS 2.1, same `opencode.json` as the Builder seat. The local 1.5B stays only as the one-word pair result above.
 
 Gotcha: an OpenCode `HOME` used by an earlier run against the local provider hung every later run for 300 s with no output; a fresh `HOME` per seat ran in seconds. Each seat gets its own `HOME`.
+
+## Planner as a coding-agent seat, measured 4 Dec 2026 (night)
+
+Same seat config as Builder and Checker: OpenCode 1.18.30, `nim/poolside/laguna-xs-2.1` on the NVIDIA API Catalog, a fresh `HOME` per run, `OPENCODE_DISABLE_CLAUDE_CODE=1`, an empty folder with only `opencode.json`. Prompt: the text of `mandates/planner.md` plus one room message from the person. Two jobs:
+
+- Job A, check stated: add `is_even(n)` to `mathx.py`, then `is_odd(n)` built on it; "Check for both: `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7."
+- Job B, no check: "Make the CSV export faster."
+
+| Mandate | Job A: items carry the whole check | Job A: @Builder with item 1 only | Job B: asks for the check and stops |
+| --- | --- | --- | --- |
+| As of 35664da | 0 of 1 (item 1 kept only 0 and 1) | 1 of 1 | 1 of 2 (the other run invented 5 items, profiling included, and sent Builder to benchmark) |
+| + "copied word for word, every case" | 3 of 3 | 2 of 3 (one run added a third item and no handoff) | not run on this version |
+| + step 0, "look for the check first" | 2 of 2 | 1 of 2 (one run listed the items and stopped) | 3 of 3 |
+
+Every run took 2 to 5 s and left the folder with only `opencode.json`: the Planner wrote no product file in any run. One run called `ls` once, a read.
+
+What changed in `mandates/planner.md`: the check goes into every item word for word, and a job with no check gets one question and no work items before anything else. Both rules are generic: they name no task, file or endpoint.
+
+Still open: the handoff to Builder was missing in 2 of the 5 Job A runs on the new mandate. In a BAND room a missing @mention stalls the factory, so this is the next thing to measure, inside the room.
+
+Gotcha for scripted runs: `opencode run` started without a terminal waits on stdin. Every run hung for 240 s after `init` until stdin was closed (`< /dev/null`); then each finished in seconds.
