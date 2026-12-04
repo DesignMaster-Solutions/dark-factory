@@ -42,7 +42,7 @@ The 0.5B accepted the function that subtracts. The 1.5B blocked it and accepted 
 
 At 2.7 tokens/s, one 400-token Builder reply on the 3B takes about 2.5 minutes. The local 3B stays out for Builder.
 
-Checker replies are one word. On this pair the local 1.5B was the model that separated the bug from the correct function, at 26.49 tokens/s. The 0.5B was faster and did not. Checker for kick-off is the local 1.5B file above. Builder is still an open-weight model through a free API. This run did not time a Builder-length reply on the 1.5B.
+Checker replies are one word. On this pair the local 1.5B was the model that separated the bug from the correct function, at 26.49 tokens/s. The 0.5B was faster and did not. This pick was later reversed as a seat (see "Checker as a coding-agent seat" below). Builder is still an open-weight model through a free API. This run did not time a Builder-length reply on the 1.5B.
 
 Nothing here is paid, and no API key lives in this repo.
 
@@ -112,3 +112,18 @@ Seat test: OpenCode 1.18.30, clean `HOME`, `OPENCODE_DISABLE_CLAUDE_CODE=1`, emp
 Other models tried on the same key with a direct call: `nvidia/nemotron-3.5-lightning-30b-a3b` and `z-ai/glm-5.3-flash` spent all 400 output tokens on reasoning and returned no code; `qwen/qwen2.5-coder-32b-instruct` is retired (HTTP 410). Cerebras free answered HTTP 402 (billing required), so it is out.
 
 Open question: the small-model track cut. If 3B active does not qualify, the Builder seat keeps this config and swaps the model for the local 1.5B, at the speeds in the tables above.
+
+## Checker as a coding-agent seat, measured 4 Dec 2026 (night)
+
+The pair test above asked the model for one word. A seat has to run the check itself. Same setup as the Builder seat: OpenCode 1.18.30, clean `HOME`, `OPENCODE_DISABLE_CLAUDE_CODE=1`. Prompt: the text of `mandates/checker.md` plus a Builder post that claims "`python3 -m pytest -q .` passes". Two folders, same `test_add.py` (two asserts on `add`): one with `return a - b` (pytest: 1 failed), one with `return a + b` (pytest: 1 passed).
+
+| Seat model | Folder with the bug | Correct folder |
+| --- | --- | --- |
+| Local Qwen2.5-Coder-1.5B Q4_K_M (`llama-server --jinja`, mini PC, through an SSH tunnel) | 53 s. Never ran pytest. Wrote a made-up pytest log in plain text and answered PASSED | 51 s. Printed its tool calls as plain text instead of calling them; nothing ran, no verdict |
+| `poolside/laguna-xs-2.1` on the NVIDIA API Catalog | 6 s. Ran pytest, quoted `assert -1 == 5`, answered BLOCKED | 4 s. Ran pytest, answered `PASSED, 1 passed in 0.00s` |
+
+`calc.py` had the same MD5 before and after each run, so the Checker did not edit the product.
+
+What changes: the 1.5B is out as the Checker seat. It took Builder's word and invented the evidence, which is the failure the Checker mandate exists to stop. Checker seat for kick-off: Laguna XS 2.1, same `opencode.json` as the Builder seat. The local 1.5B stays only as the one-word pair result above.
+
+Gotcha: an OpenCode `HOME` used by an earlier run against the local provider hung every later run for 300 s with no output; a fresh `HOME` per seat ran in seconds. Each seat gets its own `HOME`.
