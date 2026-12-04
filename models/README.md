@@ -45,3 +45,19 @@ At 2.7 tokens/s, one 400-token Builder reply on the 3B takes about 2.5 minutes. 
 Checker replies are one word. On this pair the local 1.5B was the model that separated the bug from the correct function, at 26.49 tokens/s. The 0.5B was faster and did not. Checker for kick-off is the local 1.5B file above. Builder is still an open-weight model through a free API. This run did not time a Builder-length reply on the 1.5B.
 
 Nothing here is paid, and no API key lives in this repo.
+
+## Builder through a free API, measured 4 Dec 2026
+
+Provider: Groq free tier (no card on the account). The response headers for `openai/gpt-oss-20b` gave 1,000 requests and 8,000 tokens as the limits (`x-ratelimit-limit-requests`, `x-ratelimit-limit-tokens`). The headers do not name the window for each limit; whichever it is, three seats in one room share it.
+
+`builder_probe.py` sends one work item (write `slugify` with stated rules) at temperature 0 and then runs the item's own six cases on the reply. The probe's check was first fed a wrong `slugify` and reported 5 failures, so it can say BLOCKED.
+
+| Model (open weight) | Wall time | Prompt tokens | Completion tokens | Six cases |
+| --- | --- | --- | --- | --- |
+| `openai/gpt-oss-20b` | 1.13 s, 0.80 s, 1.01 s (3 runs) | 157 | 594, 441, 594 | PASSED all 3 |
+| `qwen/qwen3.8-27b` | 1.88 s | 100 | 149 | PASSED |
+| `openai/gpt-oss-120b` | 1.13 s | 157 | 355 | PASSED |
+
+Against the local 3B (about 2.5 minutes for 400 tokens), the 20B on this API returned a passing item in about one second. Builder for kick-off: `openai/gpt-oss-20b` on Groq, with `gpt-oss-120b` as the fallback if the task outgrows it. One easy item is not the hidden task; the real test is the kick-off job.
+
+The key is read from `GROQ_API_KEY` at run time and is not in this repo.

@@ -14,7 +14,7 @@ The task for this hackathon is not published yet. These mandates stay generic on
 
 Each seat is its own participant. One process that switches persona does not count.
 
-Checker, measured 4 Dec 2026 on this CPU: local Qwen2.5-Coder-1.5B Q4_K_M. The 0.5B file accepted a function that subtracts when the claim says it adds. Builder is still an open-weight model on a free API. Detail and the commands are in `models/README.md`. No API key lives in this repo.
+Checker, measured 4 Dec 2026 on this CPU: local Qwen2.5-Coder-1.5B Q4_K_M. The 0.5B file accepted a function that subtracts when the claim says it adds. Builder, measured the same day: `openai/gpt-oss-20b` on the Groq free tier, about one second for a passing item where the local 3B needed minutes. Detail and the commands are in `models/README.md`. No API key lives in this repo.
 
 ## Who talks to whom
 
