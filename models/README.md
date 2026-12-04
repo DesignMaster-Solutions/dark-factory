@@ -61,3 +61,20 @@ Provider: Groq free tier (no card on the account). The response headers for `ope
 Against the local 3B (about 2.5 minutes for 400 tokens), the 20B on this API returned a passing item in about one second. Builder for kick-off: `openai/gpt-oss-20b` on Groq, with `gpt-oss-120b` as the fallback if the task outgrows it. One easy item is not the hidden task; the real test is the kick-off job.
 
 The key is read from `GROQ_API_KEY` at run time and is not in this repo.
+
+## Builder as a coding-agent seat: the free Groq tier does not fit, measured 4 Dec 2026
+
+BAND Desktop does not call a model itself. Each seat runs a coding agent already installed on the machine (Claude Code, Codex, GitHub Copilot, OpenCode, Antigravity or an ACP agent), and that agent brings the model ([install guide](https://docs.band.ai/band-desktop/install), Prerequisites). The probe above calls the API directly, so it measured the model and not a seat.
+
+Seat test: OpenCode 1.18.30, `opencode run -m groq/openai/gpt-oss-20b`, a clean `HOME` with no global instructions and `OPENCODE_DISABLE_CLAUDE_CODE=1`, empty folder, the same `slugify` item, this time as files plus a test the agent has to run.
+
+| Run | What the agent sent | Result |
+| --- | --- | --- |
+| Machine `HOME` (global instruction files loaded) | 79,430 and 78,681 tokens in one request | refused: over the 8,000 tokens-per-minute limit |
+| Clean `HOME` | 9 requests, 8,007 to 9,332 tokens each (first one 8,016) | every request refused; no file written in 240 s |
+
+The rate-limit headers give the same 8,000 tokens per minute for `openai/gpt-oss-20b`, `openai/gpt-oss-120b` and `qwen/qwen3.8-27b` on this free account (6,000 for `allam-2-7b`). OpenCode's own system prompt and tool list are already larger than that before the item is added, so no Groq model on the free tier can be a seat in this agent.
+
+A third run with most OpenCode tools turned off in `opencode.json` made no model call at all in 200 s and wrote no log line explaining why. It is not counted either way.
+
+What changes: Builder on Groq free stays a fact about the model, not a seat. The seat needs either a free endpoint whose per-minute token limit is above one agent request (about 10,000 tokens plus the item), or the local llama.cpp server on the mini PC behind an OpenAI-compatible URL, which has no rate limit but generates at the speeds in the tables above. Nothing paid is in scope.
