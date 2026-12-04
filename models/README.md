@@ -78,3 +78,37 @@ The rate-limit headers give the same 8,000 tokens per minute for `openai/gpt-oss
 A third run with most OpenCode tools turned off in `opencode.json` made no model call at all in 200 s and wrote no log line explaining why. It is not counted either way.
 
 What changes: Builder on Groq free stays a fact about the model, not a seat. The seat needs either a free endpoint whose per-minute token limit is above one agent request (about 10,000 tokens plus the item), or the local llama.cpp server on the mini PC behind an OpenAI-compatible URL, which has no rate limit but generates at the speeds in the tables above. Nothing paid is in scope.
+
+### Builder seat on the NVIDIA API Catalog (4 Dec 2026, evening)
+
+Endpoint: `https://integrate.api.nvidia.com/v1` (OpenAI-compatible, free API Catalog key, no card). Model: `poolside/laguna-xs-2.1`, 33B total parameters with 3B active per token, built for agentic coding, OpenMDW-1.1 license ([model card](https://huggingface.co/poolside/Laguna-XS-2.1)). The same weights have a GGUF build, so the seat can move to local llama.cpp later without changing the agent.
+
+Seat test: OpenCode 1.18.30, clean `HOME`, `OPENCODE_DISABLE_CLAUDE_CODE=1`, empty folder with only the `opencode.json` below and the item. Item: create `slug.py` with `slugify`, create `test_slug.py` with three cases, run `python3 -m pytest -q` and make it pass.
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "nim": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "NVIDIA NIM",
+      "options": { "baseURL": "https://integrate.api.nvidia.com/v1", "apiKey": "{env:NVIDIA_API_KEY}" },
+      "models": { "poolside/laguna-xs-2.1": { "name": "Laguna XS 2.1" } }
+    }
+  }
+}
+```
+
+`opencode run -m nim/poolside/laguna-xs-2.1 "<item>"`
+
+| Measure | Result |
+| --- | --- |
+| Exit code | 0 |
+| Wall time | 47 s (most of it the final summary turn) |
+| Agent steps | 3: write `test_slug.py` (and `slug.py`), run pytest, report |
+| Tests | 3 passed, re-run by hand after the agent exited: 3 passed |
+| Rate limit | no request refused; the API Catalog has no per-minute token cap like Groq's 8,000 |
+
+Other models tried on the same key with a direct call: `nvidia/nemotron-3.5-lightning-30b-a3b` and `z-ai/glm-5.3-flash` spent all 400 output tokens on reasoning and returned no code; `qwen/qwen2.5-coder-32b-instruct` is retired (HTTP 410). Cerebras free answered HTTP 402 (billing required), so it is out.
+
+Open question: the small-model track cut. If 3B active does not qualify, the Builder seat keeps this config and swaps the model for the local 1.5B, at the speeds in the tables above.
