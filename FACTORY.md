@@ -14,7 +14,7 @@ The task for this hackathon is not published yet. These mandates stay generic on
 
 Each seat is its own participant. One process that switches persona does not count.
 
-Models are not chosen yet. The event allows any model and sets aside US$ 2,000 for small open-weight models. The choice waits until the task and the tests are public. No API key lives in this repo.
+Checker, measured 4 Dec 2026 on this CPU: local Qwen2.5-Coder-1.5B Q4_K_M. The 0.5B file accepted a function that subtracts when the claim says it adds. Builder is still an open-weight model on a free API. Detail and the commands are in `models/README.md`. No API key lives in this repo.
 
 ## Who talks to whom
 
