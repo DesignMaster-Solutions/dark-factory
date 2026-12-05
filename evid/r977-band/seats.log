@@ -1,0 +1,14 @@
+2026-12-05 01:59:11 [INFO] band.runtime.presence: Agent joined room: 5c982c6a-36bb-420d-9b01-ab6284528be5
+2026-12-05 01:59:11 [INFO] band.runtime.presence: Agent joined room: 8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe
+2026-12-05 01:59:11 [INFO] band.agent: Agent started: DF Planner (band-sdk 6.0.1)
+2026-12-05 01:59:34 [INFO] band.integrations.mcp.local_server: Started local MCP server band on 127.0.0.1:50416 with 8 tools
+2026-12-05 01:59:34 [INFO] band.integrations.mcp.backends: Band MCP server started with 8 tools (0 custom)
+2026-12-05 01:59:34 [INFO] band.adapters.opencode.adapter: MCP server band_f59e7e37 registered with OpenCode (status=connected)
+2026-12-05 01:59:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=5c982c6a-36bb-420d-9b01-ab6284528be5 session=ses_dbb7e52e3ffel0aFzFsL9G5jdX
+2026-12-05 01:59:42 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=5c982c6a-36bb-420d-9b01-ab6284528be5 (text=2721 chars, error=False, replied=False)
+2026-12-05 01:59:11 [INFO] band.runtime.presence: Agent joined room: 5c982c6a-36bb-420d-9b01-ab6284528be5
+2026-12-05 01:59:11 [INFO] band.runtime.presence: Agent joined room: 8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe
+2026-12-05 01:59:11 [INFO] band.agent: Agent started: DF Builder (band-sdk 6.0.1)
+2026-12-05 01:59:11 [INFO] band.runtime.presence: Agent joined room: 5c982c6a-36bb-420d-9b01-ab6284528be5
+2026-12-05 01:59:12 [INFO] band.runtime.presence: Agent joined room: 8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe
+2026-12-05 01:59:12 [INFO] band.agent: Agent started: DF Checker (band-sdk 6.0.1)

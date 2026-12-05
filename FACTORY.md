@@ -41,6 +41,10 @@ Human posts the job -> @Planner splits it and sends item 1
 
 If the room is removed, Checker cannot block a change it did not see, and Planner cannot tell a PASSED from Builder's own report. The product might still get written. The handoff and the veto would not.
 
+## Live in BAND (5 Dec 2026)
+
+The three seats run as their own BAND participants (`band/seats.sh`: one `opencode serve` per seat with a clean HOME, one `band-sdk` OpencodeAdapter agent each, keys from the vault, never in the repo). In a room with the three agents and the person, an @mention of Planner reaches Planner, which posts the plan and the Builder item in about 25 to 45 s. Open: Laguna XS 2.1 answers in plain text and never calls the `band_send_message` tool, so BAND posts it as a fallback with no mention and Builder never gets the turn (3 runs, with and without the base instructions and an explicit tool note). The same mandates close the loop when routing is by mention text (`models/loop_probe.sh`). Next: a seat model that calls tools in OpenCode, or route the fallback text by its last @handle. Evidence: `evid/r977-band/`.
+
 ## Not done yet
 
 BAND Desktop, three live seats, the room export, the video of that room, and a service that builds in a clean container with no outbound network. The event disqualifies a video without the room recording, a mandate that names the task, and a service that does not start.
