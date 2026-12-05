@@ -15,7 +15,7 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 
 ## What is not in this repo yet
 
-The submitted run, the BAND Desktop room export, the demo video of that room, and the service that has to start from a clean container with no outbound network. Those start when the task is published (about 12 Dec 2026) and the kick-off opens (14 Dec 2026, 17:00 UTC). Submissions close 21 Dec 2026, 17:00 UTC.
+The submitted run, the BAND Desktop room export, the demo video of that room, and the service that has to start from a clean container with no outbound network (its gate, `gate/offline.sh`, is already here and tested). Those start when the task is published (about 12 Dec 2026) and the kick-off opens (14 Dec 2026, 17:00 UTC). Submissions close 21 Dec 2026, 17:00 UTC.
 
 ## License
 

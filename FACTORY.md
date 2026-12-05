@@ -47,4 +47,4 @@ The three seats run as their own BAND participants (`band/seats.sh`: one `openco
 
 ## Not done yet
 
-BAND Desktop, three live seats, the room export, the video of that room, and a service that builds in a clean container with no outbound network. The event disqualifies a video without the room recording, a mandate that names the task, and a service that does not start.
+BAND Desktop, three live seats, the room export, the video of that room, and the service itself. The gate for that service is ready: `gate/offline.sh <dir>` builds the Dockerfile with `--network none`, runs it with `--network none`, and prints PASSED only when the HEALTHCHECK goes healthy (or, with none declared, the container is still up after the wait). Checker can paste that output as the check. `gate/test/run.sh` is its self-test: a stdlib HTTP service passes, a build that pip-installs a package is blocked. The event disqualifies a video without the room recording, a mandate that names the task, and a service that does not start.
