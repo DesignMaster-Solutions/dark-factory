@@ -145,6 +145,15 @@ Every run took 2 to 5 s and left the folder with only `opencode.json`: the Plann
 
 What changed in `mandates/planner.md`: the check goes into every item word for word, and a job with no check gets one question and no work items before anything else. Both rules are generic: they name no task, file or endpoint.
 
-Still open: the handoff to Builder was missing in 2 of the 5 Job A runs on the new mandate. In a BAND room a missing @mention stalls the factory, so this is the next thing to measure, inside the room.
+Handoff fix, measured the same night: steps 3 and 4 became one step, "post the list and the handoff as one message, the last line starts with `@Builder` and carries only the first open item with its check". Old and new mandate ran side by side, same config, `models/planner_probe.sh`:
+
+| Mandate | Job A: last line `@Builder` with item 1 and the whole check | Job B: one question, no items, no `@Builder` |
+| --- | --- | --- |
+| As of 3d8a055 (list, then handoff as a separate step) | 2 of 6 (3 runs listed and stopped; 1 searched for `mathx.py` and asked where to create it) | not re-run |
+| List and handoff in one message | 6 of 6 | 3 of 3 |
+
+All 15 runs exited 0 and left only `opencode.json` in the folder. In every new-mandate Job A run, both items kept the cases 0, 1, -2 and 7.
+
+Still open: these are single-turn runs. The next measure is the full loop inside a BAND room, Planner to Builder to Checker and back, by @mention.
 
 Gotcha for scripted runs: `opencode run` started without a terminal waits on stdin. Every run hung for 240 s after `init` until stdin was closed (`< /dev/null`); then each finished in seconds.
