@@ -4,6 +4,7 @@ sender, so the next seat never gets the turn. This keeps the mention-scoped hand
 import re
 
 from band.adapters import OpencodeAdapter
+from band.converters.opencode import OpencodeHistoryConverter
 
 SEATS = ("planner", "builder", "checker")
 # "@Builder", "@DF Builder", "@info8/df-builder", and the run-together "@Alan De Bortoloinfo8/df-builder" seen live
@@ -30,6 +31,21 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         await super()._deliver_fallback_text(room_id, turn)
 
 
+class FreshRoomHistory(OpencodeHistoryConverter):
+    """A restarted seat opens a new OpenCode session. The room text stays.
+
+    Measured 5 Dec 2026, room 569651b6, session ses_dbb4f981dffetxJH9p11lrhv0V:
+    the turn timed out after Planner wrote the product (seats.log 02:32 to 02:37).
+    The restarted process resumed that session at 02:45 and posted 81 characters,
+    so there was no handoff left to route.
+    """
+
+    def convert(self, raw):
+        state = super().convert(raw)
+        state.session_id = None
+        return state
+
+
 if __name__ == "__main__":  # self-check with the replies seen in the room on 5 Dec
     assert last_seat("list...\n@Alan De Bortoloinfo8/df-builder Add is_even", "planner") == "builder"
     assert last_seat("PASSED. pytest output. @Planner", "checker") == "planner"
@@ -37,4 +53,13 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert last_seat("@Planner asked; @Builder do item 2", "planner") == "builder"
     assert last_seat("The job is complete: both PASSED", "planner") is None
     assert last_seat("I am @Planner and this is mine", "planner") is None
+    raw = [
+        {"message_type": "text", "content": "@Builder add is_even", "sender_name": "Planner"},
+        {"message_type": "task", "metadata": {"opencode_session_id": "ses_dbb4f981dffetxJH9p11lrhv0V"}},
+    ]
+    parent = OpencodeHistoryConverter().convert(raw)
+    fresh = FreshRoomHistory().convert(raw)
+    assert parent.session_id == "ses_dbb4f981dffetxJH9p11lrhv0V"
+    assert fresh.session_id is None
+    assert fresh.replay_messages == ["[Planner]: @Builder add is_even"]
     print("route ok")
