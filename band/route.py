@@ -1,0 +1,40 @@
+"""Route a seat's plain-text reply by the last seat it names, when the model never called band_send_message.
+Measured 5 Dec 2026: Laguna XS in OpenCode always answers in text; the stock adapter then mentions only the
+sender, so the next seat never gets the turn. This keeps the mention-scoped handoff in BAND itself."""
+import re
+
+from band.adapters import OpencodeAdapter
+
+SEATS = ("planner", "builder", "checker")
+# "@Builder", "@DF Builder", "@info8/df-builder", and the run-together "@Alan De Bortoloinfo8/df-builder" seen live
+MENTION = re.compile(r"(?:info8/df-|@\s*DF\s*|@)(planner|builder|checker)\b", re.I)
+
+
+def last_seat(text: str, me: str) -> str | None:
+    """Seat named by the last mention in text, ignoring the speaker itself."""
+    hits = [m.group(1).lower() for m in MENTION.finditer(text or "")]
+    hits = [h for h in hits if h != me]
+    return hits[-1] if hits else None
+
+
+class RoutingOpencodeAdapter(OpencodeAdapter):
+    def __init__(self, *a, seat: str, seat_ids: dict[str, str], **k):
+        super().__init__(*a, **k)
+        self._seat, self._ids = seat, seat_ids
+
+    async def _deliver_fallback_text(self, room_id, turn):
+        text = "\n".join(p for p in turn.text_parts.values() if p.strip())
+        nxt = last_seat(text, self._seat)
+        if nxt:  # no seat named = the reply goes back to whoever spoke (the stock behaviour)
+            turn.pending_mentions = [{"id": self._ids[nxt]}]
+        await super()._deliver_fallback_text(room_id, turn)
+
+
+if __name__ == "__main__":  # self-check with the replies seen in the room on 5 Dec
+    assert last_seat("list...\n@Alan De Bortoloinfo8/df-builder Add is_even", "planner") == "builder"
+    assert last_seat("PASSED. pytest output. @Planner", "checker") == "planner"
+    assert last_seat("@Checker changed mathx.py; 4 passed", "builder") == "checker"
+    assert last_seat("@Planner asked; @Builder do item 2", "planner") == "builder"
+    assert last_seat("The job is complete: both PASSED", "planner") is None
+    assert last_seat("I am @Planner and this is mine", "planner") is None
+    print("route ok")
