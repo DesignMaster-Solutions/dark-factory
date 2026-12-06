@@ -15,3 +15,5 @@ items 2 and 3 exist, so the Checker blocked it and the Builder had to build ever
   Still open: the Planner put the test file last as its own item (not merged as fix 1 says), its relays after a PASSED
   were addressed to itself, so the Checker handed items 2 and 3 to the Builder; the Checker ran its own snippets on
   items 1-2, not the job's pytest. One run each, so no rate is claimed.
+  Also a miss: the job asked for cases 0, 1, -2 and 7; the Builder's test_mathx.py has no 7 and the Checker passed it.
+  The Checker mandate has to compare the job's cases against the test file, not just see pytest green.
