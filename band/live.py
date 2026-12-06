@@ -1,0 +1,43 @@
+"""Drive a live test room: post the job, then export the room as text.
+
+usage: uv run python live.py kickoff <room>   |   uv run python live.py dump <room> > room.txt
+shortcut: the job is posted with the Checker's agent key standing in for the person (no non-seat BAND identity
+yet); route.py closes() keeps the seats from bouncing a bare PASSED (the R999 loop). Use a person in the event room.
+The context endpoint returns only what a key sent or was mentioned in, so dump merges all three seats' views.
+"""
+import asyncio
+import sys
+
+from band.config.settings import DEFAULT_REST_URL
+from band.platform.link import AsyncRestClient
+from band.runtime.tools.agent import AgentTools
+from new_room import vault
+
+JOB = ("@Planner Add is_even(n) to mathx.py, then is_odd(n) built on it. "
+       "Check for both: `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7.")
+
+
+def tools(seat, room):
+    return AgentTools(room, AsyncRestClient(api_key=vault(f"band:df-{seat}"), base_url=DEFAULT_REST_URL))
+
+
+async def kickoff(room):
+    t = tools("checker", room)
+    await t.get_participants()  # fills the cache send_message resolves mentions against
+    print(await t.send_message(JOB, [vault("band:df-planner", "username")]))
+
+
+async def dump(room):
+    seen = {}
+    for seat in ("planner", "builder", "checker"):
+        t = tools(seat, room)
+        async for page in t._iter_message_pages(lambda c: t._list_message_page(room, t.rest, c)):
+            for m in page.data:
+                seen[m.id] = m
+    for m in sorted(seen.values(), key=lambda m: str(m.inserted_at)):
+        print(f"{str(m.inserted_at)[11:19]} [{m.sender_name}] {m.content}")
+
+
+if __name__ == "__main__":
+    verb, room = sys.argv[1:3]
+    asyncio.run({"kickoff": kickoff, "dump": dump}[verb](room))
