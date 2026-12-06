@@ -18,6 +18,14 @@ def last_seat(text: str, me: str) -> str | None:
     return hits[-1] if hits else None
 
 
+CLOSING = re.compile(r"\b(passed|complete|completed|done)\b", re.I)
+
+
+def closes(text: str) -> bool:
+    """A verdict or 'job complete' with nothing new asked: no FAILED, no question."""
+    return bool(CLOSING.search(text or "")) and not re.search(r"\bfail", text, re.I) and "?" not in text
+
+
 class RoutingOpencodeAdapter(OpencodeAdapter):
     def __init__(self, *a, seat: str, seat_ids: dict[str, str], **k):
         super().__init__(*a, **k)
@@ -28,6 +36,9 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         nxt = last_seat(text, self._seat)
         if nxt:  # no seat named = the reply goes back to whoever spoke (the stock behaviour)
             turn.pending_mentions = [{"id": self._ids[nxt]}]
+        elif closes(text):  # R999: an unaddressed "complete/PASSED" bounced back to the sender ~200 times
+            turn.pending_mentions = []
+            return
         await super()._deliver_fallback_text(room_id, turn)
 
 
@@ -53,6 +64,10 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert last_seat("@Planner asked; @Builder do item 2", "planner") == "builder"
     assert last_seat("The job is complete: both PASSED", "planner") is None
     assert last_seat("I am @Planner and this is mine", "planner") is None
+    assert closes("The job is complete: both PASSED")  # R999 room: this went back to the Checker ~200 times
+    assert closes("PASSED. 4 passed in 0.02s")
+    assert not closes("FAILED: test_even. @Builder fix is_even")
+    assert not closes("complete? no, item 2 is open")
     raw = [
         {"message_type": "text", "content": "@Builder add is_even", "sender_name": "Planner"},
         {"message_type": "task", "metadata": {"opencode_session_id": "ses_dbb4f981dffetxJH9p11lrhv0V"}},
