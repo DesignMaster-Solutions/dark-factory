@@ -111,7 +111,10 @@ class ItemHistory(FreshRoomHistory):
 
     def convert(self, raw):
         state = super().convert(raw)
-        state.replay_messages = item_scope(state.replay_messages)
+        scoped = item_scope(state.replay_messages)
+        # R1021: no Planner handoff in this key's view (room 7700b50d: the Checker saw only the job it posted) means
+        # nothing earlier belongs to the item; item_scope hands back the same list object when it found no handoff
+        state.replay_messages = [] if scoped is state.replay_messages else scoped
         return state
 
 
@@ -144,6 +147,10 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert fresh.replay_messages == ["[Planner]: @Builder add is_even"]
     raw[:0] = [{"message_type": "text", "content": "@Planner is_even, then is_odd", "sender_name": "Person"}]
     assert ItemHistory().convert(raw).replay_messages == ["[Planner]: @Builder add is_even"]
+    live = [{"message_type": "text", "content": "@Planner is_even, then is_odd", "sender_name": "Person"},  # R1021
+            {"message_type": "text", "content": "1. is_even\n2. is_odd\n@info8/df-builder Add is_even(n)", "sender_name": "DF Planner"}]
+    assert ItemHistory().convert(live).replay_messages == ["[DF Planner]: @info8/df-builder Add is_even(n)"]
+    assert ItemHistory().convert(live[:1]).replay_messages == []  # R1016 Checker view: its own job post only
     ids = {"planner": "p", "builder": "b", "checker": "c"}
     room = [  # R1014 room c0254f42 as the Planner sees it (sender ids shortened)
         {"message_type": "text", "sender_id": "c", "content": "@[[e25d]] @Planner Add is_even(n) ... 0, 1, -2 and 7."},

@@ -1075,3 +1075,112 @@ Traceback (most recent call last):
   File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
     raise mapped_exc(message) from exc
 httpx.ConnectError: All connection attempts failed
+2026-12-05 21:35:48 [ERROR] band.adapters.opencode.adapter: Failed to abort stopped OpenCode session ses_db73ff6e0ffeuQr3WLJMg38vk3
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pool_request.request
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 101, in handle_async_request
+    raise exc
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 78, in handle_async_request
+    stream = await self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 124, in _connect
+    stream = await self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/auto.py", line 31, in connect_tcp
+    return await self._backend.connect_tcp(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/anyio.py", line 113, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: All connection attempts failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/adapters/opencode/adapter.py", line 1094, in _abort_turn
+    await turn.client.abort_session(turn.session_id)
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/integrations/opencode/client.py", line 191, in abort_session
+    response = await self._client.post(
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1859, in post
+    return await self.request(
+           ^^^^^^^^^^^^^^^^^^^
+    ...<13 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1540, in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: All connection attempts failed
+2026-12-05 21:35:48 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: chat_room:1feb9705-da7c-4d55-a605-89188d8bda88
+2026-12-05 21:35:48 [WARNING] band.platform.subscriptions: Error unsubscribing from chat_room:1feb9705-da7c-4d55-a605-89188d8bda88: Topic chat_room:1feb9705-da7c-4d55-a605-89188d8bda88 not subscribed
+2026-12-05 21:35:48 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: room_participants:1feb9705-da7c-4d55-a605-89188d8bda88
+2026-12-05 21:35:48 [WARNING] band.platform.subscriptions: Error unsubscribing from room_participants:1feb9705-da7c-4d55-a605-89188d8bda88: Topic room_participants:1feb9705-da7c-4d55-a605-89188d8bda88 not subscribed
+2026-12-05 21:35:48 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: chat_room:569651b6-5b28-4915-885b-61667df05acb
+2026-12-05 21:35:48 [WARNING] band.platform.subscriptions: Error unsubscribing from chat_room:569651b6-5b28-4915-885b-61667df05acb: Topic chat_room:569651b6-5b28-4915-885b-61667df05acb not subscribed
+2026-12-05 21:35:48 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: room_participants:569651b6-5b28-4915-885b-61667df05acb
+2026-12-05 21:35:48 [WARNING] band.platform.subscriptions: Error unsubscribing from room_participants:569651b6-5b28-4915-885b-61667df05acb: Topic room_participants:569651b6-5b28-4915-885b-61667df05acb not subscribed
+2026-12-05 21:35:48 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: chat_room:5c982c6a-36bb-420d-9b01-ab6284528be5
+2026-12-05 21:35:48 [WARNING] band.platform.subscriptions: Error unsubscribing from chat_room:5c982c6a-36bb-420d-9b01-ab6284528be5: Topic chat_room:5c982c6a-36bb-420d-9b01-ab6284528be5 not subscribed
+2026-12-05 21:35:48 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: room_participants:5c982c6a-36bb-420d-9b01-ab6284528be5
+2026-12-05 21:35:48 [WARNING] band.platform.subscriptions: Error unsubscribing from room_participants:5c982c6a-36bb-420d-9b01-ab6284528be5: Topic room_participants:5c982c6a-36bb-420d-9b01-ab6284528be5 not subscribed
+2026-12-05 21:35:48 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: chat_room:8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe
+2026-12-05 21:35:48 [WARNING] band.platform.subscriptions: Error unsubscribing from chat_room:8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe: Topic chat_room:8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe not subscribed
+2026-12-05 21:35:48 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: room_participants:8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe
+2026-12-05 21:35:48 [WARNING] band.platform.subscriptions: Error unsubscribing from room_participants:8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe: Topic room_participants:8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe not subscribed
+2026-12-05 21:35:48 [INFO] band.runtime.presence: RoomPresence stopped
+2026-12-05 21:35:48 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: agent_control:e25d790b-585e-4ed5-b6cc-e84c19b9bfeb
+2026-12-05 21:35:48 [WARNING] band.platform.link: Error unsubscribing from agent_control: Topic agent_control:e25d790b-585e-4ed5-b6cc-e84c19b9bfeb not subscribed
+2026-12-05 21:35:48 [INFO] band.platform.link: Disconnected from platform
+2026-12-05 21:35:48 [INFO] band.runtime.platform_runtime: Platform runtime stopped
+2026-12-05 21:35:48 [INFO] band.agent: Agent stopped: DF Planner (graceful=False)

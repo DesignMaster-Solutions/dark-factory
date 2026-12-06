@@ -8,7 +8,8 @@ import sys
 
 # "@Builder", "@DF Builder", "@info8/df-builder", and the run-together "@Alan De Bortoloinfo8/df-builder" seen live
 MENTION = re.compile(r"(?:info8/df-|@\s*DF\s*|@)(planner|builder|checker)\b", re.I)
-HEAD = re.compile(r"^\[(Planner)\]:? ?")
+# R1021: live rooms name the seat "DF Planner"; with "[Planner]" only, no live replay was ever cut
+HEAD = re.compile(r"^\[(?:DF )?(Planner)\]:? ?")
 
 
 def item_scope(msgs: list[str]) -> list[str]:
