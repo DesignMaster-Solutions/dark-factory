@@ -1,6 +1,7 @@
 """Route a seat's plain-text reply by the last seat it names, when the model never called band_send_message.
 Measured 5 Dec 2026: Laguna XS in OpenCode always answers in text; the stock adapter then mentions only the
 sender, so the next seat never gets the turn. This keeps the mention-scoped handoff in BAND itself."""
+import dataclasses
 import re
 
 from band.adapters import OpencodeAdapter
@@ -9,6 +10,12 @@ from band.converters.opencode import OpencodeHistoryConverter
 from scope import MENTION, item_scope
 
 SEATS = ("planner", "builder", "checker")
+
+
+def handoff_only(content: str) -> str:
+    """The Planner's handoff from its last @Builder line on. R1022 room 9657d3ea: the replay was cut, but the
+    message that starts the Builder's turn still carried the whole list, and the Builder built items 1-4 at once."""
+    return item_scope(["[Planner]: " + content])[0].removeprefix("[Planner]: ")
 
 
 def last_seat(text: str, me: str) -> str | None:
@@ -69,6 +76,8 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         if self._room and room_id != self._room:
             tools.turn.settle()  # ended by us: no model call, no missing-reply notice in that room
             return
+        if self._seat == "builder" and msg.sender_id == self._ids["planner"]:
+            msg = dataclasses.replace(msg, content=handoff_only(msg.content))
         return await super().on_message(msg, tools, *a, room_id=room_id, **k)
 
     async def _deliver_fallback_text(self, room_id, turn):
@@ -151,6 +160,10 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
             {"message_type": "text", "content": "1. is_even\n2. is_odd\n@info8/df-builder Add is_even(n)", "sender_name": "DF Planner"}]
     assert ItemHistory().convert(live).replay_messages == ["[DF Planner]: @info8/df-builder Add is_even(n)"]
     assert ItemHistory().convert(live[:1]).replay_messages == []  # R1016 Checker view: its own job post only
+    h = ("@[[92a8]]info8/df-planner Restate: ...\n1. Create mathx.py with is_even(n)\n2. Add is_odd(n)\n"
+         "@[[92a8]]info8/df-builder Start with item 1: Create mathx.py with is_even(n).")  # R1022 room 9657d3ea
+    assert handoff_only(h) == "@[[92a8]]info8/df-builder Start with item 1: Create mathx.py with is_even(n).", handoff_only(h)
+    assert handoff_only("no seat named here") == "no seat named here"
     ids = {"planner": "p", "builder": "b", "checker": "c"}
     room = [  # R1014 room c0254f42 as the Planner sees it (sender ids shortened)
         {"message_type": "text", "sender_id": "c", "content": "@[[e25d]] @Planner Add is_even(n) ... 0, 1, -2 and 7."},
