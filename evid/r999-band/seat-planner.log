@@ -1,0 +1,1077 @@
+2026-12-05 21:27:46 [INFO] band.adapters.opencode.adapter: OpenCode adapter started: agent=DF Planner, base_url=http://127.0.0.1:4096, provider=nim, model=poolside/laguna-xs-2.1, approval_mode=auto_decline, question_mode=auto_reject, execution_reporting=True, task_events=True, custom_tools=0
+2026-12-05 21:27:46 [INFO] band.runtime.runtime: Starting AgentRuntime for agent e25d790b-585e-4ed5-b6cc-e84c19b9bfeb
+2026-12-05 21:27:46 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_control:e25d790b-585e-4ed5-b6cc-e84c19b9bfeb
+2026-12-05 21:27:46 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_control:e25d790b-585e-4ed5-b6cc-e84c19b9bfeb
+2026-12-05 21:27:46 [INFO] band.platform.link: Connected to platform
+2026-12-05 21:27:46 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_rooms:e25d790b-585e-4ed5-b6cc-e84c19b9bfeb
+2026-12-05 21:27:46 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_rooms:e25d790b-585e-4ed5-b6cc-e84c19b9bfeb
+2026-12-05 21:27:47 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:1feb9705-da7c-4d55-a605-89188d8bda88
+2026-12-05 21:27:47 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:569651b6-5b28-4915-885b-61667df05acb
+2026-12-05 21:27:47 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:5c982c6a-36bb-420d-9b01-ab6284528be5
+2026-12-05 21:27:47 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe
+2026-12-05 21:27:47 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:1feb9705-da7c-4d55-a605-89188d8bda88
+2026-12-05 21:27:47 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:569651b6-5b28-4915-885b-61667df05acb
+2026-12-05 21:27:47 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:5c982c6a-36bb-420d-9b01-ab6284528be5
+2026-12-05 21:27:47 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe
+2026-12-05 21:27:47 [INFO] band.runtime.presence: Agent joined room: 1feb9705-da7c-4d55-a605-89188d8bda88
+2026-12-05 21:27:47 [INFO] band.runtime.execution: Starting ExecutionContext for room: 1feb9705-da7c-4d55-a605-89188d8bda88
+2026-12-05 21:27:47 [INFO] band.runtime.presence: Agent joined room: 569651b6-5b28-4915-885b-61667df05acb
+2026-12-05 21:27:47 [INFO] band.runtime.execution: Starting ExecutionContext for room: 569651b6-5b28-4915-885b-61667df05acb
+2026-12-05 21:27:47 [INFO] band.runtime.presence: Agent joined room: 5c982c6a-36bb-420d-9b01-ab6284528be5
+2026-12-05 21:27:47 [INFO] band.runtime.execution: Starting ExecutionContext for room: 5c982c6a-36bb-420d-9b01-ab6284528be5
+2026-12-05 21:27:47 [INFO] band.runtime.presence: Agent joined room: 8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe
+2026-12-05 21:27:47 [INFO] band.runtime.execution: Starting ExecutionContext for room: 8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe
+2026-12-05 21:27:47 [INFO] band.runtime.presence: Subscribed to 4 rooms during startup
+2026-12-05 21:27:47 [INFO] band.runtime.presence: RoomPresence started for agent e25d790b-585e-4ed5-b6cc-e84c19b9bfeb
+2026-12-05 21:27:47 [INFO] band.runtime.platform_runtime: Platform runtime started for agent: DF Planner
+2026-12-05 21:27:47 [INFO] band.agent: Agent started: DF Planner (band-sdk 6.0.1)
+2026-12-05 21:27:47 [INFO] band.runtime.execution: ExecutionContext 1feb9705-da7c-4d55-a605-89188d8bda88: Startup pass finished; servicing queue and recovery
+2026-12-05 21:27:47 [INFO] band.runtime.execution: ExecutionContext 5c982c6a-36bb-420d-9b01-ab6284528be5: Startup pass finished; servicing queue and recovery
+2026-12-05 21:27:48 [INFO] band.runtime.execution: ExecutionContext 569651b6-5b28-4915-885b-61667df05acb: Startup pass finished; servicing queue and recovery
+2026-12-05 21:27:48 [INFO] band.runtime.execution: ExecutionContext 8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe: Startup pass finished; servicing queue and recovery
+2026-12-05 21:27:48 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-05 21:27:48 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-05 21:27:48 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-05 21:27:48 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-05 21:27:48 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-05 21:27:48 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-05 21:27:48 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-05 21:27:48 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-05 21:27:54 [INFO] band.preprocessing.default: Room 1feb9705-da7c-4d55-a605-89188d8bda88: Loading history...
+2026-12-05 21:27:54 [INFO] band.preprocessing.default: Room 1feb9705-da7c-4d55-a605-89188d8bda88: Got 0 messages
+2026-12-05 21:27:54 [INFO] band.integrations.mcp.local_server: Started local MCP server band on 127.0.0.1:54172 with 8 tools
+2026-12-05 21:27:54 [INFO] band.integrations.mcp.backends: Band MCP server started with 8 tools (0 custom)
+2026-12-05 21:27:54 [INFO] band.adapters.opencode.adapter: MCP server band_f59e7e37 registered with OpenCode (status=connected)
+2026-12-05 21:27:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:27:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:27:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:28:47 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:28:47 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=265 chars, error=False, replied=False)
+2026-12-05 21:28:47 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=11 empty=False
+2026-12-05 21:28:55 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:28:55 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:28:55 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:28:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:28:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=110 chars, error=False, replied=False)
+2026-12-05 21:28:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:28:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:28:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:28:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:28:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:28:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=181 chars, error=False, replied=False)
+2026-12-05 21:28:59 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:03 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:03 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:03 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:03 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:03 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=64 chars, error=False, replied=False)
+2026-12-05 21:29:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:06 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:06 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=92 chars, error=False, replied=False)
+2026-12-05 21:29:06 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:08 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:08 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:08 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:08 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:08 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=94 chars, error=False, replied=False)
+2026-12-05 21:29:09 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:10 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:10 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:10 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=60 chars, error=False, replied=False)
+2026-12-05 21:29:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:15 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:15 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:15 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:15 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:15 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=60 chars, error=False, replied=False)
+2026-12-05 21:29:16 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:17 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:17 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:17 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:18 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:18 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=14 chars, error=False, replied=False)
+2026-12-05 21:29:18 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:19 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:19 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:19 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:20 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:20 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=14 chars, error=False, replied=False)
+2026-12-05 21:29:20 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:22 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:22 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:22 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:22 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:22 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=14 chars, error=False, replied=False)
+2026-12-05 21:29:22 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:24 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:24 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:24 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:24 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:24 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=14 chars, error=False, replied=False)
+2026-12-05 21:29:24 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:26 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:26 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:26 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:26 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:26 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:29:26 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:27 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:27 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:27 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:28 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:28 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:29:28 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:29 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:29 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:29 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:29:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:31 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:31 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:31 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:32 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:32 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:29:33 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:29:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:36 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:36 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:36 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:36 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:36 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:29:36 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:37 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:37 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:37 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:38 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:38 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:29:38 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:29:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:29:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:29:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:14 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:14 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:14 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:16 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:16 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:16 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:17 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:17 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:17 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:18 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:18 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:18 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:19 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:19 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:19 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:20 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:20 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:20 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:21 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:21 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:21 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:21 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:21 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:22 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:23 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:23 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:23 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:24 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:24 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:24 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:25 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:25 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:25 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:27 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:27 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:27 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:29 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:29 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:29 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:31 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:31 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:31 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:32 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:32 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:32 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:33 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:33 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:33 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:33 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:33 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:35 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:35 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:35 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:35 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:35 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:36 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:37 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:37 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:37 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:37 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:37 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:37 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:40 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:41 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:41 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:41 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:41 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:41 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:41 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:43 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:43 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:43 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:43 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:43 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:43 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:45 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:45 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:45 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:45 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:45 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:45 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:49 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:49 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:49 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:49 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:49 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:51 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:51 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:51 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:30:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:30:55 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:30:55 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:30:55 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:31 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:31 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:31:31 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:31:33 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:33 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:31:33 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:33 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:33 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:31:33 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:31:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:31:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:35 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:35 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:31:35 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:31:36 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:36 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:31:36 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:37 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:37 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:31:37 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:31:40 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:40 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:31:40 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:40 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:40 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:31:40 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:31:42 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:42 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:31:42 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:42 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:42 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:31:42 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:31:44 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:44 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:31:44 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:44 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:44 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:31:44 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:31:46 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:46 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:31:46 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:46 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:46 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:31:46 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:31:48 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:48 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:31:48 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:48 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:48 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:31:48 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:31:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:31:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:31:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:31:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:31:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:31:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:31:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:31:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:31:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:31:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:31:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:31:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:31:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:31:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:31:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:31:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:32:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:32:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:32:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:32:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:32:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:32:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:32:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:32:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:32:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:32:06 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:06 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:32:06 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:42 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:42 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:32:42 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:32:44 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:44 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:32:44 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:44 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:44 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:32:45 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:32:46 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:46 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:32:46 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:46 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:46 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:32:47 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:32:48 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:48 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:32:48 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:49 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:49 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:32:49 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:32:51 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:51 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:32:51 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:32:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:32:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:32:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:32:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:32:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:32:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:32:57 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:32:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:32:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:59 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:32:59 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:32:59 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:33:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:33:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:01 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:01 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:33:01 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:33:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:33:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:03 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:03 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:33:03 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:33:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:33:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:33:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:33:07 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:07 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:33:07 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:07 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:07 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:33:07 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:33:09 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:09 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:33:09 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:09 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:09 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:33:09 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:33:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:33:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:33:12 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:33:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:33:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:33:14 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:33:15 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:15 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:33:15 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:16 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:16 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:33:16 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:33:20 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:20 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:33:20 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:22 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:22 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:33:23 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:33:24 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:24 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:33:24 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:28 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:28 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:33:29 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:33:47 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:47 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:33:47 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:47 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:47 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:33:48 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:33:49 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:49 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:33:49 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:33:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:33:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:33:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:33:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:33:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:33:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:33:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:33:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:33:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:33:57 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:33:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:33:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:59 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:33:59 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:34:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:34:01 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:01 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:34:01 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:34:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:34:03 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:03 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:34:03 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:34:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:34:08 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:08 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:34:08 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:09 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:09 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:34:09 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:34:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:34:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:34:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:34:25 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:25 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:34:25 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:26 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:26 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:34:26 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:34:27 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:27 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:34:27 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:28 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:28 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:34:28 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:34:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:34:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:34:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:34:32 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:32 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:34:32 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:32 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:32 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:34:33 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:34:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:34:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:34:35 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:34:36 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:36 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:34:36 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:34:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:34:48 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:48 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:34:48 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:49 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:49 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:34:49 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:34:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:34:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:53 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:53 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:34:53 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:34:55 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:55 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:34:55 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:55 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:55 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:34:55 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:34:57 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:34:57 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:34:57 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:35:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:35:01 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:01 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:35:01 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:35:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:35:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:35:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:35:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:35:06 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:06 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:35:06 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:06 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:06 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:35:06 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:35:08 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:08 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:35:08 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:09 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:09 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:35:09 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:35:10 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:10 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:35:10 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:35:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:35:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:35:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=24 chars, error=False, replied=False)
+2026-12-05 21:35:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 messages=1 empty=False
+2026-12-05 21:35:15 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:15 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3 timeout=300.0s
+2026-12-05 21:35:15 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db73ff6e0ffeuQr3WLJMg38vk3
+2026-12-05 21:35:18 [ERROR] band.adapters.opencode.adapter: OpenCode event stream failed; retrying in 1.0s
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 271, in __aiter__
+    async for part in self._httpcore_stream:
+        yield part
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 407, in __aiter__
+    raise exc from None
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 403, in __aiter__
+    async for part in self._stream:
+        yield part
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 342, in __aiter__
+    raise exc
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 334, in __aiter__
+    async for chunk in self._connection._receive_response_body(**kwargs):
+        yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 203, in _receive_response_body
+    event = await self._receive_event(timeout=timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 213, in _receive_event
+    with map_exceptions({h11.RemoteProtocolError: RemoteProtocolError}):
+         ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.RemoteProtocolError: peer closed connection without sending complete message body (incomplete chunked read)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/adapters/opencode/adapter.py", line 792, in _run_event_loop
+    async for raw_event in client.iter_events():
+        retry_delay = 1.0  # reset on successful event
+        await self._handle_event(parse_opencode_event(raw_event))
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/integrations/opencode/client.py", line 239, in iter_events
+    async for line in response.aiter_lines():
+    ...<45 lines>...
+            data_lines.append(data)
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 1031, in aiter_lines
+    async for text in self.aiter_text():
+        for line in decoder.decode(text):
+            yield line
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 1018, in aiter_text
+    async for byte_content in self.aiter_bytes():
+    ...<2 lines>...
+            yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 997, in aiter_bytes
+    async for raw_bytes in self.aiter_raw():
+    ...<2 lines>...
+            yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 1055, in aiter_raw
+    async for raw_stream_bytes in self.stream:
+    ...<2 lines>...
+            yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 176, in __aiter__
+    async for chunk in self._stream:
+        yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 270, in __aiter__
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.RemoteProtocolError: peer closed connection without sending complete message body (incomplete chunked read)
+2026-12-05 21:35:18 [INFO] band.runtime.runtime: Stopping AgentRuntime for agent e25d790b-585e-4ed5-b6cc-e84c19b9bfeb
+2026-12-05 21:35:19 [ERROR] band.adapters.opencode.adapter: OpenCode event stream failed; retrying in 2.0s
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pool_request.request
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 101, in handle_async_request
+    raise exc
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 78, in handle_async_request
+    stream = await self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 124, in _connect
+    stream = await self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/auto.py", line 31, in connect_tcp
+    return await self._backend.connect_tcp(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/anyio.py", line 113, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: All connection attempts failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/adapters/opencode/adapter.py", line 792, in _run_event_loop
+    async for raw_event in client.iter_events():
+        retry_delay = 1.0  # reset on successful event
+        await self._handle_event(parse_opencode_event(raw_event))
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/integrations/opencode/client.py", line 221, in iter_events
+    async with self._client.stream(
+               ~~~~~~~~~~~~~~~~~~~^
+        "GET",
+        ^^^^^^
+    ...<7 lines>...
+        ),
+        ^^
+    ) as response:
+    ^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1583, in stream
+    response = await self.send(
+               ^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: All connection attempts failed
+2026-12-05 21:35:21 [ERROR] band.adapters.opencode.adapter: OpenCode event stream failed; retrying in 4.0s
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pool_request.request
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 101, in handle_async_request
+    raise exc
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 78, in handle_async_request
+    stream = await self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 124, in _connect
+    stream = await self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/auto.py", line 31, in connect_tcp
+    return await self._backend.connect_tcp(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/anyio.py", line 113, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: All connection attempts failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/adapters/opencode/adapter.py", line 792, in _run_event_loop
+    async for raw_event in client.iter_events():
+        retry_delay = 1.0  # reset on successful event
+        await self._handle_event(parse_opencode_event(raw_event))
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/integrations/opencode/client.py", line 221, in iter_events
+    async with self._client.stream(
+               ~~~~~~~~~~~~~~~~~~~^
+        "GET",
+        ^^^^^^
+    ...<7 lines>...
+        ),
+        ^^
+    ) as response:
+    ^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1583, in stream
+    response = await self.send(
+               ^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: All connection attempts failed
+2026-12-05 21:35:25 [ERROR] band.adapters.opencode.adapter: OpenCode event stream failed; retrying in 8.0s
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pool_request.request
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 101, in handle_async_request
+    raise exc
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 78, in handle_async_request
+    stream = await self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 124, in _connect
+    stream = await self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/auto.py", line 31, in connect_tcp
+    return await self._backend.connect_tcp(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/anyio.py", line 113, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: All connection attempts failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/adapters/opencode/adapter.py", line 792, in _run_event_loop
+    async for raw_event in client.iter_events():
+        retry_delay = 1.0  # reset on successful event
+        await self._handle_event(parse_opencode_event(raw_event))
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/integrations/opencode/client.py", line 221, in iter_events
+    async with self._client.stream(
+               ~~~~~~~~~~~~~~~~~~~^
+        "GET",
+        ^^^^^^
+    ...<7 lines>...
+        ),
+        ^^
+    ) as response:
+    ^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1583, in stream
+    response = await self.send(
+               ^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: All connection attempts failed
+2026-12-05 21:35:33 [ERROR] band.adapters.opencode.adapter: OpenCode event stream failed; retrying in 16.0s
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pool_request.request
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 101, in handle_async_request
+    raise exc
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 78, in handle_async_request
+    stream = await self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 124, in _connect
+    stream = await self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/auto.py", line 31, in connect_tcp
+    return await self._backend.connect_tcp(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/anyio.py", line 113, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: All connection attempts failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/adapters/opencode/adapter.py", line 792, in _run_event_loop
+    async for raw_event in client.iter_events():
+        retry_delay = 1.0  # reset on successful event
+        await self._handle_event(parse_opencode_event(raw_event))
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/integrations/opencode/client.py", line 221, in iter_events
+    async with self._client.stream(
+               ~~~~~~~~~~~~~~~~~~~^
+        "GET",
+        ^^^^^^
+    ...<7 lines>...
+        ),
+        ^^
+    ) as response:
+    ^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1583, in stream
+    response = await self.send(
+               ^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: All connection attempts failed
