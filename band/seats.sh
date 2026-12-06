@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Start the three seats: one `opencode serve` per seat on a shared workspace, one BAND agent each.
-# usage: seats.sh <workspace> <logdir> [seats-only]   keys: Clauditor vault band:df-<seat>, env:NVIDIA_API_KEY (free API Catalog)
+# usage: [DF_ROOM=<room>] seats.sh <workspace> <logdir> [seats-only]   (DF_ROOM: answer only that room) keys: Clauditor vault band:df-<seat>, env:NVIDIA_API_KEY (free API Catalog)
 # stop: kill $(cat <logdir>/pids)   (only the processes this script started)
 set -eu
 W=${1:A}; L=${2:A}; ONLY=${3:-}; D=${0:A:h}; mkdir -p $W $L

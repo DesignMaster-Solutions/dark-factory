@@ -50,15 +50,26 @@ def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | N
     texts = [m for m in msgs if m.get("message_type") == "text" and m.get("content", "").strip()]
     if len(texts) < 2 or texts[-1]["sender_id"] != ids["checker"] or not closes(texts[-1]["content"]):
         return None
+    # shortcut: one report per room, fine for one job per room; scope to the last job post for several jobs.
+    # R1016: with the Checker key posting the job, report and PASSED bounced 32 times (room 7700b50d)
+    if any(m["sender_id"] == ids["planner"] and "Job closed. Checker verdicts" in m["content"] for m in texts):
+        return None
     verdicts = [TAG.sub("", m["content"]).strip().split("\n")[0] for m in texts[1:] if m["sender_id"] == ids["checker"]]
     lines = "\n".join(f"{n}. {v}" for n, v in enumerate(verdicts, 1))
     return f"Job closed. Checker verdicts, in order:\n{lines}", texts[0]["sender_id"]
 
 
 class RoutingOpencodeAdapter(OpencodeAdapter):
-    def __init__(self, *a, seat: str, seat_ids: dict[str, str], **k):
+    def __init__(self, *a, seat: str, seat_ids: dict[str, str], only_room: str | None = None, **k):
         super().__init__(*a, **k)
-        self._seat, self._ids = seat, seat_ids
+        self._seat, self._ids, self._room = seat, seat_ids, only_room
+
+    async def on_message(self, msg, tools, *a, room_id: str, **k):
+        # R1015: on start the seats answered the backlog of 5 old test rooms (95 posts), and NIM answered 429
+        if self._room and room_id != self._room:
+            tools.turn.settle()  # ended by us: no model call, no missing-reply notice in that room
+            return
+        return await super().on_message(msg, tools, *a, room_id=room_id, **k)
 
     async def _deliver_fallback_text(self, room_id, turn):
         text = "\n".join(p for p in turn.text_parts.values() if p.strip())
@@ -143,6 +154,16 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     ]
     text, to = closing_report(room, ids)
     assert to == "c" and text.count("\n") == 2 and "2. PASSED. Both `is_even(n)`" in text and "@[[" not in text, text
+    assert closing_report(room + [{"message_type": "text", "sender_id": "p", "content": "@[[1cab]] Job complete.\n\n" + text},
+                                  {"message_type": "text", "sender_id": "c", "content": "PASSED"}], ids) is None  # R1016
     assert closing_report(room[:2], ids) is None  # last word is the Planner own handoff: nothing to report
     assert closing_report(room[:4] + [{"message_type": "text", "sender_id": "c", "content": "BLOCKED: no is_odd"}], ids) is None
+    import asyncio
+    from types import SimpleNamespace
+    from band.core.turn import Turn
+    stub = SimpleNamespace(turn=Turn())
+    other = RoutingOpencodeAdapter.__new__(RoutingOpencodeAdapter)
+    other._room = "test-room"
+    asyncio.run(other.on_message(None, stub, None, None, None, is_session_bootstrap=False, room_id="old-room"))
+    assert stub.turn.complete  # an old room is settled without touching OpenCode (no attribute of a real adapter read)
     print("route ok")

@@ -3,6 +3,7 @@ usage: uv run python seat.py <planner|builder|checker> <opencode port> <workspac
 The config file holds the agent id and key (from the Clauditor vault) and must live OUTSIDE the workspace,
 or OpenCode could read the key and post it to the room (BAND docs, OpenCode page, warning)."""
 import asyncio
+import os
 import sys
 from pathlib import Path
 
@@ -30,7 +31,7 @@ async def main() -> None:
     import re
     ids = {s: re.search(rf"df_{s}:\s*\n\s*agent_id: \"([^\"]+)\"", Path(cfg).read_text()).group(1) for s in SEATS}
     adapter = RoutingOpencodeAdapter(
-        seat=seat, seat_ids=ids, history_converter=ItemHistory() if seat != "planner" else FreshRoomHistory(), config=OpencodeAdapterConfig(
+        seat=seat, seat_ids=ids, only_room=os.environ.get("DF_ROOM"), history_converter=ItemHistory() if seat != "planner" else FreshRoomHistory(), config=OpencodeAdapterConfig(
         base_url=f"http://127.0.0.1:{port}",
         directory=workspace,
         provider_id="nim",
