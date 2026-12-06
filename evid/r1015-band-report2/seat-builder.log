@@ -1,0 +1,497 @@
+2026-12-06 05:38:48 [INFO] band.adapters.opencode.adapter: OpenCode adapter started: agent=DF Builder, base_url=http://127.0.0.1:4097, provider=nim, model=poolside/laguna-xs-2.1, approval_mode=auto_decline, question_mode=auto_reject, execution_reporting=True, task_events=True, custom_tools=0
+2026-12-06 05:38:48 [INFO] band.runtime.runtime: Starting AgentRuntime for agent 92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-06 05:38:49 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_control:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-06 05:38:49 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_control:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-06 05:38:49 [INFO] band.platform.link: Connected to platform
+2026-12-06 05:38:49 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_rooms:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-06 05:38:49 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_rooms:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-06 05:38:49 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:a20b0b79-5037-4443-9665-5082e9df84cf
+2026-12-06 05:38:49 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:7d4265b7-0542-468c-9cd3-026ddb6149ae
+2026-12-06 05:38:49 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:c0254f42-195d-4136-99af-1c6fa8da7602
+2026-12-06 05:38:49 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:1feb9705-da7c-4d55-a605-89188d8bda88
+2026-12-06 05:38:49 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:569651b6-5b28-4915-885b-61667df05acb
+2026-12-06 05:38:49 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:5c982c6a-36bb-420d-9b01-ab6284528be5
+2026-12-06 05:38:49 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe
+2026-12-06 05:38:50 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:a20b0b79-5037-4443-9665-5082e9df84cf
+2026-12-06 05:38:50 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:7d4265b7-0542-468c-9cd3-026ddb6149ae
+2026-12-06 05:38:50 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:c0254f42-195d-4136-99af-1c6fa8da7602
+2026-12-06 05:38:50 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:1feb9705-da7c-4d55-a605-89188d8bda88
+2026-12-06 05:38:50 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:569651b6-5b28-4915-885b-61667df05acb
+2026-12-06 05:38:50 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:5c982c6a-36bb-420d-9b01-ab6284528be5
+2026-12-06 05:38:50 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe
+2026-12-06 05:38:50 [INFO] band.runtime.presence: Agent joined room: a20b0b79-5037-4443-9665-5082e9df84cf
+2026-12-06 05:38:50 [INFO] band.runtime.execution: Starting ExecutionContext for room: a20b0b79-5037-4443-9665-5082e9df84cf
+2026-12-06 05:38:50 [INFO] band.runtime.presence: Agent joined room: 7d4265b7-0542-468c-9cd3-026ddb6149ae
+2026-12-06 05:38:50 [INFO] band.runtime.execution: Starting ExecutionContext for room: 7d4265b7-0542-468c-9cd3-026ddb6149ae
+2026-12-06 05:38:50 [INFO] band.runtime.presence: Agent joined room: c0254f42-195d-4136-99af-1c6fa8da7602
+2026-12-06 05:38:50 [INFO] band.runtime.execution: Starting ExecutionContext for room: c0254f42-195d-4136-99af-1c6fa8da7602
+2026-12-06 05:38:50 [INFO] band.runtime.execution: ExecutionContext a20b0b79-5037-4443-9665-5082e9df84cf: Startup pass finished; servicing queue and recovery
+2026-12-06 05:38:50 [INFO] band.runtime.presence: Agent joined room: 1feb9705-da7c-4d55-a605-89188d8bda88
+2026-12-06 05:38:50 [INFO] band.runtime.execution: Starting ExecutionContext for room: 1feb9705-da7c-4d55-a605-89188d8bda88
+2026-12-06 05:38:50 [INFO] band.runtime.presence: Agent joined room: 569651b6-5b28-4915-885b-61667df05acb
+2026-12-06 05:38:50 [INFO] band.runtime.execution: Starting ExecutionContext for room: 569651b6-5b28-4915-885b-61667df05acb
+2026-12-06 05:38:50 [INFO] band.runtime.execution: ExecutionContext 7d4265b7-0542-468c-9cd3-026ddb6149ae: Startup pass finished; servicing queue and recovery
+2026-12-06 05:38:50 [INFO] band.runtime.presence: Agent joined room: 5c982c6a-36bb-420d-9b01-ab6284528be5
+2026-12-06 05:38:50 [INFO] band.runtime.execution: Starting ExecutionContext for room: 5c982c6a-36bb-420d-9b01-ab6284528be5
+2026-12-06 05:38:50 [INFO] band.runtime.presence: Agent joined room: 8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe
+2026-12-06 05:38:50 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-06 05:38:50 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-06 05:38:50 [INFO] band.runtime.execution: Starting ExecutionContext for room: 8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe
+2026-12-06 05:38:50 [INFO] band.runtime.presence: Subscribed to 7 rooms during startup
+2026-12-06 05:38:50 [INFO] band.runtime.presence: RoomPresence started for agent 92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-06 05:38:50 [INFO] band.runtime.platform_runtime: Platform runtime started for agent: DF Builder
+2026-12-06 05:38:50 [INFO] band.agent: Agent started: DF Builder (band-sdk 6.0.1)
+2026-12-06 05:38:50 [INFO] band.runtime.execution: ExecutionContext c0254f42-195d-4136-99af-1c6fa8da7602: Startup pass finished; servicing queue and recovery
+2026-12-06 05:38:50 [INFO] band.runtime.execution: ExecutionContext 1feb9705-da7c-4d55-a605-89188d8bda88: Startup pass finished; servicing queue and recovery
+2026-12-06 05:38:50 [INFO] band.runtime.execution: ExecutionContext 5c982c6a-36bb-420d-9b01-ab6284528be5: Startup pass finished; servicing queue and recovery
+2026-12-06 05:38:50 [INFO] band.runtime.execution: ExecutionContext 569651b6-5b28-4915-885b-61667df05acb: Startup pass finished; servicing queue and recovery
+2026-12-06 05:38:51 [INFO] band.runtime.execution: ExecutionContext 8eb0f4dc-bf9a-4b50-8a0f-e1e9adff5bfe: Startup pass finished; servicing queue and recovery
+2026-12-06 05:38:55 [INFO] band.preprocessing.default: Room c0254f42-195d-4136-99af-1c6fa8da7602: Loading history...
+2026-12-06 05:38:55 [INFO] band.preprocessing.default: Room c0254f42-195d-4136-99af-1c6fa8da7602: Got 25 messages
+2026-12-06 05:38:55 [INFO] band.integrations.mcp.local_server: Started local MCP server band on 127.0.0.1:55256 with 8 tools
+2026-12-06 05:38:55 [INFO] band.integrations.mcp.backends: Band MCP server started with 8 tools (0 custom)
+2026-12-06 05:38:56 [INFO] band.adapters.opencode.adapter: MCP server band_1acbcebf registered with OpenCode (status=connected)
+2026-12-06 05:38:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:38:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO timeout=300.0s
+2026-12-06 05:38:56 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:39:00 [INFO] band.preprocessing.default: Room 1feb9705-da7c-4d55-a605-89188d8bda88: Loading history...
+2026-12-06 05:39:00 [INFO] band.preprocessing.default: Room 1feb9705-da7c-4d55-a605-89188d8bda88: Got 0 messages
+2026-12-06 05:39:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db57e59faffeNSaDmsSdY5vKF5
+2026-12-06 05:39:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db57e59faffeNSaDmsSdY5vKF5 timeout=300.0s
+2026-12-06 05:39:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db57e59faffeNSaDmsSdY5vKF5
+2026-12-06 05:39:12 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db57e59faffeNSaDmsSdY5vKF5
+2026-12-06 05:39:12 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1feb9705-da7c-4d55-a605-89188d8bda88 (text=209 chars, error=False, replied=True)
+2026-12-06 05:39:12 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1feb9705-da7c-4d55-a605-89188d8bda88 session=ses_db57e59faffeNSaDmsSdY5vKF5 messages=8 empty=False
+2026-12-06 05:39:53 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:39:53 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=c0254f42-195d-4136-99af-1c6fa8da7602 (text=233 chars, error=False, replied=False)
+2026-12-06 05:39:53 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO messages=7 empty=False
+2026-12-06 05:39:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:39:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO timeout=300.0s
+2026-12-06 05:39:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:40:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:40:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=c0254f42-195d-4136-99af-1c6fa8da7602 (text=38 chars, error=False, replied=False)
+2026-12-06 05:40:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO messages=1 empty=False
+2026-12-06 05:40:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:40:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO timeout=300.0s
+2026-12-06 05:40:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:40:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:40:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=c0254f42-195d-4136-99af-1c6fa8da7602 (text=13 chars, error=False, replied=False)
+2026-12-06 05:40:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO messages=1 empty=False
+2026-12-06 05:40:09 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:40:09 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO timeout=300.0s
+2026-12-06 05:40:09 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:40:10 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:40:10 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=c0254f42-195d-4136-99af-1c6fa8da7602 (text=38 chars, error=False, replied=False)
+2026-12-06 05:40:10 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO messages=1 empty=False
+2026-12-06 05:40:21 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:40:21 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO timeout=300.0s
+2026-12-06 05:40:21 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:40:57 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:40:57 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=c0254f42-195d-4136-99af-1c6fa8da7602 (text=20 chars, error=False, replied=False)
+2026-12-06 05:40:57 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO messages=1 empty=False
+2026-12-06 05:41:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:41:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO timeout=300.0s
+2026-12-06 05:41:00 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:41:01 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:41:01 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=c0254f42-195d-4136-99af-1c6fa8da7602 (text=20 chars, error=False, replied=False)
+2026-12-06 05:41:01 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO messages=1 empty=False
+2026-12-06 05:41:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:41:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO timeout=300.0s
+2026-12-06 05:41:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:41:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:41:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=c0254f42-195d-4136-99af-1c6fa8da7602 (text=27 chars, error=False, replied=False)
+2026-12-06 05:41:05 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO messages=1 empty=False
+2026-12-06 05:41:08 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:41:08 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO timeout=300.0s
+2026-12-06 05:41:08 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:41:10 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:41:10 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=c0254f42-195d-4136-99af-1c6fa8da7602 (text=14 chars, error=False, replied=False)
+2026-12-06 05:41:10 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO messages=1 empty=False
+2026-12-06 05:41:14 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:41:14 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO timeout=300.0s
+2026-12-06 05:41:14 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:41:14 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:41:14 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=c0254f42-195d-4136-99af-1c6fa8da7602 (text=33 chars, error=False, replied=False)
+2026-12-06 05:41:15 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO messages=1 empty=False
+2026-12-06 05:42:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:42:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO timeout=300.0s
+2026-12-06 05:42:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:42:31 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:42:31 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=c0254f42-195d-4136-99af-1c6fa8da7602 (text=13 chars, error=False, replied=False)
+2026-12-06 05:42:31 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO messages=1 empty=False
+2026-12-06 05:42:35 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:42:35 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO timeout=300.0s
+2026-12-06 05:42:35 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:42:35 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:42:35 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=c0254f42-195d-4136-99af-1c6fa8da7602 (text=5 chars, error=False, replied=False)
+2026-12-06 05:42:35 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO messages=1 empty=False
+2026-12-06 05:42:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:42:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO timeout=300.0s
+2026-12-06 05:42:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:42:42 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:42:42 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=c0254f42-195d-4136-99af-1c6fa8da7602 (text=20 chars, error=False, replied=False)
+2026-12-06 05:42:42 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO messages=1 empty=False
+2026-12-06 05:43:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:43:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO timeout=300.0s
+2026-12-06 05:43:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:43:03 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:43:03 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=c0254f42-195d-4136-99af-1c6fa8da7602 (text=13 chars, error=False, replied=False)
+2026-12-06 05:43:03 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO messages=1 empty=False
+2026-12-06 05:43:07 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:43:07 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO timeout=300.0s
+2026-12-06 05:43:07 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:43:07 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:43:07 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=c0254f42-195d-4136-99af-1c6fa8da7602 (text=20 chars, error=False, replied=False)
+2026-12-06 05:43:07 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO messages=1 empty=False
+2026-12-06 05:43:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:43:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO timeout=300.0s
+2026-12-06 05:43:11 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=c0254f42-195d-4136-99af-1c6fa8da7602 session=ses_db57e6af0ffela3I8cmsxhJhEO
+2026-12-06 05:43:11 [ERROR] band.adapters.opencode.adapter: OpenCode event stream failed; retrying in 1.0s
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 271, in __aiter__
+    async for part in self._httpcore_stream:
+        yield part
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 407, in __aiter__
+    raise exc from None
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 403, in __aiter__
+    async for part in self._stream:
+        yield part
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 342, in __aiter__
+    raise exc
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 334, in __aiter__
+    async for chunk in self._connection._receive_response_body(**kwargs):
+        yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 203, in _receive_response_body
+    event = await self._receive_event(timeout=timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 213, in _receive_event
+    with map_exceptions({h11.RemoteProtocolError: RemoteProtocolError}):
+         ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.RemoteProtocolError: peer closed connection without sending complete message body (incomplete chunked read)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/adapters/opencode/adapter.py", line 792, in _run_event_loop
+    async for raw_event in client.iter_events():
+        retry_delay = 1.0  # reset on successful event
+        await self._handle_event(parse_opencode_event(raw_event))
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/integrations/opencode/client.py", line 239, in iter_events
+    async for line in response.aiter_lines():
+    ...<45 lines>...
+            data_lines.append(data)
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 1031, in aiter_lines
+    async for text in self.aiter_text():
+        for line in decoder.decode(text):
+            yield line
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 1018, in aiter_text
+    async for byte_content in self.aiter_bytes():
+    ...<2 lines>...
+            yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 997, in aiter_bytes
+    async for raw_bytes in self.aiter_raw():
+    ...<2 lines>...
+            yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 1055, in aiter_raw
+    async for raw_stream_bytes in self.stream:
+    ...<2 lines>...
+            yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 176, in __aiter__
+    async for chunk in self._stream:
+        yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 270, in __aiter__
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.RemoteProtocolError: peer closed connection without sending complete message body (incomplete chunked read)
+2026-12-06 05:43:11 [INFO] band.runtime.runtime: Stopping AgentRuntime for agent 92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-06 05:43:12 [ERROR] band.adapters.opencode.adapter: OpenCode event stream failed; retrying in 2.0s
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pool_request.request
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 101, in handle_async_request
+    raise exc
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 78, in handle_async_request
+    stream = await self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 124, in _connect
+    stream = await self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/auto.py", line 31, in connect_tcp
+    return await self._backend.connect_tcp(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/anyio.py", line 113, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: All connection attempts failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/adapters/opencode/adapter.py", line 792, in _run_event_loop
+    async for raw_event in client.iter_events():
+        retry_delay = 1.0  # reset on successful event
+        await self._handle_event(parse_opencode_event(raw_event))
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/integrations/opencode/client.py", line 221, in iter_events
+    async with self._client.stream(
+               ~~~~~~~~~~~~~~~~~~~^
+        "GET",
+        ^^^^^^
+    ...<7 lines>...
+        ),
+        ^^
+    ) as response:
+    ^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1583, in stream
+    response = await self.send(
+               ^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: All connection attempts failed
+2026-12-06 05:43:14 [ERROR] band.adapters.opencode.adapter: OpenCode event stream failed; retrying in 4.0s
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pool_request.request
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 101, in handle_async_request
+    raise exc
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 78, in handle_async_request
+    stream = await self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 124, in _connect
+    stream = await self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/auto.py", line 31, in connect_tcp
+    return await self._backend.connect_tcp(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/anyio.py", line 113, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: All connection attempts failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/adapters/opencode/adapter.py", line 792, in _run_event_loop
+    async for raw_event in client.iter_events():
+        retry_delay = 1.0  # reset on successful event
+        await self._handle_event(parse_opencode_event(raw_event))
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/integrations/opencode/client.py", line 221, in iter_events
+    async with self._client.stream(
+               ~~~~~~~~~~~~~~~~~~~^
+        "GET",
+        ^^^^^^
+    ...<7 lines>...
+        ),
+        ^^
+    ) as response:
+    ^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1583, in stream
+    response = await self.send(
+               ^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: All connection attempts failed
+2026-12-06 05:43:18 [ERROR] band.adapters.opencode.adapter: OpenCode event stream failed; retrying in 8.0s
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pool_request.request
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 101, in handle_async_request
+    raise exc
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 78, in handle_async_request
+    stream = await self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection.py", line 124, in _connect
+    stream = await self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/auto.py", line 31, in connect_tcp
+    return await self._backend.connect_tcp(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/anyio.py", line 113, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: All connection attempts failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/adapters/opencode/adapter.py", line 792, in _run_event_loop
+    async for raw_event in client.iter_events():
+        retry_delay = 1.0  # reset on successful event
+        await self._handle_event(parse_opencode_event(raw_event))
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/integrations/opencode/client.py", line 221, in iter_events
+    async with self._client.stream(
+               ~~~~~~~~~~~~~~~~~~~^
+        "GET",
+        ^^^^^^
+    ...<7 lines>...
+        ),
+        ^^
+    ) as response:
+    ^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1583, in stream
+    response = await self.send(
+               ^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: All connection attempts failed

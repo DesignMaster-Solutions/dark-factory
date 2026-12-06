@@ -40,6 +40,21 @@ def closes(text: str) -> bool:
     return bool(CLOSING.search(text or "")) and not re.search(r"\b(fail|blocked)", text, re.I) and "?" not in text
 
 
+TAG = re.compile(r"@\[\[[0-9a-f-]+\]\]\S*\s*")  # a BAND mention as it reaches the room text
+
+
+def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | None:
+    """Planner mandate step 5, for a Planner turn that names no seat after the last PASSED.
+    R1014 live room c0254f42: the second PASSED reached the Planner, it answered 13 tokens and no text, so the
+    person never got the list and the verdicts. Built only from what the Checker posted; the job poster gets it."""
+    texts = [m for m in msgs if m.get("message_type") == "text" and m.get("content", "").strip()]
+    if len(texts) < 2 or texts[-1]["sender_id"] != ids["checker"] or not closes(texts[-1]["content"]):
+        return None
+    verdicts = [TAG.sub("", m["content"]).strip().split("\n")[0] for m in texts[1:] if m["sender_id"] == ids["checker"]]
+    lines = "\n".join(f"{n}. {v}" for n, v in enumerate(verdicts, 1))
+    return f"Job closed. Checker verdicts, in order:\n{lines}", texts[0]["sender_id"]
+
+
 class RoutingOpencodeAdapter(OpencodeAdapter):
     def __init__(self, *a, seat: str, seat_ids: dict[str, str], **k):
         super().__init__(*a, **k)
@@ -47,6 +62,15 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
 
     async def _deliver_fallback_text(self, room_id, turn):
         text = "\n".join(p for p in turn.text_parts.values() if p.strip())
+        # R1015: the Planner did close (13 tokens, no seat named), but the R999 guard below dropped that text
+        if self._seat == "planner" and not turn.tools.turn.replied and (not text or closes(text)) and not last_seat(text, "planner"):
+            # shortcut: page 1 of 100 is the whole room for a test job; page through for a long job
+            ctx = await turn.tools.fetch_room_context(room_id=room_id, page_size=100)
+            report = closing_report(ctx["data"], self._ids)
+            if report:
+                turn.text_parts = {"report": "\n\n".join(p for p in (text, report[0]) if p)}
+                turn.pending_mentions = [{"id": report[1]}]
+                return await super()._deliver_fallback_text(room_id, turn)
         nxt = next_seat(text, self._seat)
         if nxt:  # no seat named = the reply goes back to whoever spoke (the stock behaviour)
             turn.pending_mentions = [{"id": self._ids[nxt]}]
@@ -109,4 +133,16 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert fresh.replay_messages == ["[Planner]: @Builder add is_even"]
     raw[:0] = [{"message_type": "text", "content": "@Planner is_even, then is_odd", "sender_name": "Person"}]
     assert ItemHistory().convert(raw).replay_messages == ["[Planner]: @Builder add is_even"]
+    ids = {"planner": "p", "builder": "b", "checker": "c"}
+    room = [  # R1014 room c0254f42 as the Planner sees it (sender ids shortened)
+        {"message_type": "text", "sender_id": "c", "content": "@[[e25d]] @Planner Add is_even(n) ... 0, 1, -2 and 7."},
+        {"message_type": "text", "sender_id": "p", "content": "1. ...\n@[[92a8]]info8/df-builder the first open item"},
+        {"message_type": "text", "sender_id": "c", "content": "PASSED. Both is_even and is_odd handle 0, 1, -2, 7. @[[e25d]]info8/df-planner"},
+        {"message_type": "event", "sender_id": "p", "content": "Token usage: input=280 output=61"},
+        {"message_type": "text", "sender_id": "c", "content": "PASSED. Both `is_even(n)` and `is_odd(n)` are implemented.\n2 passed"},
+    ]
+    text, to = closing_report(room, ids)
+    assert to == "c" and text.count("\n") == 2 and "2. PASSED. Both `is_even(n)`" in text and "@[[" not in text, text
+    assert closing_report(room[:2], ids) is None  # last word is the Planner own handoff: nothing to report
+    assert closing_report(room[:4] + [{"message_type": "text", "sender_id": "c", "content": "BLOCKED: no is_odd"}], ids) is None
     print("route ok")

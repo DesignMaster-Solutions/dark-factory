@@ -1,6 +1,6 @@
 """Drive a live test room: post the job, then export the room as text.
 
-usage: uv run python live.py kickoff <room>   |   uv run python live.py dump <room> > room.txt
+usage: uv run python live.py kickoff|dump|leave <room>   (dump > room.txt; leave after every test room)
 shortcut: the job is posted with the Checker's agent key standing in for the person (no non-seat BAND identity
 yet); route.py closes() keeps the seats from bouncing a bare PASSED (the R999 loop). Use a person in the event room.
 The context endpoint returns only what a key sent or was mentioned in, so dump merges all three seats' views.
@@ -38,6 +38,16 @@ async def dump(room):
         print(f"{str(m.inserted_at)[11:19]} [{m.sender_name}] {m.content}")
 
 
+async def leave(room):
+    """Each seat leaves the room. R1015: on start the seats answered the backlog of 5 old test rooms (95 posts in
+    about 5 min), which ran the free NIM quota into 429 before the new room closed. Run after every test room."""
+    for seat in ("builder", "checker", "planner"):
+        try:
+            print(seat, await tools(seat, room).remove_participant(vault(f"band:df-{seat}", "username")))
+        except Exception as e:  # already gone, or the room no longer lets this key act: report and go on
+            print(seat, "not removed:", e)
+
+
 if __name__ == "__main__":
     verb, room = sys.argv[1:3]
-    asyncio.run({"kickoff": kickoff, "dump": dump}[verb](room))
+    asyncio.run({"kickoff": kickoff, "dump": dump, "leave": leave}[verb](room))
