@@ -18,6 +18,14 @@ def last_seat(text: str, me: str) -> str | None:
     return hits[-1] if hits else None
 
 
+# Builder's mandate allows one next hop. Measured R1005 (6 Dec): Builder wrote and tested, then named no seat.
+DEFAULT_NEXT = {"builder": "checker"}
+
+
+def next_seat(text: str, me: str) -> str | None:
+    return last_seat(text, me) or DEFAULT_NEXT.get(me)
+
+
 CLOSING = re.compile(r"\b(passed|complete|completed|done)\b", re.I)
 
 
@@ -33,7 +41,7 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
 
     async def _deliver_fallback_text(self, room_id, turn):
         text = "\n".join(p for p in turn.text_parts.values() if p.strip())
-        nxt = last_seat(text, self._seat)
+        nxt = next_seat(text, self._seat)
         if nxt:  # no seat named = the reply goes back to whoever spoke (the stock behaviour)
             turn.pending_mentions = [{"id": self._ids[nxt]}]
         elif closes(text):  # R999: an unaddressed "complete/PASSED" bounced back to the sender ~200 times
@@ -64,6 +72,9 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert last_seat("@Planner asked; @Builder do item 2", "planner") == "builder"
     assert last_seat("The job is complete: both PASSED", "planner") is None
     assert last_seat("I am @Planner and this is mine", "planner") is None
+    assert next_seat("Built is_even in mathx.py:7. Tests pass for 0, 1, -2, 7.", "builder") == "checker"  # R1005
+    assert next_seat("Built it. @Checker please run pytest", "builder") == "checker"
+    assert next_seat("The job is complete: both PASSED", "planner") is None
     assert closes("The job is complete: both PASSED")  # R999 room: this went back to the Checker ~200 times
     assert closes("PASSED. 4 passed in 0.02s")
     assert not closes("FAILED: test_even. @Builder fix is_even")

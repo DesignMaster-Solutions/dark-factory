@@ -22,7 +22,10 @@ while (( t < MAX )); do
 You are the $seat seat. Below is the shared room, oldest first. Reply with your next room message only.
 
 $(cat $R)"
-  out=$( cd $W && HOME=$H timeout 240 opencode run -m nim/poolside/laguna-xs-2.1 "$P" < /dev/null 2>&1 | sed $'s/\x1b\\[[0-9;]*m//g' | tail -c 3000 )
+  # same Planner restriction as band/seats.sh (R999: the Planner wrote the product itself)
+  [[ $seat == Planner ]] && C=$H/planner.json || C=$H/other.json
+  [[ -f $C ]] || { [[ $seat == Planner ]] && echo '{"permission":{"edit":"deny","bash":"deny"}}' > $C || echo '{}' > $C; }
+  out=$( cd $W && HOME=$H OPENCODE_CONFIG=$C timeout 240 opencode run -m nim/poolside/laguna-xs-2.1 "$P" < /dev/null 2>&1 | sed $'s/\x1b\\[[0-9;]*m//g' | tail -c 3000 )
   rc=$?
   print -r -- "
 [$seat] $out" >> $R

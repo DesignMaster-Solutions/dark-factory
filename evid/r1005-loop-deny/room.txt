@@ -1,0 +1,38 @@
+[Person] @Planner Add is_even(n) to mathx.py, then is_odd(n) built on it. Check for both: `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7.
+
+[Planner] 
+> build · poolside/laguna-xs-2.1
+
+Restate: Add is_even(n) to mathx.py, then is_odd(n) built on it. Check: `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7.
+
+Work items:
+1. Add is_even(n) to mathx.py - `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7.
+2. Add is_odd(n) to mathx.py built on is_even - `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7.
+
+@Builder Add is_even(n) to mathx.py - `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7.
+
+[Builder] 
+> build · poolside/laguna-xs-2.1
+
+✱ Glob "**/mathx.py" 0 matches
+✱ Glob "**/*.py" 0 matches
+
+← Write mathx.py
+Wrote file successfully.
+
+✱ Glob "**/test*.py" 0 matches
+
+$ python3 -m pytest -q
+no tests ran in 0.00s
+
+✱ Glob "**/pytest.ini" 0 matches
+Created mathx.py with is_even(n). No test file found - need one for cases 0, 1, -2, 7.
+
+← Write test_mathx.py
+Wrote file successfully.
+
+$ python3 -m pytest -q
+.                                                                        [100%]
+1 passed in 0.00s
+
+Built `is_even(n)` in mathx.py:7. Tests pass for cases 0, 1, -2, 7.

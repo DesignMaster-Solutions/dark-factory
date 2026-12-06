@@ -1,0 +1,7 @@
+workspace /var/folders/rf/4vvk0y0s3vv315l_6ns0gx6r0000gn/T/tmp.5V2zVHerJW
+turn 1 Planner -> Builder rc=0 4s
+turn 2 Builder -> Person rc=0 16s
+__pycache__
+mathx.py
+opencode.json
+test_mathx.py
