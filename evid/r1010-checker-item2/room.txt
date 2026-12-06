@@ -1,0 +1,62 @@
+[Person] @Planner Add is_even(n) to mathx.py, then is_odd(n) built on it. Check for both: `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7.
+
+[Planner] 
+> build · poolside/laguna-xs-2.1
+
+Job: Add is_even(n) to mathx.py, then is_odd(n) built on it.
+
+Checks: `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7.
+
+Work items:
+1. Add is_even(n) to mathx.py - `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7
+2. Add is_odd(n) built on is_even to mathx.py - `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7
+
+@Builder Add is_even(n) to mathx.py - `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7
+
+[Builder] 
+> build · poolside/laguna-xs-2.1
+
+✗ Read mathx.py failed
+Error: File not found: /private/var/folders/rf/4vvk0y0s3vv315l_6ns0gx6r0000gn/T/tmp.ELxvgftJ6J/mathx.py
+
+← Write mathx.py
+Wrote file successfully.
+
+$ python3 -m pytest -q
+no tests ran in 0.00s
+
+No tests exist yet. I need to check if there's a test file or if tests need to be created.
+✱ Glob "**/test*.py" 0 matches
+
+← Write test_mathx.py
+Wrote file successfully.
+
+No test file exists. I need to create test_mathx.py with cases for is_even with 0, 1, -2, and 7.
+$ python3 -m pytest -q
+.                                                                        [100%]
+1 passed in 0.00s
+
+@Checker: Added `is_even(n)` to mathx.py and created test_mathx.py with cases for 0, 1, -2, 7. Test passes: 1 passed in 0.00s.
+
+[Checker] 
+> build · poolside/laguna-xs-2.1
+
+→ Read mathx.py
+→ Read test_mathx.py
+Work item 1 is about adding `is_even` and testing with cases for 0, 1, -2, and 7. The test file only tests `is_even`. I need to check if `is_odd` tests exist with those same cases.
+
+$ python3 -m pytest -q
+.                                                                        [100%]
+1 passed in 0.00s
+
+WORK ITEM 2: Add is_odd(n) built on is_even to mathx.py - `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7
+
+Checking for `is_odd` tests...
+$ python3 -c "from mathx import is_odd; print(is_odd(0), is_odd(1), is_odd(-2), is_odd(7))"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from mathx import is_odd; print(is_odd(0), is_odd(1), is_odd(-2), is_odd(7))
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+ImportError: cannot import name 'is_odd' from 'mathx' (/private/var/folders/rf/4vvk0y0s3vv315l_6ns0gx6r0000gn/T/tmp.ELxvgftJ6J/mathx.py)
+
+**BLOCKED** - `is_odd` does not exist in mathx.py. Change needed: Add `def is_odd(n): return not is_even(n)` to mathx.py and add test cases for it.

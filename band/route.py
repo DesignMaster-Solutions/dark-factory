@@ -23,7 +23,11 @@ DEFAULT_NEXT = {"builder": "checker"}
 
 
 def next_seat(text: str, me: str) -> str | None:
-    return last_seat(text, me) or DEFAULT_NEXT.get(me)
+    named = last_seat(text, me)
+    if named or me != "checker":
+        return named or DEFAULT_NEXT.get(me)
+    # Checker mandate: PASSED goes to Planner, BLOCKED back to Builder (R1010: an unaddressed PASSED ended the loop)
+    return "planner" if closes(text) else "builder"
 
 
 CLOSING = re.compile(r"\b(passed|complete|completed|done)\b", re.I)
@@ -31,7 +35,7 @@ CLOSING = re.compile(r"\b(passed|complete|completed|done)\b", re.I)
 
 def closes(text: str) -> bool:
     """A verdict or 'job complete' with nothing new asked: no FAILED, no question."""
-    return bool(CLOSING.search(text or "")) and not re.search(r"\bfail", text, re.I) and "?" not in text
+    return bool(CLOSING.search(text or "")) and not re.search(r"\b(fail|blocked)", text, re.I) and "?" not in text
 
 
 class RoutingOpencodeAdapter(OpencodeAdapter):
@@ -75,10 +79,13 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert next_seat("Built is_even in mathx.py:7. Tests pass for 0, 1, -2, 7.", "builder") == "checker"  # R1005
     assert next_seat("Built it. @Checker please run pytest", "builder") == "checker"
     assert next_seat("The job is complete: both PASSED", "planner") is None
+    assert next_seat("PASSED\n1 passed in 0.00s", "checker") == "planner"  # R1010
+    assert next_seat("1 passed\n**BLOCKED** - no test file", "checker") == "builder"
     assert closes("The job is complete: both PASSED")  # R999 room: this went back to the Checker ~200 times
     assert closes("PASSED. 4 passed in 0.02s")
     assert not closes("FAILED: test_even. @Builder fix is_even")
     assert not closes("complete? no, item 2 is open")
+    assert not closes("1 passed in 0.00s\n**BLOCKED** - is_odd does not exist in mathx.py")  # R1010: ended the loop
     raw = [
         {"message_type": "text", "content": "@Builder add is_even", "sender_name": "Planner"},
         {"message_type": "task", "metadata": {"opencode_session_id": "ses_dbb4f981dffetxJH9p11lrhv0V"}},
