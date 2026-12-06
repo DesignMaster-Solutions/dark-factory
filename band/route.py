@@ -71,8 +71,8 @@ class FreshRoomHistory(OpencodeHistoryConverter):
         return state
 
 
-class CheckerHistory(FreshRoomHistory):
-    """The Checker replay starts at the item under check (scope.py)."""
+class ItemHistory(FreshRoomHistory):
+    """Builder and Checker replay from the current item on (scope.py). R1012: with the whole job, Builder built item 2 too."""
 
     def convert(self, raw):
         state = super().convert(raw)
@@ -108,5 +108,5 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert fresh.session_id is None
     assert fresh.replay_messages == ["[Planner]: @Builder add is_even"]
     raw[:0] = [{"message_type": "text", "content": "@Planner is_even, then is_odd", "sender_name": "Person"}]
-    assert CheckerHistory().convert(raw).replay_messages == ["[Planner]: @Builder add is_even"]
+    assert ItemHistory().convert(raw).replay_messages == ["[Planner]: @Builder add is_even"]
     print("route ok")

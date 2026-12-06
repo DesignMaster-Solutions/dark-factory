@@ -1,4 +1,4 @@
-"""What the Checker sees: the room from Planner's last @Builder line onward, so a later item is never "missing".
+"""What Builder and Checker see: the room from Planner's last @Builder line onward, so a later item is never "missing".
 R1010 (6 Dec): told by its mandate to judge only the current item, the Checker still blocked is_even over the
 missing is_odd in 2 of 3 runs. BAND replays the room only when a seat's session is created
 (adapters/opencode/adapter.py, replay_messages ... if created), so cutting that replay scopes it.

@@ -21,7 +21,7 @@ while (( t < MAX )); do
 
 You are the $seat seat. Below is the shared room, oldest first. Reply with your next room message only.
 
-$(if [[ $seat == Checker ]]; then python3 $D/band/scope.py < $R; else cat $R; fi)"
+$(if [[ $seat != Planner ]]; then python3 $D/band/scope.py < $R; else cat $R; fi)"
   # same Planner restriction as band/seats.sh (R999: the Planner wrote the product itself)
   [[ $seat == Planner ]] && C=$H/planner.json || C=$H/other.json
   [[ -f $C ]] || { [[ $seat == Planner ]] && echo '{"permission":{"edit":"deny","bash":"deny"}}' > $C || echo '{}' > $C; }
