@@ -17,7 +17,9 @@ p=4096
 for s in planner builder checker; do
   # R999: the Planner wrote the product itself, fresh session or not. Its server gets no edit and no shell
   # (checked 5 Dec on 1.18.30: GET /config shows permission edit/bash deny with OPENCODE_CONFIG, None without).
-  O=$H/opencode-$s.json; [[ $s == planner ]] && echo '{"permission":{"edit":"deny","bash":"deny"}}' > $O || echo '{}' > $O
+  # R1027: room 7dfad0d8, the Planner handed the whole job to a "general" subagent via task, which has its own
+  # permissions, then asked the person to run pytest. No subagent either.
+  O=$H/opencode-$s.json; [[ $s == planner ]] && echo '{"permission":{"edit":"deny","bash":"deny","task":"deny"}}' > $O || echo '{}' > $O
   if [[ -z $ONLY ]]; then cd $W; HOME=$H OPENCODE_CONFIG=$O nohup opencode serve --hostname=127.0.0.1 --port=$p > $L/opencode-$s.log 2>&1 & echo $! >> $L/pids; fi
   until curl -s -m 2 -o /dev/null http://127.0.0.1:$p/ || (( SECONDS > 60 )); do sleep 1; done  # seat needs its server up
   cd $D; nohup uv run python seat.py $s $p $W $C > $L/seat-$s.log 2>&1 & echo $! >> $L/pids
