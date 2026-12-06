@@ -1,0 +1,2 @@
+seats up; logs and pids in /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/evid/r1024-band-person2
+data=MessageSentResponse(id='b9e4e690-60b6-4ced-8580-eff89a848067', recipients=[MessageSentResponseRecipientsItem(handle='info8/df-planner', id='e25d790b-585e-4ed5-b6cc-e84c19b9bfeb', name='DF Planner')], success=True)

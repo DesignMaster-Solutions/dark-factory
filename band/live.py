@@ -1,8 +1,8 @@
 """Drive a live test room: post the job, then export the room as text.
 
 usage: uv run python live.py kickoff|dump|leave <room>   (dump > room.txt; leave after every test room)
-shortcut: the job is posted with the Checker's agent key standing in for the person (no non-seat BAND identity
-yet); route.py closes() keeps the seats from bouncing a bare PASSED (the R999 loop). Use a person in the event room.
+The job is posted by the person (vault band:df-poster, R1024), not by a seat key; route.py closes() still keeps the
+seats from bouncing a bare PASSED (the R999 loop).
 The context endpoint returns only what a key sent or was mentioned in, so dump merges all three seats' views.
 """
 import asyncio
@@ -11,7 +11,8 @@ import sys
 from band.config.settings import DEFAULT_REST_URL
 from band.platform.link import AsyncRestClient
 from band.runtime.tools.agent import AgentTools
-from new_room import vault
+from band_rest import ChatMessageRequest, ChatMessageRequestMentionsItem
+from new_room import person, vault
 
 JOB = ("@Planner Add is_even(n) to mathx.py, then is_odd(n) built on it. "
        "Check for both: `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7.")
@@ -22,9 +23,9 @@ def tools(seat, room):
 
 
 async def kickoff(room):
-    t = tools("checker", room)
-    await t.get_participants()  # fills the cache send_message resolves mentions against
-    print(await t.send_message(JOB, [vault("band:df-planner", "username")]))
+    planner = vault("band:df-planner", "username")
+    msg = ChatMessageRequest(content=JOB, mentions=[ChatMessageRequestMentionsItem(id=planner, name="DF Planner")])
+    print(await person().rest.human_api_messages.send_my_chat_message(chat_id=room, message=msg))
 
 
 async def dump(room):
