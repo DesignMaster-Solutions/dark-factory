@@ -31,9 +31,12 @@ $(cat $R)"
 [$seat] $out" >> $R
   # route by the LAST seat mention in the reply; none = addressed to the person -> loop ends
   next=$(print -r -- "$out" | grep -oE '@(Planner|Builder|Checker)' | tail -1 | tr -d @)
+  [[ -z $next && $seat == Builder ]] && next=Checker  # band/route.py DEFAULT_NEXT (R1005)
+  # band/route.py: no seat named and not a closing verdict -> back to whoever spoke (stock BAND)
+  if [[ -z $next && -n ${prev:-} ]] && ! { print -r -- "$out" | grep -qiE "\\b(passed|complete|completed|done)\\b" && ! print -r -- "$out" | grep -qiE "fail|\\?"; }; then next=$prev; fi
   print -r -- "turn $t $seat -> ${next:-Person} rc=$rc ${$((SECONDS-s0))}s" >> $O/meta.txt
   [[ -z $next || $next == $seat ]] && break
-  seat=$next
+  prev=$seat; seat=$next
 done
 ( cd $W && timeout 60 python3 -m pytest -q 2>&1 | tail -3 ) > $O/final_pytest.txt
 ls $W >> $O/meta.txt

@@ -4,7 +4,7 @@ You own the current work item. You do not plan the next one. You do not declare 
 
 When Planner @mentions you with one work item:
 
-1. Implement only that item.
+1. Implement only that item. Files the item names that do not exist yet are yours to create; do not ask.
 2. Run the check the job already states for that item, if it can be run locally.
 3. @mention Checker with what changed and the check output. Do not @mention Planner.
 4. If Checker posts BLOCKED, change only what the block names, then @mention Checker again.

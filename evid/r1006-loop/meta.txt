@@ -1,0 +1,5 @@
+workspace /var/folders/rf/4vvk0y0s3vv315l_6ns0gx6r0000gn/T/tmp.2CLugtqwJv
+turn 1 Planner -> Builder rc=0 3s
+turn 2 Builder -> Checker rc=0 4s
+turn 3 Checker -> Person rc=0 2s
+opencode.json
