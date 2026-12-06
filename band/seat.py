@@ -9,7 +9,7 @@ from pathlib import Path
 from band import Agent, configure_logging
 from band.adapters import OpencodeAdapterConfig
 
-from route import SEATS, FreshRoomHistory, RoutingOpencodeAdapter
+from route import SEATS, CheckerHistory, FreshRoomHistory, RoutingOpencodeAdapter
 
 seat, port, workspace, cfg = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 assert seat in ("planner", "builder", "checker"), seat
@@ -30,7 +30,7 @@ async def main() -> None:
     import re
     ids = {s: re.search(rf"df_{s}:\s*\n\s*agent_id: \"([^\"]+)\"", Path(cfg).read_text()).group(1) for s in SEATS}
     adapter = RoutingOpencodeAdapter(
-        seat=seat, seat_ids=ids, history_converter=FreshRoomHistory(), config=OpencodeAdapterConfig(
+        seat=seat, seat_ids=ids, history_converter=CheckerHistory() if seat == "checker" else FreshRoomHistory(), config=OpencodeAdapterConfig(
         base_url=f"http://127.0.0.1:{port}",
         directory=workspace,
         provider_id="nim",

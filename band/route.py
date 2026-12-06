@@ -6,9 +6,9 @@ import re
 from band.adapters import OpencodeAdapter
 from band.converters.opencode import OpencodeHistoryConverter
 
+from scope import MENTION, item_scope
+
 SEATS = ("planner", "builder", "checker")
-# "@Builder", "@DF Builder", "@info8/df-builder", and the run-together "@Alan De Bortoloinfo8/df-builder" seen live
-MENTION = re.compile(r"(?:info8/df-|@\s*DF\s*|@)(planner|builder|checker)\b", re.I)
 
 
 def last_seat(text: str, me: str) -> str | None:
@@ -23,6 +23,8 @@ DEFAULT_NEXT = {"builder": "checker"}
 
 
 def next_seat(text: str, me: str) -> str | None:
+    if me == "builder":  # mandate step 3: Builder never hands to Planner (R1011: item 1 went to Planner, unchecked)
+        return "checker"
     named = last_seat(text, me)
     if named or me != "checker":
         return named or DEFAULT_NEXT.get(me)
@@ -69,6 +71,15 @@ class FreshRoomHistory(OpencodeHistoryConverter):
         return state
 
 
+class CheckerHistory(FreshRoomHistory):
+    """The Checker replay starts at the item under check (scope.py)."""
+
+    def convert(self, raw):
+        state = super().convert(raw)
+        state.replay_messages = item_scope(state.replay_messages)
+        return state
+
+
 if __name__ == "__main__":  # self-check with the replies seen in the room on 5 Dec
     assert last_seat("list...\n@Alan De Bortoloinfo8/df-builder Add is_even", "planner") == "builder"
     assert last_seat("PASSED. pytest output. @Planner", "checker") == "planner"
@@ -78,6 +89,7 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert last_seat("I am @Planner and this is mine", "planner") is None
     assert next_seat("Built is_even in mathx.py:7. Tests pass for 0, 1, -2, 7.", "builder") == "checker"  # R1005
     assert next_seat("Built it. @Checker please run pytest", "builder") == "checker"
+    assert next_seat("is_even done, 1 passed. @Planner ready for item 2", "builder") == "checker"  # R1011
     assert next_seat("The job is complete: both PASSED", "planner") is None
     assert next_seat("PASSED\n1 passed in 0.00s", "checker") == "planner"  # R1010
     assert next_seat("1 passed\n**BLOCKED** - no test file", "checker") == "builder"
@@ -95,4 +107,6 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert parent.session_id == "ses_dbb4f981dffetxJH9p11lrhv0V"
     assert fresh.session_id is None
     assert fresh.replay_messages == ["[Planner]: @Builder add is_even"]
+    raw[:0] = [{"message_type": "text", "content": "@Planner is_even, then is_odd", "sender_name": "Person"}]
+    assert CheckerHistory().convert(raw).replay_messages == ["[Planner]: @Builder add is_even"]
     print("route ok")

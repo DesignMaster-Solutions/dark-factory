@@ -1,0 +1,37 @@
+"""What the Checker sees: the room from Planner's last @Builder line onward, so a later item is never "missing".
+R1010 (6 Dec): told by its mandate to judge only the current item, the Checker still blocked is_even over the
+missing is_odd in 2 of 3 runs. BAND replays the room only when a seat's session is created
+(adapters/opencode/adapter.py, replay_messages ... if created), so cutting that replay scopes it.
+No band import: loop_probe.sh runs this with the system python.  usage: python3 scope.py < room.txt"""
+import re
+import sys
+
+# "@Builder", "@DF Builder", "@info8/df-builder", and the run-together "@Alan De Bortoloinfo8/df-builder" seen live
+MENTION = re.compile(r"(?:info8/df-|@\s*DF\s*|@)(planner|builder|checker)\b", re.I)
+HEAD = re.compile(r"^\[(Planner)\]:? ?")
+
+
+def item_scope(msgs: list[str]) -> list[str]:
+    """Drop everything before the line in which Planner last handed Builder an item."""
+    for i in range(len(msgs) - 1, -1, -1):
+        head = HEAD.match(msgs[i])
+        lines = msgs[i][head.end():].split("\n") if head else []
+        hits = [n for n, line in enumerate(lines) if any(m.group(1).lower() == "builder" for m in MENTION.finditer(line))]
+        if hits:
+            return [head.group(0) + "\n".join(lines[hits[-1]:])] + msgs[i + 1:]
+    return msgs
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["test"]:  # the R1010 room, item 1 under check
+        room = ["[Person]: @Planner Add is_even(n), then is_odd(n). Check: pytest -q with 0, 1, -2, 7.",
+                "[Planner]: 1. is_even\n2. is_odd built on it\n@Builder item 1: is_even(n). Check: pytest -q",
+                "[Builder]: wrote mathx.py, 1 passed. @Checker"]
+        got = item_scope(room)
+        assert got == ["[Planner]: @Builder item 1: is_even(n). Check: pytest -q", room[2]], got
+        assert "is_odd" not in "".join(got)
+        assert item_scope(room[:1]) == room[:1]  # no handoff yet: unchanged
+        print("scope ok")
+    else:
+        room = re.split(r"\n+(?=\[(?:Person|Planner|Builder|Checker)\] )", sys.stdin.read())
+        print("\n\n".join(item_scope(room)))

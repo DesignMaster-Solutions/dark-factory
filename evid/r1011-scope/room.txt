@@ -1,0 +1,119 @@
+[Person] @Planner Add is_even(n) to mathx.py, then is_odd(n) built on it. Check for both: `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7.
+
+[Planner] 
+> build · poolside/laguna-xs-2.1
+
+Add is_even(n) to mathx.py, then is_odd(n) built on it.
+
+1. Add is_even(n) to mathx.py - check: `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7.
+2. Add is_odd(n) to mathx.py built on is_even - check: `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7.
+
+@Builder Add is_even(n) to mathx.py - check: `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7.
+
+[Builder] 
+> build · poolside/laguna-xs-2.1
+
+✱ Glob "**/mathx.py" 0 matches
+✱ Glob "**/test_*.py" 0 matches
+
+← Write mathx.py
+Wrote file successfully.
+
+← Write test_mathx.py
+Wrote file successfully.
+
+$ python3 -m pytest -q
+.                                                                        [100%]
+1 passed in 0.00s
+
+Created mathx.py with is_even(n) and test_mathx.py with test cases for 0, 1, -2, 7. Test passes.
+
+@Planner is_even(n) complete. Ready for is_odd(n).
+
+[Planner] 
+> build · poolside/laguna-xs-2.1
+
+[Planner] is_even(n) complete. Ready for is_odd(n).
+
+2. Add is_odd(n) to mathx.py built on is_even - check: `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7.
+
+@Builder Add is_odd(n) to mathx.py built on is_even - check: `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7.
+
+[Builder] 
+> build · poolside/laguna-xs-2.1
+
+→ Read mathx.py
+→ Read test_mathx.py
+
+← Edit mathx.py
+Index: /private/var/folders/rf/4vvk0y0s3vv315l_6ns0gx6r0000gn/T/tmp.94GCz2NdUq/mathx.py
+===================================================================
+--- /private/var/folders/rf/4vvk0y0s3vv315l_6ns0gx6r0000gn/T/tmp.94GCz2NdUq/mathx.py
++++ /private/var/folders/rf/4vvk0y0s3vv315l_6ns0gx6r0000gn/T/tmp.94GCz2NdUq/mathx.py
+@@ -1,2 +1,5 @@
+ def is_even(n):
+-    return n % 2 == 0
+\ No newline at end of file
++    return n % 2 == 0
++
++def is_odd(n):
++    return not is_even(n)
+\ No newline at end of file
+
+
+← Edit test_mathx.py
+Index: /private/var/folders/rf/4vvk0y0s3vv315l_6ns0gx6r0000gn/T/tmp.94GCz2NdUq/test_mathx.py
+===================================================================
+--- /private/var/folders/rf/4vvk0y0s3vv315l_6ns0gx6r0000gn/T/tmp.94GCz2NdUq/test_mathx.py
++++ /private/var/folders/rf/4vvk0y0s3vv315l_6ns0gx6r0000gn/T/tmp.94GCz2NdUq/test_mathx.py
+@@ -1,7 +1,13 @@
+-from mathx import is_even
++from mathx import is_even, is_odd
+ 
+ def test_is_even():
+     assert is_even(0) == True
+     assert is_even(1) == False
+     assert is_even(-2) == True
+-    assert is_even(7) == False
+\ No newline at end of file
++    assert is_even(7) == False
++
++def test_is_odd():
++    assert is_odd(0) == False
++    assert is_odd(1) == True
++    assert is_odd(-2) == False
++    assert is_odd(7) == True
+\ No newline at end of file
+
+
+$ python3 -m pytest -q
+..                                                                       [100%]
+2 passed in 0.00s
+
+Added `is_odd(n)` to `mathx.py` built on `is_even`. Tests pass (2 passed).
+
+@Checker Both items complete, tests passing.
+
+[Checker] 
+> build · poolside/laguna-xs-2.1
+
+I need to check both work items. Let me read the files and run the tests.
+→ Read mathx.py
+→ Read test_mathx.py
+
+$ python3 -m pytest -q
+..                                                                       [100%]
+2 passed in 0.00s
+
+PASSED
+
+Tests pass with cases for 0, 1, -2 and 7:
+```
+..                                                                       [100%]
+2 passed in 0.00s
+```
+
+[Planner] 
+> build · poolside/laguna-xs-2.1
+
+All items complete. Tests pass with cases for 0, 1, -2 and 7: both is_even and is_odd implemented correctly with `python3 -m pytest -q` returning 2 passed.

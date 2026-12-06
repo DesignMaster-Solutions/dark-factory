@@ -21,7 +21,7 @@ while (( t < MAX )); do
 
 You are the $seat seat. Below is the shared room, oldest first. Reply with your next room message only.
 
-$(cat $R)"
+$(if [[ $seat == Checker ]]; then python3 $D/band/scope.py < $R; else cat $R; fi)"
   # same Planner restriction as band/seats.sh (R999: the Planner wrote the product itself)
   [[ $seat == Planner ]] && C=$H/planner.json || C=$H/other.json
   [[ -f $C ]] || { [[ $seat == Planner ]] && echo '{"permission":{"edit":"deny","bash":"deny"}}' > $C || echo '{}' > $C; }
@@ -31,7 +31,7 @@ $(cat $R)"
 [$seat] $out" >> $R
   # route by the LAST seat mention in the reply; none = addressed to the person -> loop ends
   next=$(print -r -- "$out" | grep -oE '@(Planner|Builder|Checker)' | tail -1 | tr -d @)
-  [[ -z $next && $seat == Builder ]] && next=Checker  # band/route.py DEFAULT_NEXT (R1005)
+  [[ $seat == Builder ]] && next=Checker  # band/route.py next_seat: Builder always hands to Checker (R1005, R1011)
   # band/route.py next_seat (R1010): an unaddressed Checker verdict goes to Planner on PASSED, else back to Builder
   if [[ -z $next && $seat == Checker ]]; then print -r -- "$out" | grep -q "PASSED" && ! print -r -- "$out" | grep -qiE "fail|blocked|\\?" && next=Planner || next=Builder; fi
   # band/route.py: no seat named and not a closing verdict -> back to whoever spoke (stock BAND)
