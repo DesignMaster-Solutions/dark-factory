@@ -1,0 +1,2 @@
+seats up; logs and pids in /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/evid/r1044-timeout2
+data=MessageSentResponse(id='6355e4ea-0e71-442e-af24-5f1ee1928ad2', recipients=[MessageSentResponseRecipientsItem(handle='info8/df-planner', id='e25d790b-585e-4ed5-b6cc-e84c19b9bfeb', name='DF Planner')], success=True)

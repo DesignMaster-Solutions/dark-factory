@@ -143,6 +143,7 @@ def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | N
 NUDGE = ("Your last turn posted nothing to the room, so the factory is stalled. You need no tool: post the numbered list "
          "and a last line that starts with @Builder and carries the first open item, its check and the job's literal values.")
 NUDGES = 2
+TIMEOUT_NOTE = "No verdict yet: my turn hit its time limit before the check finished. @Planner"
 
 
 def silent(text: str, replied: bool) -> bool:
@@ -179,10 +180,18 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         except Exception as e:  # a background task fails silently otherwise
             log.exception("nudge failed room=%s: %s", room_id, e)
 
+    async def _report_timeout(self, room_id, turn):
+        await super()._report_timeout(room_id, turn)
+        if self._seat == "checker":  # R1044: the Planner gets the turn and asks for the verdict again (VERDICT_ASK)
+            await turn.tools.send_message(TIMEOUT_NOTE, mentions=[{"id": self._ids["planner"]}])
+
     async def _deliver_fallback_text(self, room_id, turn):
         if self._seat == "planner" and getattr(self, "_mute", 0) and not turn.tools.turn.replied:
             self._mute -= 1  # R1043: DF_MUTE_PLANNER=N drops the first N Planner texts, to see the nudge in a live room
             turn.text_parts = {}
+        call = self._calls.get(room_id) if self._seat == "planner" else None
+        if call and TIMEOUT_NOTE.split(" @")[0] in (call[0].content or "") and not turn.tools.turn.replied:
+            turn.text_parts = {}  # R1044: the answer to a Checker timeout is VERDICT_ASK, from closing_report below
         text = "\n".join(p for p in turn.text_parts.values() if p.strip())
         # R1015: the Planner did close (13 tokens, no seat named), but the R999 guard below dropped that text
         ctx = None
@@ -401,6 +410,29 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
         assert any(want in s for s in seen), (want, seen)
     asyncio.sleep = real_sleep
     OpencodeAdapter.on_message = fake_on_message
+    # R1044 room 50922624 (r1041-rate/2): the Checker turn timed out at 300 s with no verdict (DF_TIMEOUT_CHECKER=N shortens it to see this live); the stock notice names no
+    # seat, so nobody got the turn and the room stalled with a passing product. The Planner must get it, to ask again.
+    told = []
+
+    async def stock_timeout(self, room_id, turn):
+        told.append("stock")
+    OpencodeAdapter._report_timeout = stock_timeout
+    tturn = type("T", (), {"tools": type("X", (), {"send_message": staticmethod(lambda c, mentions=None: asyncio.sleep(0, told.append((c, mentions))))})()})()
+    chk = RoutingOpencodeAdapter.__new__(RoutingOpencodeAdapter)
+    chk._seat, chk._ids = "checker", ids
+    asyncio.run(chk._report_timeout("r", tturn))
+    assert told[0] == "stock" and told[1] == (TIMEOUT_NOTE, [{"id": ids["planner"]}]), told
+    assert verdict(TIMEOUT_NOTE) is None  # so closing_report answers it with VERDICT_ASK
+    told.clear(); asyncio.run(RoutingOpencodeAdapter._report_timeout(nud, "r", tturn))
+    assert told == ["stock"], told  # a Planner or Builder timeout keeps the stock notice only
+    # R1044 room baa6f53e: the note reached the Planner, which wrote 400 lines on why IT had timed out and never asked
+    posted.clear()
+    note = dataclasses.make_dataclass("M", ["content", "sender_id"])(TIMEOUT_NOTE.replace("@Planner", "@[[p]]Planner"), "c")  # as BAND delivers it
+    asyncio.run(nud.on_message(note, None, room_id="t"))
+    musing = type("T", (), {"text_parts": {"t": "The check timed out. Maybe Docker is missing..."}, "pending_mentions": [], "tools": type("X", (), {
+              "turn": type("Y", (), {"replied": False})(), "fetch_room_context": staticmethod(lambda **k: asyncio.sleep(0, {"data": [svc[0], {"message_type": "text", "sender_id": "c", "content": TIMEOUT_NOTE}]}))})()})()
+    asyncio.run(nud._deliver_fallback_text("t", musing))
+    assert posted == [{"report": VERDICT_ASK}] and musing.pending_mentions == [{"id": "c"}], (posted, musing.pending_mentions)
     # R1036: the 96th "Create app.py" becomes the job's final item, sent to Builder alone
     posted.clear()
     room36 = [svc[0]] + done

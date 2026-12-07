@@ -42,6 +42,7 @@ async def main() -> None:
         custom_section=mandate,
         approval_mode="auto_decline",  # OpenCode only asks to leave the workspace; measured 5 Dec a seat asking 4x, never grant it
         question_mode="auto_reject",
+        turn_timeout_s=float(os.environ.get(f"DF_TIMEOUT_{seat.upper()}", "300")),  # R1044: short only in a live test of the timeout path
         include_base_instructions=False,  # library default. 3 live runs (with it, without it, and with a tool note) never called band_send_message; route.py delivers the text. The run that wrote the product had this on and resumed ses_dbb4f981.
     ))
     await Agent.from_config(f"df_{seat}", adapter=adapter, config_path=cfg).run()
