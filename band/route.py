@@ -70,16 +70,25 @@ def handed_to_builder(content: str, ids: dict[str, str]) -> bool:
     return f"[[{ids['builder']}" in content or any(m.group(1).lower() == "builder" for m in MENTION.finditer(content))
 
 
+# R1034 room 3df5dd43: the Checker said "Let me verify the Dockerfile:" and stopped; nothing closed and nothing moved
+VERDICT_ASK = "Your last post has no verdict. Run the item's check now and start your reply with PASSED or BLOCKED, then the output."
+
+
 def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | None:
     """Planner mandate step 5, for a Planner turn that names no seat after the last PASSED.
     R1014 live room c0254f42: the second PASSED reached the Planner, it answered 13 tokens and no text, so the
     person never got the list and the verdicts. Built only from what the Checker posted; the job poster gets it."""
     texts = [m for m in msgs if m.get("message_type") == "text" and m.get("content", "").strip()]
-    if len(texts) < 2 or texts[-1]["sender_id"] != ids["checker"] or verdict(texts[-1]["content"]) != "PASSED":
+    if len(texts) < 2 or texts[-1]["sender_id"] != ids["checker"]:
         return None
     # shortcut: one report per room, fine for one job per room; scope to the last job post for several jobs.
     # R1016: with the Checker key posting the job, report and PASSED bounced 32 times (room 7700b50d)
     if any(m["sender_id"] == ids["planner"] and "Job closed. Checker verdicts" in m["content"] for m in texts):
+        return None
+    asked = sum(VERDICT_ASK in m["content"] for m in texts if m["sender_id"] == ids["planner"])
+    if verdict(texts[-1]["content"]) is None and asked < 2:
+        return VERDICT_ASK, ids["checker"]
+    if verdict(texts[-1]["content"]) != "PASSED":
         return None
     # Radar 6 Dec (ATDD): the last item repeats the job's own check command. R1031 room 78c9d84a closed on an item that
     # never named `sh offline.sh .`; until some Planner handoff to Builder carries it, that command is the final item.
@@ -136,7 +145,7 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             report = closing_report(ctx["data"], self._ids)
             if report:
                 # the final item goes to Builder alone: the Planner's "all done" text would read as part of the item
-                parts = (report[0],) if report[1] == self._ids["builder"] else (text, report[0])
+                parts = (text, report[0]) if report[0].startswith("Job closed") else (report[0],)
                 turn.text_parts = {"report": "\n\n".join(p for p in parts if p)}
                 turn.pending_mentions = [{"id": report[1]}]
                 return await super()._deliver_fallback_text(room_id, turn)
@@ -230,7 +239,10 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert closing_report(room + [{"message_type": "text", "sender_id": "p", "content": "@[[1cab]] Job complete.\n\n" + text},
                                   {"message_type": "text", "sender_id": "c", "content": "PASSED"}], ids) is None  # R1016
     # R1028 room 9241a2b4: the Checker ran nothing and echoed the Builder, "Tests passed: 2 passed"; that closed the job
-    assert closing_report(room[:4] + [{"message_type": "text", "sender_id": "c", "content": "@[[e25d]]info8/df-checker Tests passed: 2 passed in 0.00s"}], ids) is None
+    echo = room[:4] + [{"message_type": "text", "sender_id": "c", "content": "@[[e25d]]info8/df-checker Tests passed: 2 passed in 0.00s"}]
+    assert closing_report(echo, ids) == (VERDICT_ASK, "c")  # R1034: it does not close; the Checker is asked for the verdict
+    echo += [{"message_type": "text", "sender_id": "p", "content": VERDICT_ASK}, echo[-1]] * 2
+    assert closing_report(echo, ids) is None  # asked twice already: no ask loop
     assert closing_report(room[:4] + [{"message_type": "text", "sender_id": "c", "content": "**PASSED** 2 passed"}], ids)
     assert closing_report(room[:2], ids) is None  # last word is the Planner own handoff: nothing to report
     # Radar 6 Dec: a job with a stated check closes only after a handoff that carried that exact command
@@ -243,6 +255,9 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
             {"message_type": "text", "sender_id": "c", "content": "PASSED: built and healthy"}]
     assert closing_report(svc, ids) == ("Job closed. Checker verdicts, in order:\n1. PASSED: app.py answers 200\n2. PASSED: built and healthy", "person")
     assert closing_report(room[:4] + [{"message_type": "text", "sender_id": "c", "content": "BLOCKED: no is_odd"}], ids) is None
+    # R1034 room 3df5dd43: the Checker's last post had no verdict, the Planner's "done" was dropped, the room stalled
+    ask = closing_report(svc + [{"message_type": "text", "sender_id": "c", "content": "Let me verify the Dockerfile:"}], ids)
+    assert ask == (VERDICT_ASK, "c"), ask
     import asyncio
     from types import SimpleNamespace
     from band.core.turn import Turn
