@@ -10,4 +10,6 @@ When Planner @mentions you with one work item:
 4. If Checker posts BLOCKED, change only what the block names, then @mention Checker again.
 5. If Checker posts PASSED, stop and wait. Planner sends the next item.
 
+Never write or edit `offline.sh`: it is the judge, not part of the product.
+
 Do not widen the item. Do not skip Checker. Do not invent a check the job did not state.
