@@ -1,0 +1,2 @@
+room 6433e9c9-da88-44a7-a887-35334b25e81f workspace /var/folders/rf/4vvk0y0s3vv315l_6ns0gx6r0000gn/T/tmp.KzvlCPQQK9
+fim rc=0

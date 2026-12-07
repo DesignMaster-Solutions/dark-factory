@@ -46,7 +46,7 @@ CLOSING = re.compile(r"\b(passed|complete|completed|done)\b", re.I)
 
 def closes(text: str) -> bool:
     """A verdict or 'job complete' with nothing new asked: no FAILED, no question."""
-    return bool(CLOSING.search(text or "")) and not re.search(r"\b(fail|blocked)", text, re.I) and "?" not in text
+    return bool(CLOSING.search(text or "")) and not re.search(r"\b(fail|blocked)", text, re.I) and not re.search(r"\?(\s|$)", text)  # R1040: a URL query (?a=2) is not a question
 
 
 TAG = re.compile(r"@\[\[[0-9a-f-]+\]\]\S*\s*")  # a BAND mention as it reaches the room text
@@ -224,6 +224,9 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert next_seat("The job is complete: both PASSED", "planner") is None
     assert next_seat("PASSED\n1 passed in 0.00s", "checker") == "planner"  # R1010
     assert next_seat("1 passed\n**BLOCKED** - no test file", "checker") == "builder"
+    # R1040 room r1039-add2: a query string is not a question; this PASSED bounced Builder<->Checker for 5 min
+    assert next_seat("info8/df-checker\n\nCheck passed: **PASSED: GET /add?a=2&b=3 = 200, body 5**\n\n- GET /add?a=X&b=Y -> sum", "checker") == "planner"
+    assert next_seat("PASSED, but which port should /add?a=1 use?", "checker") == "builder"
     assert closes("The job is complete: both PASSED")  # R999 room: this went back to the Checker ~200 times
     assert closes("PASSED. 4 passed in 0.02s")
     assert not closes("FAILED: test_even. @Builder fix is_even")
