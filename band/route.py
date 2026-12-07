@@ -58,6 +58,18 @@ def verdict(content: str) -> str | None:
     return m.group(1) if m else None
 
 
+JOB_CHECK = re.compile(r"Check:\s*`([^`]+)`")
+
+
+def job_check(job: str) -> str | None:
+    m = JOB_CHECK.search(job or "")
+    return m.group(1).strip() if m else None
+
+
+def handed_to_builder(content: str, ids: dict[str, str]) -> bool:
+    return f"[[{ids['builder']}" in content or any(m.group(1).lower() == "builder" for m in MENTION.finditer(content))
+
+
 def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | None:
     """Planner mandate step 5, for a Planner turn that names no seat after the last PASSED.
     R1014 live room c0254f42: the second PASSED reached the Planner, it answered 13 tokens and no text, so the
@@ -69,6 +81,12 @@ def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | N
     # R1016: with the Checker key posting the job, report and PASSED bounced 32 times (room 7700b50d)
     if any(m["sender_id"] == ids["planner"] and "Job closed. Checker verdicts" in m["content"] for m in texts):
         return None
+    # Radar 6 Dec (ATDD): the last item repeats the job's own check command. R1031 room 78c9d84a closed on an item that
+    # never named `sh offline.sh .`; until some Planner handoff to Builder carries it, that command is the final item.
+    cmd = job_check(texts[0]["content"])
+    handoffs = [m["content"] for m in texts if m["sender_id"] == ids["planner"] and handed_to_builder(m["content"], ids)]
+    if cmd and not any(cmd in h for h in handoffs):
+        return f"Final item: the job's own check, unchanged. Check: `{cmd}`", ids["builder"]
     verdicts = [TAG.sub("", m["content"]).strip().split("\n")[0] for m in texts[1:] if m["sender_id"] == ids["checker"] and verdict(m["content"])]
     lines = "\n".join(f"{n}. {v}" for n, v in enumerate(verdicts, 1))
     return f"Job closed. Checker verdicts, in order:\n{lines}", texts[0]["sender_id"]
@@ -117,7 +135,9 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             ctx = await turn.tools.fetch_room_context(room_id=room_id, page_size=100)
             report = closing_report(ctx["data"], self._ids)
             if report:
-                turn.text_parts = {"report": "\n\n".join(p for p in (text, report[0]) if p)}
+                # the final item goes to Builder alone: the Planner's "all done" text would read as part of the item
+                parts = (report[0],) if report[1] == self._ids["builder"] else (text, report[0])
+                turn.text_parts = {"report": "\n\n".join(p for p in parts if p)}
                 turn.pending_mentions = [{"id": report[1]}]
                 return await super()._deliver_fallback_text(room_id, turn)
         if self._seat == "planner" and silent(text, turn.tools.turn.replied) and self._nudged.get(room_id, 0) < NUDGES and room_id in self._calls:
@@ -213,6 +233,15 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert closing_report(room[:4] + [{"message_type": "text", "sender_id": "c", "content": "@[[e25d]]info8/df-checker Tests passed: 2 passed in 0.00s"}], ids) is None
     assert closing_report(room[:4] + [{"message_type": "text", "sender_id": "c", "content": "**PASSED** 2 passed"}], ids)
     assert closing_report(room[:2], ids) is None  # last word is the Planner own handoff: nothing to report
+    # Radar 6 Dec: a job with a stated check closes only after a handoff that carried that exact command
+    svc = [{"message_type": "text", "sender_id": "person", "content": "@Planner Build a service. Check: `sh offline.sh .` prints PASSED."},
+           {"message_type": "text", "sender_id": "p", "content": "@[[b]] Create app.py answering GET /health"},
+           {"message_type": "text", "sender_id": "c", "content": "PASSED: app.py answers 200"}]
+    assert job_check(svc[0]["content"]) == "sh offline.sh ." and job_check("no check here") is None
+    assert closing_report(svc, ids) == ("Final item: the job's own check, unchanged. Check: `sh offline.sh .`", "b")
+    svc += [{"message_type": "text", "sender_id": "p", "content": "@[[b]] Final item: the job's own check, unchanged. Check: `sh offline.sh .`"},
+            {"message_type": "text", "sender_id": "c", "content": "PASSED: built and healthy"}]
+    assert closing_report(svc, ids) == ("Job closed. Checker verdicts, in order:\n1. PASSED: app.py answers 200\n2. PASSED: built and healthy", "person")
     assert closing_report(room[:4] + [{"message_type": "text", "sender_id": "c", "content": "BLOCKED: no is_odd"}], ids) is None
     import asyncio
     from types import SimpleNamespace

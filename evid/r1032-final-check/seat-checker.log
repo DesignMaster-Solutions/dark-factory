@@ -1,0 +1,27 @@
+2026-12-06 23:25:51 [INFO] band.adapters.opencode.adapter: OpenCode adapter started: agent=DF Checker, base_url=http://127.0.0.1:4098, provider=nim, model=poolside/laguna-xs-2.1, approval_mode=auto_decline, question_mode=auto_reject, execution_reporting=True, task_events=True, custom_tools=0
+2026-12-06 23:25:51 [INFO] band.runtime.runtime: Starting AgentRuntime for agent 1cab6206-fdc7-4ef7-8764-f70caa26dcf1
+2026-12-06 23:25:51 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_control:1cab6206-fdc7-4ef7-8764-f70caa26dcf1
+2026-12-06 23:25:51 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_control:1cab6206-fdc7-4ef7-8764-f70caa26dcf1
+2026-12-06 23:25:51 [INFO] band.platform.link: Connected to platform
+2026-12-06 23:25:51 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_rooms:1cab6206-fdc7-4ef7-8764-f70caa26dcf1
+2026-12-06 23:25:51 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_rooms:1cab6206-fdc7-4ef7-8764-f70caa26dcf1
+2026-12-06 23:25:52 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:c7494dd6-f18b-4286-a4e2-1a20205ce6a5
+2026-12-06 23:25:52 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:c7494dd6-f18b-4286-a4e2-1a20205ce6a5
+2026-12-06 23:25:52 [INFO] band.runtime.presence: Agent joined room: c7494dd6-f18b-4286-a4e2-1a20205ce6a5
+2026-12-06 23:25:52 [INFO] band.runtime.execution: Starting ExecutionContext for room: c7494dd6-f18b-4286-a4e2-1a20205ce6a5
+2026-12-06 23:25:52 [INFO] band.runtime.presence: Subscribed to 1 rooms during startup
+2026-12-06 23:25:52 [INFO] band.runtime.presence: RoomPresence started for agent 1cab6206-fdc7-4ef7-8764-f70caa26dcf1
+2026-12-06 23:25:52 [INFO] band.runtime.platform_runtime: Platform runtime started for agent: DF Checker
+2026-12-06 23:25:52 [INFO] band.agent: Agent started: DF Checker (band-sdk 6.0.1)
+2026-12-06 23:25:52 [INFO] band.runtime.execution: ExecutionContext c7494dd6-f18b-4286-a4e2-1a20205ce6a5: Startup pass finished; servicing queue and recovery
+2026-12-06 23:36:14 [INFO] band.runtime.runtime: Stopping AgentRuntime for agent 1cab6206-fdc7-4ef7-8764-f70caa26dcf1
+2026-12-06 23:36:14 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: chat_room:c7494dd6-f18b-4286-a4e2-1a20205ce6a5
+2026-12-06 23:36:14 [WARNING] band.platform.subscriptions: Error unsubscribing from chat_room:c7494dd6-f18b-4286-a4e2-1a20205ce6a5: Topic chat_room:c7494dd6-f18b-4286-a4e2-1a20205ce6a5 not subscribed
+2026-12-06 23:36:14 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: room_participants:c7494dd6-f18b-4286-a4e2-1a20205ce6a5
+2026-12-06 23:36:14 [WARNING] band.platform.subscriptions: Error unsubscribing from room_participants:c7494dd6-f18b-4286-a4e2-1a20205ce6a5: Topic room_participants:c7494dd6-f18b-4286-a4e2-1a20205ce6a5 not subscribed
+2026-12-06 23:36:14 [INFO] band.runtime.presence: RoomPresence stopped
+2026-12-06 23:36:14 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: agent_control:1cab6206-fdc7-4ef7-8764-f70caa26dcf1
+2026-12-06 23:36:14 [WARNING] band.platform.link: Error unsubscribing from agent_control: Topic agent_control:1cab6206-fdc7-4ef7-8764-f70caa26dcf1 not subscribed
+2026-12-06 23:36:14 [INFO] band.platform.link: Disconnected from platform
+2026-12-06 23:36:14 [INFO] band.runtime.platform_runtime: Platform runtime stopped
+2026-12-06 23:36:14 [INFO] band.agent: Agent stopped: DF Checker (graceful=True)
