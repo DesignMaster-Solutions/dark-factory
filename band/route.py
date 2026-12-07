@@ -70,7 +70,11 @@ def with_job_check(text: str, msgs: list[dict]) -> str:
     """Planner mandate step 2: every item carries the job's check word for word. Builder sees only this line."""
     first = next((m["content"] for m in msgs if m.get("message_type") == "text" and m.get("content", "").strip()), "")
     cmd = job_check(first)
-    return f"{text}\nCheck: `{cmd}`" if cmd and cmd not in text else text
+    text = f"{text}\nCheck: `{cmd}`" if cmd and cmd not in text else text
+    # R1042: Builder sees only the @Builder line, so a value the Planner listed above it (body ok) never reached it
+    job = re.sub(r"^(@\S+\s*)+", "", TAG.sub("", first).strip())
+    job = re.sub(r"\s*Check:\s*`[^`]+`[^.]*\.?", "", job).strip()
+    return f"{text}\nJob, for its literal values: {job}" if job and job not in text else text
 
 
 def handed_to_builder(content: str, ids: dict[str, str]) -> bool:
@@ -83,11 +87,12 @@ def _item(s: str) -> str:
 
 def repeats_passed(text: str, msgs: list[dict], ids: dict[str, str]) -> bool:
     """R1036 room fa68f716: the same item, already PASSED, handed to Builder again (95 times)."""
-    item, seen = _item(text), False
+    norm = lambda s: _item(with_job_check(s, msgs))  # R1042: rooms hold handoffs with and without the appended lines
+    item, seen = norm(text), False
     for m in msgs:
         if m.get("message_type") != "text":
             continue
-        if m["sender_id"] == ids["planner"] and item and _item(m["content"]) == item:
+        if m["sender_id"] == ids["planner"] and item and norm(m["content"]) == item:
             seen = True
         elif seen and m["sender_id"] == ids["checker"] and verdict(m["content"]) == "PASSED":
             return True
@@ -166,11 +171,10 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         ctx = None
         if self._seat == "planner" and not turn.tools.turn.replied and text and last_seat(text, "planner") == "builder":
             ctx = await turn.tools.fetch_room_context(room_id=room_id, page_size=100)
+            text = with_job_check(text, ctx["data"])  # first: the room keeps handoffs with these lines appended
+            turn.text_parts = {"handoff": text}
             if repeats_passed(text, ctx["data"], self._ids):
                 text = ""  # an item already PASSED is not work: go to the final item or the close
-            else:
-                text = with_job_check(text, ctx["data"])
-                turn.text_parts = {"handoff": text}
         if self._seat == "planner" and not turn.tools.turn.replied and (not text or closes(text)) and not last_seat(text, "planner"):
             # shortcut: page 1 of 100 is the whole room for a test job; page through for a long job
             ctx = ctx or await turn.tools.fetch_room_context(room_id=room_id, page_size=100)
@@ -236,9 +240,14 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert next_seat("1 passed\n**BLOCKED** - no test file", "checker") == "builder"
     # R1041 room c1996ffe: the handoff "1. Create Dockerfile ... port 8000" carried no check; Builder served {"status": "ok"}
     job = [{"message_type": "text", "sender_id": "u", "content": "@Planner Build /add. Check: `sh offline.sh . 30 \"http://x/add?a=2&b=3\" 5` prints PASSED."}]
-    assert with_job_check("@Builder 1. Create Dockerfile", job) == "@Builder 1. Create Dockerfile\nCheck: `sh offline.sh . 30 \"http://x/add?a=2&b=3\" 5`"
+    assert with_job_check("@Builder 1. Create Dockerfile", job).startswith("@Builder 1. Create Dockerfile\nCheck: `sh offline.sh . 30 \"http://x/add?a=2&b=3\" 5`")
     assert with_job_check("@Builder 1. x. Check: `sh offline.sh . 30 \"http://x/add?a=2&b=3\" 5`", job).count("offline.sh") == 1
     assert with_job_check("@Builder 1. x", []) == "@Builder 1. x"
+    # R1042 room r1041-check: the Planner list said /health -> "ok" but the @Builder line did not; Builder wrote OK
+    job[0]["content"] = "@[[e25d]] @Planner GET /health answers 200 with body ok. Check: `sh offline.sh . 30 x 5` prints PASSED."
+    out = with_job_check("@Builder 1. Build it", job)
+    assert "Job, for its literal values: GET /health answers 200 with body ok." in out, out
+    assert with_job_check(out, job) == out  # already carried: nothing appended twice
     # R1040 room r1039-add2: a query string is not a question; this PASSED bounced Builder<->Checker for 5 min
     assert next_seat("info8/df-checker\n\nCheck passed: **PASSED: GET /add?a=2&b=3 = 200, body 5**\n\n- GET /add?a=X&b=Y -> sum", "checker") == "planner"
     assert next_seat("PASSED, but which port should /add?a=1 use?", "checker") == "builder"
