@@ -30,7 +30,7 @@ A path outside it (/app, /workspace, another tmp directory) is declined and belo
 
 
 async def main() -> None:
-    configure_logging()
+    configure_logging(extra_loggers={"df.route": "INFO"})  # root stays WARNING; the nudge lines are INFO
     import re
     ids = {s: re.search(rf"df_{s}:\s*\n\s*agent_id: \"([^\"]+)\"", Path(cfg).read_text()).group(1) for s in SEATS}
     adapter = RoutingOpencodeAdapter(

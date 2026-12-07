@@ -3,6 +3,8 @@ Measured 5 Dec 2026: Laguna XS in OpenCode always answers in text; the stock ada
 sender, so the next seat never gets the turn. This keeps the mention-scoped handoff in BAND itself."""
 import asyncio
 import dataclasses
+import logging
+import os
 import re
 
 from band.adapters import OpencodeAdapter
@@ -12,6 +14,7 @@ from band.core.exceptions import InputNotAccepted
 from scope import MENTION, item_scope
 
 SEATS = ("planner", "builder", "checker")
+log = logging.getLogger("df.route")
 
 
 def handoff_only(content: str) -> str:
@@ -151,6 +154,7 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         super().__init__(*a, **k)
         self._seat, self._ids, self._room = seat, seat_ids, only_room
         self._calls, self._nudged = {}, {}  # room -> last on_message call / nudges sent
+        self._mute = int(os.environ.get("DF_MUTE_PLANNER", "0"))
 
     async def on_message(self, msg, tools, *a, room_id: str, **k):
         # R1015: on start the seats answered the backlog of 5 old test rooms (95 posts), and NIM answered 429
@@ -164,13 +168,21 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
 
     async def _nudge(self, room_id: str):
         msg, tools, a, k = self._calls[room_id]
-        for _ in range(60):  # the silent turn is still closing when its fallback runs
-            try:
-                return await super().on_message(dataclasses.replace(msg, content=NUDGE), tools, *a, room_id=room_id, **k)
-            except InputNotAccepted:
-                await asyncio.sleep(1)
+        log.info("nudge %d room=%s", self._nudged[room_id], room_id)
+        try:
+            for _ in range(60):  # the silent turn is still closing when its fallback runs
+                try:
+                    return await super().on_message(dataclasses.replace(msg, content=NUDGE), tools, *a, room_id=room_id, **k)
+                except InputNotAccepted:
+                    await asyncio.sleep(1)
+            log.warning("nudge gave up room=%s: the room still had an active turn after 60 s", room_id)
+        except Exception as e:  # a background task fails silently otherwise
+            log.exception("nudge failed room=%s: %s", room_id, e)
 
     async def _deliver_fallback_text(self, room_id, turn):
+        if self._seat == "planner" and getattr(self, "_mute", 0) and not turn.tools.turn.replied:
+            self._mute -= 1  # R1043: DF_MUTE_PLANNER=N drops the first N Planner texts, to see the nudge in a live room
+            turn.text_parts = {}
         text = "\n".join(p for p in turn.text_parts.values() if p.strip())
         # R1015: the Planner did close (13 tokens, no seat named), but the R999 guard below dropped that text
         ctx = None
@@ -365,6 +377,30 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert sent == ["@Planner build it"] + [NUDGE] * NUDGES, sent  # third silent turn: no more prompts
     assert posted == [{}], posted  # only the turn after the last nudge reaches the stock fallback
     assert silent("", False) and not silent("1. item", False) and not silent("", True)
+    # R1043 room 69853398 (r1041-rate/3): the Planner went silent and no NUDGE ever reached OpenCode, with nothing in
+    # the seat log. A nudge that gives up or raises must leave a line there.
+    import logging
+    seen = []
+    log.addHandler(type("H", (logging.Handler,), {"emit": lambda self, r: seen.append(r.getMessage())})())
+
+    async def busy(self, msg, tools, *a, room_id, **k):
+        raise InputNotAccepted("busy")
+
+    async def boom(self, msg, tools, *a, room_id, **k):
+        raise RuntimeError("stale tools")
+    real_sleep = asyncio.sleep
+    asyncio.sleep = lambda s, *r: real_sleep(0, *r)
+    for fake, want in ((busy, "gave up"), (boom, "stale tools")):
+        OpencodeAdapter.on_message = fake
+        nud._nudged = {}
+
+        async def one():
+            await nud._deliver_fallback_text("r", quiet)
+            await asyncio.wait({nud._nudge_task})
+        asyncio.run(one())
+        assert any(want in s for s in seen), (want, seen)
+    asyncio.sleep = real_sleep
+    OpencodeAdapter.on_message = fake_on_message
     # R1036: the 96th "Create app.py" becomes the job's final item, sent to Builder alone
     posted.clear()
     room36 = [svc[0]] + done
