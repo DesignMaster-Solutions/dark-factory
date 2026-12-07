@@ -70,6 +70,23 @@ def handed_to_builder(content: str, ids: dict[str, str]) -> bool:
     return f"[[{ids['builder']}" in content or any(m.group(1).lower() == "builder" for m in MENTION.finditer(content))
 
 
+def _item(s: str) -> str:
+    return re.sub(r"^(@\S+\s*)+", "", TAG.sub("", s or "").strip()).strip()
+
+
+def repeats_passed(text: str, msgs: list[dict], ids: dict[str, str]) -> bool:
+    """R1036 room fa68f716: the same item, already PASSED, handed to Builder again (95 times)."""
+    item, seen = _item(text), False
+    for m in msgs:
+        if m.get("message_type") != "text":
+            continue
+        if m["sender_id"] == ids["planner"] and item and _item(m["content"]) == item:
+            seen = True
+        elif seen and m["sender_id"] == ids["checker"] and verdict(m["content"]) == "PASSED":
+            return True
+    return False
+
+
 # R1034 room 3df5dd43: the Checker said "Let me verify the Dockerfile:" and stopped; nothing closed and nothing moved
 VERDICT_ASK = "Your last post has no verdict. Run the item's check now and start your reply with PASSED or BLOCKED, then the output."
 
@@ -139,9 +156,14 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
     async def _deliver_fallback_text(self, room_id, turn):
         text = "\n".join(p for p in turn.text_parts.values() if p.strip())
         # R1015: the Planner did close (13 tokens, no seat named), but the R999 guard below dropped that text
+        ctx = None
+        if self._seat == "planner" and not turn.tools.turn.replied and text and last_seat(text, "planner") == "builder":
+            ctx = await turn.tools.fetch_room_context(room_id=room_id, page_size=100)
+            if repeats_passed(text, ctx["data"], self._ids):
+                text = ""  # an item already PASSED is not work: go to the final item or the close
         if self._seat == "planner" and not turn.tools.turn.replied and (not text or closes(text)) and not last_seat(text, "planner"):
             # shortcut: page 1 of 100 is the whole room for a test job; page through for a long job
-            ctx = await turn.tools.fetch_room_context(room_id=room_id, page_size=100)
+            ctx = ctx or await turn.tools.fetch_room_context(room_id=room_id, page_size=100)
             report = closing_report(ctx["data"], self._ids)
             if report:
                 # the final item goes to Builder alone: the Planner's "all done" text would read as part of the item
@@ -261,6 +283,12 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     # R1035 room 82935b4b: the answer to the ask pasted the gate line under a preamble; that line is the verdict
     assert verdict("I already ran the check. The result was:\n\nPASSED: built and healthy; GET /health = 200, body ok\n\n@[[e25d]]x") == "PASSED"
     assert verdict("Tests passed: 2 passed") is None
+    # R1036 room fa68f716: the Planner handed Builder the same PASSED item 95 times and never reached the final item
+    done = [{"message_type": "text", "sender_id": "p", "content": "@[[b]]info8/df-builder @[[b]]Builder Create app.py on port 8000"},
+            {"message_type": "text", "sender_id": "b", "content": "app.py exists"}, {"message_type": "text", "sender_id": "c", "content": "PASSED"}]
+    assert repeats_passed("@Builder Create app.py on port 8000", done, ids)
+    assert not repeats_passed("@Builder Create the Dockerfile", done, ids)
+    assert not repeats_passed("@Builder Create app.py on port 8000", done[:2], ids)
     import asyncio
     from types import SimpleNamespace
     from band.core.turn import Turn
@@ -297,4 +325,11 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert sent == ["@Planner build it"] + [NUDGE] * NUDGES, sent  # third silent turn: no more prompts
     assert posted == [{}], posted  # only the turn after the last nudge reaches the stock fallback
     assert silent("", False) and not silent("1. item", False) and not silent("", True)
+    # R1036: the 96th "Create app.py" becomes the job's final item, sent to Builder alone
+    posted.clear()
+    room36 = [svc[0]] + done
+    again = type("T", (), {"text_parts": {"t": "@Builder Create app.py on port 8000"}, "pending_mentions": [], "tools": type("X", (), {
+              "turn": type("Y", (), {"replied": False})(), "fetch_room_context": staticmethod(lambda **k: asyncio.sleep(0, {"data": room36}))})()})()
+    asyncio.run(nud._deliver_fallback_text("r", again))
+    assert posted == [{"report": "Final item: the job's own check, unchanged. Check: `sh offline.sh .`"}] and again.pending_mentions == [{"id": "b"}], posted
     print("route ok")
