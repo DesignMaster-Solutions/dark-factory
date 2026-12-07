@@ -66,6 +66,13 @@ def job_check(job: str) -> str | None:
     return m.group(1).strip() if m else None
 
 
+def with_job_check(text: str, msgs: list[dict]) -> str:
+    """Planner mandate step 2: every item carries the job's check word for word. Builder sees only this line."""
+    first = next((m["content"] for m in msgs if m.get("message_type") == "text" and m.get("content", "").strip()), "")
+    cmd = job_check(first)
+    return f"{text}\nCheck: `{cmd}`" if cmd and cmd not in text else text
+
+
 def handed_to_builder(content: str, ids: dict[str, str]) -> bool:
     return f"[[{ids['builder']}" in content or any(m.group(1).lower() == "builder" for m in MENTION.finditer(content))
 
@@ -161,6 +168,9 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             ctx = await turn.tools.fetch_room_context(room_id=room_id, page_size=100)
             if repeats_passed(text, ctx["data"], self._ids):
                 text = ""  # an item already PASSED is not work: go to the final item or the close
+            else:
+                text = with_job_check(text, ctx["data"])
+                turn.text_parts = {"handoff": text}
         if self._seat == "planner" and not turn.tools.turn.replied and (not text or closes(text)) and not last_seat(text, "planner"):
             # shortcut: page 1 of 100 is the whole room for a test job; page through for a long job
             ctx = ctx or await turn.tools.fetch_room_context(room_id=room_id, page_size=100)
@@ -224,6 +234,11 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert next_seat("The job is complete: both PASSED", "planner") is None
     assert next_seat("PASSED\n1 passed in 0.00s", "checker") == "planner"  # R1010
     assert next_seat("1 passed\n**BLOCKED** - no test file", "checker") == "builder"
+    # R1041 room c1996ffe: the handoff "1. Create Dockerfile ... port 8000" carried no check; Builder served {"status": "ok"}
+    job = [{"message_type": "text", "sender_id": "u", "content": "@Planner Build /add. Check: `sh offline.sh . 30 \"http://x/add?a=2&b=3\" 5` prints PASSED."}]
+    assert with_job_check("@Builder 1. Create Dockerfile", job) == "@Builder 1. Create Dockerfile\nCheck: `sh offline.sh . 30 \"http://x/add?a=2&b=3\" 5`"
+    assert with_job_check("@Builder 1. x. Check: `sh offline.sh . 30 \"http://x/add?a=2&b=3\" 5`", job).count("offline.sh") == 1
+    assert with_job_check("@Builder 1. x", []) == "@Builder 1. x"
     # R1040 room r1039-add2: a query string is not a question; this PASSED bounced Builder<->Checker for 5 min
     assert next_seat("info8/df-checker\n\nCheck passed: **PASSED: GET /add?a=2&b=3 = 200, body 5**\n\n- GET /add?a=X&b=Y -> sum", "checker") == "planner"
     assert next_seat("PASSED, but which port should /add?a=1 use?", "checker") == "builder"
