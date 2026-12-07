@@ -1,0 +1,260 @@
+2026-12-07 03:10:12 [INFO] band.adapters.opencode.adapter: OpenCode adapter started: agent=DF Builder, base_url=http://127.0.0.1:4097, provider=nim, model=poolside/laguna-xs-2.1, approval_mode=auto_decline, question_mode=auto_reject, execution_reporting=True, task_events=True, custom_tools=0
+2026-12-07 03:10:12 [INFO] band.runtime.runtime: Starting AgentRuntime for agent 92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-07 03:10:12 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_control:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-07 03:10:12 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_control:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-07 03:10:12 [INFO] band.platform.link: Connected to platform
+2026-12-07 03:10:12 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_rooms:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-07 03:10:13 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_rooms:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-07 03:10:13 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:1727569c-0f7d-440f-91d7-8a8d4dc4ae1e
+2026-12-07 03:10:13 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:1727569c-0f7d-440f-91d7-8a8d4dc4ae1e
+2026-12-07 03:10:13 [INFO] band.runtime.presence: Agent joined room: 1727569c-0f7d-440f-91d7-8a8d4dc4ae1e
+2026-12-07 03:10:13 [INFO] band.runtime.execution: Starting ExecutionContext for room: 1727569c-0f7d-440f-91d7-8a8d4dc4ae1e
+2026-12-07 03:10:13 [INFO] band.runtime.presence: Subscribed to 1 rooms during startup
+2026-12-07 03:10:13 [INFO] band.runtime.presence: RoomPresence started for agent 92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-07 03:10:13 [INFO] band.runtime.platform_runtime: Platform runtime started for agent: DF Builder
+2026-12-07 03:10:13 [INFO] band.agent: Agent started: DF Builder (band-sdk 6.0.1)
+2026-12-07 03:10:13 [INFO] band.runtime.execution: ExecutionContext 1727569c-0f7d-440f-91d7-8a8d4dc4ae1e: Startup pass finished; servicing queue and recovery
+2026-12-07 03:10:15 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-07 03:10:42 [INFO] band.preprocessing.default: Room 1727569c-0f7d-440f-91d7-8a8d4dc4ae1e: Loading history...
+2026-12-07 03:10:42 [INFO] band.preprocessing.default: Room 1727569c-0f7d-440f-91d7-8a8d4dc4ae1e: Got 0 messages
+2026-12-07 03:10:42 [INFO] band.integrations.mcp.local_server: Started local MCP server band on 127.0.0.1:56668 with 8 tools
+2026-12-07 03:10:42 [INFO] band.integrations.mcp.backends: Band MCP server started with 8 tools (0 custom)
+2026-12-07 03:10:42 [INFO] band.adapters.opencode.adapter: MCP server band_1acbcebf registered with OpenCode (status=connected)
+2026-12-07 03:10:42 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:10:42 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz timeout=300.0s
+2026-12-07 03:10:42 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:10:47 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f204fc5001BNpPYakDa0iSC4 permission=external_directory mode=auto_decline
+2026-12-07 03:10:47 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f204fc5001BNpPYakDa0iSC4 reply=reject
+2026-12-07 03:10:49 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f20557d001ffPoJGz7ZLcIcv permission=external_directory mode=auto_decline
+2026-12-07 03:10:49 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f20557d001ffPoJGz7ZLcIcv reply=reject
+2026-12-07 03:10:49 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f205895001Kni97d7oKp1Wkp permission=external_directory mode=auto_decline
+2026-12-07 03:10:49 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f205895001Kni97d7oKp1Wkp reply=reject
+2026-12-07 03:10:50 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f205ca2001HSLBZ5vOev7j7K permission=external_directory mode=auto_decline
+2026-12-07 03:10:50 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f205ca2001HSLBZ5vOev7j7K reply=reject
+2026-12-07 03:10:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:10:58 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e (text=379 chars, error=False, replied=False)
+2026-12-07 03:10:59 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz messages=6 empty=False
+2026-12-07 03:12:32 [ERROR] band.adapters.opencode.adapter: OpenCode event stream failed; retrying in 1.0s
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 271, in __aiter__
+    async for part in self._httpcore_stream:
+        yield part
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 407, in __aiter__
+    raise exc from None
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 403, in __aiter__
+    async for part in self._stream:
+        yield part
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 342, in __aiter__
+    raise exc
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 334, in __aiter__
+    async for chunk in self._connection._receive_response_body(**kwargs):
+        yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 203, in _receive_response_body
+    event = await self._receive_event(timeout=timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 217, in _receive_event
+    data = await self._network_stream.read(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.READ_NUM_BYTES, timeout=timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_backends/anyio.py", line 32, in read
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ReadTimeout
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/adapters/opencode/adapter.py", line 792, in _run_event_loop
+    async for raw_event in client.iter_events():
+        retry_delay = 1.0  # reset on successful event
+        await self._handle_event(parse_opencode_event(raw_event))
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/integrations/opencode/client.py", line 239, in iter_events
+    async for line in response.aiter_lines():
+    ...<45 lines>...
+            data_lines.append(data)
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 1031, in aiter_lines
+    async for text in self.aiter_text():
+        for line in decoder.decode(text):
+            yield line
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 1018, in aiter_text
+    async for byte_content in self.aiter_bytes():
+    ...<2 lines>...
+            yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 997, in aiter_bytes
+    async for raw_bytes in self.aiter_raw():
+    ...<2 lines>...
+            yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 1055, in aiter_raw
+    async for raw_stream_bytes in self.stream:
+    ...<2 lines>...
+            yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 176, in __aiter__
+    async for chunk in self._stream:
+        yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 270, in __aiter__
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ReadTimeout
+2026-12-07 03:13:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:13:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz timeout=300.0s
+2026-12-07 03:13:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:13:40 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f22f28d001udHGcBpvm7I5P5 permission=external_directory mode=auto_decline
+2026-12-07 03:13:40 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f22f28d001udHGcBpvm7I5P5 reply=reject
+2026-12-07 03:13:42 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f22fb7f001mmfbRXNP2C5APV permission=external_directory mode=auto_decline
+2026-12-07 03:13:42 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f22fb7f001mmfbRXNP2C5APV reply=reject
+2026-12-07 03:13:43 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f22fe07001daUtLUUpSf4LN8 permission=external_directory mode=auto_decline
+2026-12-07 03:13:43 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f22fe07001daUtLUUpSf4LN8 reply=reject
+2026-12-07 03:13:44 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f23028e001Nh4ZNpFCgWfcXn permission=external_directory mode=auto_decline
+2026-12-07 03:13:44 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f23028e001Nh4ZNpFCgWfcXn reply=reject
+2026-12-07 03:13:45 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f230586002NGm15CvMmMzi7N permission=external_directory mode=auto_decline
+2026-12-07 03:13:45 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f230586002NGm15CvMmMzi7N reply=reject
+2026-12-07 03:13:45 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f2308c4001BdNg9Jla0AG2Df permission=external_directory mode=auto_decline
+2026-12-07 03:13:45 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f2308c4001BdNg9Jla0AG2Df reply=reject
+2026-12-07 03:14:57 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f241ea9001t5OVBgNFVI5xC4 permission=external_directory mode=auto_decline
+2026-12-07 03:14:57 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f241ea9001t5OVBgNFVI5xC4 reply=reject
+2026-12-07 03:14:58 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f2423e7001GbjpDGCEoCPeG2 permission=external_directory mode=auto_decline
+2026-12-07 03:14:58 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f2423e7001GbjpDGCEoCPeG2 reply=reject
+2026-12-07 03:15:09 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f244ece002jGNdTYjjGH0Y58 permission=external_directory mode=auto_decline
+2026-12-07 03:15:09 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f244ece002jGNdTYjjGH0Y58 reply=reject
+2026-12-07 03:15:11 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f24551d001tvijcmuJ5zCP20 permission=external_directory mode=auto_decline
+2026-12-07 03:15:11 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f24551d001tvijcmuJ5zCP20 reply=reject
+2026-12-07 03:15:23 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f2485da001UzFvi0lAOV5WEG permission=external_directory mode=auto_decline
+2026-12-07 03:15:23 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f2485da001UzFvi0lAOV5WEG reply=reject
+2026-12-07 03:15:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:15:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e (text=1445 chars, error=False, replied=True)
+2026-12-07 03:15:34 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz messages=35 empty=False
+2026-12-07 03:15:48 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:15:48 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz timeout=300.0s
+2026-12-07 03:15:48 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:15:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:15:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e (text=205 chars, error=False, replied=False)
+2026-12-07 03:15:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz messages=2 empty=False
+2026-12-07 03:15:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:15:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz timeout=300.0s
+2026-12-07 03:15:54 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:16:08 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f253525001d1bkt5ShoYziYX permission=external_directory mode=auto_decline
+2026-12-07 03:16:08 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f253525001d1bkt5ShoYziYX reply=reject
+2026-12-07 03:16:14 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f254e40001IaQK3Pc3es95GB permission=external_directory mode=auto_decline
+2026-12-07 03:16:14 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e request=per_24f254e40001IaQK3Pc3es95GB reply=reject
+2026-12-07 03:16:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:16:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e (text=457 chars, error=False, replied=True)
+2026-12-07 03:16:39 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz messages=9 empty=False
+2026-12-07 03:16:44 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:16:44 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz timeout=300.0s
+2026-12-07 03:16:44 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:16:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:16:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e (text=313 chars, error=False, replied=False)
+2026-12-07 03:16:50 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz messages=2 empty=False
+2026-12-07 03:16:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:16:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz timeout=300.0s
+2026-12-07 03:16:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:17:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:17:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e (text=155 chars, error=False, replied=False)
+2026-12-07 03:17:04 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz messages=2 empty=False
+2026-12-07 03:17:12 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:17:12 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz timeout=300.0s
+2026-12-07 03:17:12 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:17:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:17:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e (text=77 chars, error=False, replied=False)
+2026-12-07 03:17:13 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz messages=1 empty=False
+2026-12-07 03:17:17 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:17:17 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz timeout=300.0s
+2026-12-07 03:17:17 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:17:26 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz
+2026-12-07 03:17:26 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e (text=292 chars, error=False, replied=True)
+2026-12-07 03:17:26 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=1727569c-0f7d-440f-91d7-8a8d4dc4ae1e session=ses_db0dfc416ffeaA8ZtxeHoQQbLz messages=4 empty=False
+2026-12-07 03:18:21 [ERROR] band.adapters.opencode.adapter: OpenCode event stream failed; retrying in 1.0s
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 271, in __aiter__
+    async for part in self._httpcore_stream:
+        yield part
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 407, in __aiter__
+    raise exc from None
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 403, in __aiter__
+    async for part in self._stream:
+        yield part
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 342, in __aiter__
+    raise exc
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 334, in __aiter__
+    async for chunk in self._connection._receive_response_body(**kwargs):
+        yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 203, in _receive_response_body
+    event = await self._receive_event(timeout=timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 213, in _receive_event
+    with map_exceptions({h11.RemoteProtocolError: RemoteProtocolError}):
+         ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.RemoteProtocolError: peer closed connection without sending complete message body (incomplete chunked read)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/adapters/opencode/adapter.py", line 792, in _run_event_loop
+    async for raw_event in client.iter_events():
+        retry_delay = 1.0  # reset on successful event
+        await self._handle_event(parse_opencode_event(raw_event))
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/integrations/opencode/client.py", line 239, in iter_events
+    async for line in response.aiter_lines():
+    ...<45 lines>...
+            data_lines.append(data)
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 1031, in aiter_lines
+    async for text in self.aiter_text():
+        for line in decoder.decode(text):
+            yield line
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 1018, in aiter_text
+    async for byte_content in self.aiter_bytes():
+    ...<2 lines>...
+            yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 997, in aiter_bytes
+    async for raw_bytes in self.aiter_raw():
+    ...<2 lines>...
+            yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 1055, in aiter_raw
+    async for raw_stream_bytes in self.stream:
+    ...<2 lines>...
+            yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 176, in __aiter__
+    async for chunk in self._stream:
+        yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 270, in __aiter__
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.RemoteProtocolError: peer closed connection without sending complete message body (incomplete chunked read)
+2026-12-07 03:18:21 [INFO] band.runtime.runtime: Stopping AgentRuntime for agent 92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-07 03:18:21 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: chat_room:1727569c-0f7d-440f-91d7-8a8d4dc4ae1e
+2026-12-07 03:18:21 [WARNING] band.platform.subscriptions: Error unsubscribing from chat_room:1727569c-0f7d-440f-91d7-8a8d4dc4ae1e: Topic chat_room:1727569c-0f7d-440f-91d7-8a8d4dc4ae1e not subscribed
+2026-12-07 03:18:21 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: room_participants:1727569c-0f7d-440f-91d7-8a8d4dc4ae1e
+2026-12-07 03:18:21 [WARNING] band.platform.subscriptions: Error unsubscribing from room_participants:1727569c-0f7d-440f-91d7-8a8d4dc4ae1e: Topic room_participants:1727569c-0f7d-440f-91d7-8a8d4dc4ae1e not subscribed
+2026-12-07 03:18:21 [INFO] band.runtime.presence: RoomPresence stopped
+2026-12-07 03:18:21 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: agent_control:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-07 03:18:21 [WARNING] band.platform.link: Error unsubscribing from agent_control: Topic agent_control:92a83ea7-70e1-401f-bf16-b60a2a66d227 not subscribed
+2026-12-07 03:18:21 [INFO] band.platform.link: Disconnected from platform
+2026-12-07 03:18:21 [INFO] band.runtime.platform_runtime: Platform runtime stopped
+2026-12-07 03:18:21 [INFO] band.agent: Agent stopped: DF Builder (graceful=True)

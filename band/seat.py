@@ -23,7 +23,10 @@ ROOM = """
 How this room delivers: write one message and stop. Name the next seat with @Builder, @Checker or @Planner
 (handles @info8/df-builder, @info8/df-checker, @info8/df-planner; the person is @info8).
 That mention is what the room routes. Do not implement another seat's item."""
-mandate += ROOM
+# R1039 room 1727569c: Builder guessed /workspace and /app (16 declined calls) and tried to cp another room's app.py.
+mandate += ROOM + f"""
+Your working directory is {Path(workspace).resolve()}. Every file you read, write or run is there; write `./name`.
+A path outside it (/app, /workspace, another tmp directory) is declined and belongs to another room."""
 
 
 async def main() -> None:
