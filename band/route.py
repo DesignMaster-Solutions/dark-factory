@@ -1,11 +1,13 @@
 """Route a seat's plain-text reply by the last seat it names, when the model never called band_send_message.
 Measured 5 Dec 2026: Laguna XS in OpenCode always answers in text; the stock adapter then mentions only the
 sender, so the next seat never gets the turn. This keeps the mention-scoped handoff in BAND itself."""
+import asyncio
 import dataclasses
 import re
 
 from band.adapters import OpencodeAdapter
 from band.converters.opencode import OpencodeHistoryConverter
+from band.core.exceptions import InputNotAccepted
 
 from scope import MENTION, item_scope
 
@@ -72,10 +74,22 @@ def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | N
     return f"Job closed. Checker verdicts, in order:\n{lines}", texts[0]["sender_id"]
 
 
+# R1030 rooms eb9c459a and 909e9a1e: the Planner tried tools it lacks and ended its turn with no text, so nothing reached
+# the room and the factory stalled before item 1. A silent Planner turn gets this prompt instead (NUDGES times per room).
+NUDGE = ("Your last turn posted nothing to the room, so the factory is stalled. You need no tool: post the numbered list "
+         "and a last line that starts with @Builder and carries the first open item, its check and the job's literal values.")
+NUDGES = 2
+
+
+def silent(text: str, replied: bool) -> bool:
+    return not replied and not (text or "").strip()
+
+
 class RoutingOpencodeAdapter(OpencodeAdapter):
     def __init__(self, *a, seat: str, seat_ids: dict[str, str], only_room: str | None = None, **k):
         super().__init__(*a, **k)
         self._seat, self._ids, self._room = seat, seat_ids, only_room
+        self._calls, self._nudged = {}, {}  # room -> last on_message call / nudges sent
 
     async def on_message(self, msg, tools, *a, room_id: str, **k):
         # R1015: on start the seats answered the backlog of 5 old test rooms (95 posts), and NIM answered 429
@@ -84,7 +98,16 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             return
         if self._seat == "builder" and msg.sender_id == self._ids["planner"]:
             msg = dataclasses.replace(msg, content=handoff_only(msg.content))
+        self._calls[room_id] = (msg, tools, a, k)
         return await super().on_message(msg, tools, *a, room_id=room_id, **k)
+
+    async def _nudge(self, room_id: str):
+        msg, tools, a, k = self._calls[room_id]
+        for _ in range(60):  # the silent turn is still closing when its fallback runs
+            try:
+                return await super().on_message(dataclasses.replace(msg, content=NUDGE), tools, *a, room_id=room_id, **k)
+            except InputNotAccepted:
+                await asyncio.sleep(1)
 
     async def _deliver_fallback_text(self, room_id, turn):
         text = "\n".join(p for p in turn.text_parts.values() if p.strip())
@@ -97,6 +120,10 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
                 turn.text_parts = {"report": "\n\n".join(p for p in (text, report[0]) if p)}
                 turn.pending_mentions = [{"id": report[1]}]
                 return await super()._deliver_fallback_text(room_id, turn)
+        if self._seat == "planner" and silent(text, turn.tools.turn.replied) and self._nudged.get(room_id, 0) < NUDGES and room_id in self._calls:
+            self._nudged[room_id] = self._nudged.get(room_id, 0) + 1
+            self._nudge_task = asyncio.create_task(self._nudge(room_id))  # kept: a bare task can be collected mid-run
+            return
         nxt = next_seat(text, self._seat)
         if nxt:  # no seat named = the reply goes back to whoever spoke (the stock behaviour)
             turn.pending_mentions = [{"id": self._ids[nxt]}]
@@ -195,4 +222,32 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     other._room = "test-room"
     asyncio.run(other.on_message(None, stub, None, None, None, is_session_bootstrap=False, room_id="old-room"))
     assert stub.turn.complete  # an old room is settled without touching OpenCode (no attribute of a real adapter read)
+
+    # R1030: a silent Planner turn is prompted again with NUDGE, at most NUDGES times per room; a Builder is never nudged
+    sent, posted = [], []
+
+    async def fake_on_message(self, msg, tools, *a, room_id, **k):
+        if len(sent) == 0 and msg.content == NUDGE and not getattr(fake_on_message, "busy_once", False):
+            fake_on_message.busy_once = True
+            raise InputNotAccepted("still closing")
+        sent.append(msg.content)
+
+    async def fake_deliver(self, room_id, turn):
+        posted.append(turn.text_parts)
+    OpencodeAdapter.on_message, OpencodeAdapter._deliver_fallback_text = fake_on_message, fake_deliver
+    nud = RoutingOpencodeAdapter.__new__(RoutingOpencodeAdapter)
+    nud._seat, nud._ids, nud._room, nud._calls, nud._nudged = "planner", ids, None, {}, {}
+    job = dataclasses.make_dataclass("M", ["content", "sender_id"])("@Planner build it", "person")
+    quiet = type("T", (), {"text_parts": {}, "pending_mentions": [], "tools": type("X", (), {"turn": type("Y", (), {"replied": False})(),
+             "fetch_room_context": staticmethod(lambda **k: asyncio.sleep(0, {"data": []}))})()})()
+
+    async def silent_room():
+        await nud.on_message(job, None, room_id="r")
+        for _ in range(NUDGES + 1):
+            await nud._deliver_fallback_text("r", quiet)
+            await nud._nudge_task
+    asyncio.run(silent_room())
+    assert sent == ["@Planner build it"] + [NUDGE] * NUDGES, sent  # third silent turn: no more prompts
+    assert posted == [{}], posted  # only the turn after the last nudge reaches the stock fallback
+    assert silent("", False) and not silent("1. item", False) and not silent("", True)
     print("route ok")
