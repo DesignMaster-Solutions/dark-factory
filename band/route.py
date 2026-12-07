@@ -100,6 +100,7 @@ def repeats_passed(text: str, msgs: list[dict], ids: dict[str, str]) -> bool:
 
 
 # R1034 room 3df5dd43: the Checker said "Let me verify the Dockerfile:" and stopped; nothing closed and nothing moved
+GATE_ASK = "Your PASSED has no gate output. Run the job's check (sh offline.sh ...) now and paste its PASSED: or BLOCKED: line."
 VERDICT_ASK = "Your last post has no verdict. Run the item's check now and start your reply with PASSED or BLOCKED, then the output."
 
 
@@ -125,6 +126,10 @@ def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | N
     handoffs = [m["content"] for m in texts if m["sender_id"] == ids["planner"] and handed_to_builder(m["content"], ids)]
     if cmd and not any(cmd in h for h in handoffs):
         return f"Final item: the job's own check, unchanged. Check: `{cmd}`", ids["builder"]
+    # R1042: with the gate as the check, a PASSED counts only with the gate's own line ("PASSED: built ...")
+    gate_asked = sum(GATE_ASK in m["content"] for m in texts if m["sender_id"] == ids["planner"])
+    if cmd and "offline.sh" in cmd and "PASSED: built" not in texts[-1]["content"] and gate_asked < 2:
+        return GATE_ASK, ids["checker"]
     verdicts = [TAG.sub("", m["content"]).strip().split("\n")[0] for m in texts[1:] if m["sender_id"] == ids["checker"] and verdict(m["content"])]
     lines = "\n".join(f"{n}. {v}" for n, v in enumerate(verdicts, 1))
     return f"Job closed. Checker verdicts, in order:\n{lines}", texts[0]["sender_id"]
@@ -238,6 +243,14 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert next_seat("The job is complete: both PASSED", "planner") is None
     assert next_seat("PASSED\n1 passed in 0.00s", "checker") == "planner"  # R1010
     assert next_seat("1 passed\n**BLOCKED** - no test file", "checker") == "builder"
+    # R1042 room r1042-literals: the Checker posted a bare "PASSED" without running offline.sh; the gate said not healthy
+    ids3 = {"planner": "p", "builder": "b", "checker": "c"}
+    gate_job = [{"message_type": "text", "sender_id": "u", "content": "@Planner Build. Check: `sh offline.sh . 30 x 5` prints PASSED."},
+                {"message_type": "text", "sender_id": "p", "content": "@Builder 1. Build\nCheck: `sh offline.sh . 30 x 5`"}]
+    bare = gate_job + [{"message_type": "text", "sender_id": "c", "content": "@[[e25d]] PASSED"}]
+    assert closing_report(bare, ids3) == (GATE_ASK, "c"), closing_report(bare, ids3)
+    shown = gate_job + [{"message_type": "text", "sender_id": "c", "content": "PASSED: built and healthy with --network none after 2s; GET x = 200, body 5"}]
+    assert closing_report(shown, ids3)[0].startswith("Job closed")
     # R1041 room c1996ffe: the handoff "1. Create Dockerfile ... port 8000" carried no check; Builder served {"status": "ok"}
     job = [{"message_type": "text", "sender_id": "u", "content": "@Planner Build /add. Check: `sh offline.sh . 30 \"http://x/add?a=2&b=3\" 5` prints PASSED."}]
     assert with_job_check("@Builder 1. Create Dockerfile", job).startswith("@Builder 1. Create Dockerfile\nCheck: `sh offline.sh . 30 \"http://x/add?a=2&b=3\" 5`")
