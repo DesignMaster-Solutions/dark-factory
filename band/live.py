@@ -6,6 +6,7 @@ seats from bouncing a bare PASSED (the R999 loop).
 The context endpoint returns only what a key sent or was mentioned in, so dump merges all three seats' views.
 """
 import asyncio
+import os
 import sys
 
 from band.config.settings import DEFAULT_REST_URL
@@ -16,6 +17,7 @@ from new_room import person, vault
 
 JOB = ("@Planner Add is_even(n) to mathx.py, then is_odd(n) built on it. "
        "Check for both: `python3 -m pytest -q` passes with cases for 0, 1, -2 and 7.")
+JOB = os.environ.get("DF_JOB", JOB)  # R1029: rehearse other job shapes (the service behind gate/offline.sh)
 
 
 def tools(seat, room):

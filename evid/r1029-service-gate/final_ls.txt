@@ -1,0 +1,5 @@
+total 16
+drwx------@     4 alandebortolo  staff      128 Dec  6 21:51 .
+drwx------@ 42198 alandebortolo  staff  1350336 Dec  6 22:01 ..
+-rwxr-xr-x@     1 alandebortolo  staff     1729 Dec  6 21:51 offline.sh
+-rw-r--r--@     1 alandebortolo  staff      274 Dec  6 21:51 opencode.json
