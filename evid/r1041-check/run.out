@@ -1,0 +1,2 @@
+seats up; logs and pids in /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/evid/r1041-check
+data=MessageSentResponse(id='d1987e8c-c1e1-4509-b1a5-e7d544d8ba24', recipients=[MessageSentResponseRecipientsItem(handle='info8/df-planner', id='e25d790b-585e-4ed5-b6cc-e84c19b9bfeb', name='DF Planner')], success=True)

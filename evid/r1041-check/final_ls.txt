@@ -1,0 +1,7 @@
+total 32
+drwx------@     6 alandebortolo  staff      192 Dec  7 04:47 .
+drwx------@ 47818 alandebortolo  staff  1530176 Dec  7 04:50 ..
+-rw-r--r--@     1 alandebortolo  staff      242 Dec  7 04:48 Dockerfile
+-rw-r--r--@     1 alandebortolo  staff      935 Dec  7 04:49 app.py
+-rwxr-xr-x@     1 alandebortolo  staff     2759 Dec  7 04:46 offline.sh
+-rw-r--r--@     1 alandebortolo  staff      274 Dec  7 04:46 opencode.json
