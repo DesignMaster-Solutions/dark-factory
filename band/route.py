@@ -48,6 +48,12 @@ def closes(text: str) -> bool:
 
 
 TAG = re.compile(r"@\[\[[0-9a-f-]+\]\]\S*\s*")  # a BAND mention as it reaches the room text
+VERDICT = re.compile(r"^\W*(PASSED|BLOCKED)\b")  # Checker mandate step 4: the reply starts with the verdict word
+
+
+def verdict(content: str) -> str | None:
+    m = VERDICT.match(TAG.sub("", content).strip())
+    return m.group(1) if m else None
 
 
 def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | None:
@@ -55,13 +61,13 @@ def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | N
     R1014 live room c0254f42: the second PASSED reached the Planner, it answered 13 tokens and no text, so the
     person never got the list and the verdicts. Built only from what the Checker posted; the job poster gets it."""
     texts = [m for m in msgs if m.get("message_type") == "text" and m.get("content", "").strip()]
-    if len(texts) < 2 or texts[-1]["sender_id"] != ids["checker"] or not closes(texts[-1]["content"]):
+    if len(texts) < 2 or texts[-1]["sender_id"] != ids["checker"] or verdict(texts[-1]["content"]) != "PASSED":
         return None
     # shortcut: one report per room, fine for one job per room; scope to the last job post for several jobs.
     # R1016: with the Checker key posting the job, report and PASSED bounced 32 times (room 7700b50d)
     if any(m["sender_id"] == ids["planner"] and "Job closed. Checker verdicts" in m["content"] for m in texts):
         return None
-    verdicts = [TAG.sub("", m["content"]).strip().split("\n")[0] for m in texts[1:] if m["sender_id"] == ids["checker"]]
+    verdicts = [TAG.sub("", m["content"]).strip().split("\n")[0] for m in texts[1:] if m["sender_id"] == ids["checker"] and verdict(m["content"])]
     lines = "\n".join(f"{n}. {v}" for n, v in enumerate(verdicts, 1))
     return f"Job closed. Checker verdicts, in order:\n{lines}", texts[0]["sender_id"]
 
@@ -176,6 +182,9 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert to == "c" and text.count("\n") == 2 and "2. PASSED. Both `is_even(n)`" in text and "@[[" not in text, text
     assert closing_report(room + [{"message_type": "text", "sender_id": "p", "content": "@[[1cab]] Job complete.\n\n" + text},
                                   {"message_type": "text", "sender_id": "c", "content": "PASSED"}], ids) is None  # R1016
+    # R1028 room 9241a2b4: the Checker ran nothing and echoed the Builder, "Tests passed: 2 passed"; that closed the job
+    assert closing_report(room[:4] + [{"message_type": "text", "sender_id": "c", "content": "@[[e25d]]info8/df-checker Tests passed: 2 passed in 0.00s"}], ids) is None
+    assert closing_report(room[:4] + [{"message_type": "text", "sender_id": "c", "content": "**PASSED** 2 passed"}], ids)
     assert closing_report(room[:2], ids) is None  # last word is the Planner own handoff: nothing to report
     assert closing_report(room[:4] + [{"message_type": "text", "sender_id": "c", "content": "BLOCKED: no is_odd"}], ids) is None
     import asyncio
