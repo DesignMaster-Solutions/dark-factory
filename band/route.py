@@ -50,11 +50,11 @@ def closes(text: str) -> bool:
 
 
 TAG = re.compile(r"@\[\[[0-9a-f-]+\]\]\S*\s*")  # a BAND mention as it reaches the room text
-VERDICT = re.compile(r"^\W*(PASSED|BLOCKED)\b")  # Checker mandate step 4: the reply starts with the verdict word
+VERDICT = re.compile(r"^\W*(PASSED|BLOCKED)\b", re.M)  # R1035: or the first line that starts with it  # Checker mandate step 4: the reply starts with the verdict word
 
 
 def verdict(content: str) -> str | None:
-    m = VERDICT.match(TAG.sub("", content).strip())
+    m = VERDICT.search(TAG.sub("", content).strip())
     return m.group(1) if m else None
 
 
@@ -258,6 +258,9 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     # R1034 room 3df5dd43: the Checker's last post had no verdict, the Planner's "done" was dropped, the room stalled
     ask = closing_report(svc + [{"message_type": "text", "sender_id": "c", "content": "Let me verify the Dockerfile:"}], ids)
     assert ask == (VERDICT_ASK, "c"), ask
+    # R1035 room 82935b4b: the answer to the ask pasted the gate line under a preamble; that line is the verdict
+    assert verdict("I already ran the check. The result was:\n\nPASSED: built and healthy; GET /health = 200, body ok\n\n@[[e25d]]x") == "PASSED"
+    assert verdict("Tests passed: 2 passed") is None
     import asyncio
     from types import SimpleNamespace
     from band.core.turn import Turn
