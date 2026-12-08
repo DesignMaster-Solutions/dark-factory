@@ -198,6 +198,15 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         if self._seat == "checker":
             restore_gate(self.config.directory)  # the next check runs on the real judge  # R1044: the Planner gets the turn and asks for the verdict again (VERDICT_ASK)
             await turn.tools.send_message(TIMEOUT_NOTE, mentions=[{"id": self._ids["planner"]}])
+        elif self._seat == "builder":
+            # R1057: a passing product was left without a handoff after a Builder timeout.
+            # The Checker owns the verdict, even when the workspace is incomplete.
+            restore_gate(self.config.directory)
+            await turn.tools.send_message(
+                "My build turn hit its time limit; no success is claimed. Run the current item's check "
+                "on the workspace as it stands and report PASSED or BLOCKED with the output. @Checker",
+                mentions=[{"id": self._ids["checker"]}],
+            )
 
     async def _deliver_fallback_text(self, room_id, turn):
         if self._seat == "planner" and getattr(self, "_mute", 0) and not turn.tools.turn.replied:
@@ -441,7 +450,14 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert told[0] == "stock" and told[1] == (TIMEOUT_NOTE, [{"id": ids["planner"]}]), told
     assert verdict(TIMEOUT_NOTE) is None  # so closing_report answers it with VERDICT_ASK
     told.clear(); asyncio.run(RoutingOpencodeAdapter._report_timeout(nud, "r", tturn))
-    assert told == ["stock"], told  # a Planner or Builder timeout keeps the stock notice only
+    assert told == ["stock"], told  # a Planner timeout keeps the stock notice only
+    told.clear()
+    builder = RoutingOpencodeAdapter.__new__(RoutingOpencodeAdapter)
+    builder._seat, builder._ids, builder.config = "builder", ids, chk.config
+    asyncio.run(builder._report_timeout("r", tturn))
+    assert len(told) == 2 and told[1][1] == [{"id": ids["checker"]}], told
+    assert verdict(told[1][0]) is None and "Run the current item" in told[1][0], told
+    assert next_seat(told[1][0], "builder") == "checker"
     # R1044 room baa6f53e: the note reached the Planner, which wrote 400 lines on why IT had timed out and never asked
     posted.clear()
     note = dataclasses.make_dataclass("M", ["content", "sender_id"])(TIMEOUT_NOTE.replace("@Planner", "@[[p]]Planner"), "c")  # as BAND delivers it
