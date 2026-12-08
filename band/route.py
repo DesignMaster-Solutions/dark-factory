@@ -106,6 +106,7 @@ def repeats_passed(text: str, msgs: list[dict], ids: dict[str, str]) -> bool:
 # R1034 room 3df5dd43: the Checker said "Let me verify the Dockerfile:" and stopped; nothing closed and nothing moved
 GATE_ASK = "Your PASSED has no gate output. Run the job's check (sh offline.sh ...) now and paste its PASSED: or BLOCKED: line."
 VERDICT_ASK = "Your last post has no verdict. Run the item's check now and start your reply with PASSED or BLOCKED, then the output."
+GATE_BLOCKED = "Job blocked. Required gate output is missing after two requests; no completion is claimed."
 
 
 def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | None:
@@ -132,9 +133,17 @@ def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | N
         return f"Final item: the job's own check, unchanged. Check: `{cmd}`", ids["builder"]
     # R1042: with the gate as the check, a PASSED counts only with the gate's own line ("PASSED: built ...")
     gate_asked = sum(GATE_ASK in m["content"] for m in texts if m["sender_id"] == ids["planner"])
-    if cmd and "offline.sh" in cmd and "PASSED: built" not in texts[-1]["content"] and gate_asked < 2:
-        return GATE_ASK, ids["checker"]
-    verdicts = [TAG.sub("", m["content"]).strip().split("\n")[0] for m in texts[1:] if m["sender_id"] == ids["checker"] and verdict(m["content"])]
+    if cmd and "offline.sh" in cmd and "PASSED: built" not in texts[-1]["content"]:
+        if gate_asked < 2:
+            return GATE_ASK, ids["checker"]
+        # Exhausting the retry budget is a blocked job, never evidence of success.
+        if any(m["sender_id"] == ids["planner"] and GATE_BLOCKED in m["content"] for m in texts):
+            return None
+        return GATE_BLOCKED, texts[0]["sender_id"]
+    # The verdict may follow a preamble (R1058 room 3). Preserve the evidence line,
+    # not "I need to run the verification script" from the first line of that post.
+    verdicts = [next(line.strip() for line in TAG.sub("", m["content"]).splitlines() if VERDICT.match(line))
+                for m in texts[1:] if m["sender_id"] == ids["checker"] and verdict(m["content"])]
     lines = "\n".join(f"{n}. {v}" for n, v in enumerate(verdicts, 1))
     return f"Job closed. Checker verdicts, in order:\n{lines}", texts[0]["sender_id"]
 
