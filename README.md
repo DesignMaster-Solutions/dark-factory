@@ -2,7 +2,7 @@
 
 Pre-kickoff design for the [Dark Factory Hackathon](https://starfieldlabs.ai/ai-hackathons/dark-factory-hackathon) (Starfield Labs and BAND, 14-21 Dec 2026).
 
-The event page says to design the band before kick-off. The run that gets submitted starts at kick-off. The task is still secret, so this repo has the factory and three generic seat mandates, and nothing about a product.
+The event page says to design the band before kick-off. The run that gets submitted starts at kick-off. The task is still secret. This repo has the factory, three generic seat mandates and toy rehearsal artifacts; none implements the unreleased competition task.
 
 ## Account
 
@@ -11,6 +11,7 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 ## What a judge can read today
 
 - `FACTORY.md` — the crew, who talks to whom, one flow, and what breaks if the room is removed.
+- [`evid/r1058-live/README.md`](evid/r1058-live/README.md) — corrected rehearsal exit status, isolated runner tests and live evidence; preparation only, with submission blockers stated.
 - [`evid/r1057-rate/README.md`](evid/r1057-rate/README.md) — rehearsal failure and tested Builder-timeout handoff; not the submitted run or a measured success rate.
 - `mandates/planner.md`, `mandates/builder.md`, `mandates/checker.md` — standing instructions. They do not name a task, an endpoint, a field, or an error code.
 

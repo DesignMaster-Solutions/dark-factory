@@ -1,0 +1,126 @@
+"""Run the real shell entry point with isolated BAND and Docker substitutes."""
+
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+
+RUNNER = Path(__file__).with_name("rehearse.sh")
+
+
+class RehearseTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="dark-factory-rehearse-")
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        for name in ("band", "gate", "bin"):
+            (self.root / name).mkdir()
+        shutil.copyfile(RUNNER, self.root / "band/rehearse.sh")
+        self.write_script("band/seats.sh", ': > "$2/pids"\n')
+        self.write_script("bin/sleep", "exit 0\n")
+        self.write_script("bin/timeout", 'shift\nexec "$@"\n')
+        self.write_script("bin/mktemp", 'mkdir "$FIXTURE/workspace"\nprintf "%s\\n" "$FIXTURE/workspace"\n')
+        self.write_script("bin/uv", '''printf '%s\\n' "$*" >> "$FIXTURE/uv-calls.txt"
+case "$3" in
+  new_room.py) printf 'room fixture-room\\n' ;;
+  live.py)
+    case "$4" in
+      dump) [ "$FIXTURE_CLOSED" = 1 ] && printf '%s\\n' "${FIXTURE_CLOSURE:-Job closed}" ;;
+      kickoff) printf 'ok\\n' ;;
+      leave) printf '%s\\n' "${FIXTURE_LEAVE:-ok}" ;;
+      *) exit 99 ;;
+    esac ;;
+  *) exit 99 ;;
+esac
+exit 0
+''')
+        self.write_script("gate/offline.sh", '''printf '%s %s\\n' "$3" "$4" >> "$FIXTURE/gate-calls.txt"
+case "$3" in
+  */add*)
+    if [ "$FIXTURE_GATE_FAIL" = 1 ]; then
+      printf 'BLOCKED add fixture\\n'
+      exit 7
+    fi ;;
+esac
+printf 'PASSED fixture\\n'
+''')
+        self.output = self.root / "fresh output"
+        self.env = dict(os.environ, FIXTURE=str(self.root), FIXTURE_CLOSED="1",
+                        FIXTURE_GATE_FAIL="0", PATH=f"{self.root / 'bin'}:{os.environ['PATH']}")
+
+    def write_script(self, path, content):
+        target = self.root / path
+        target.write_text("#!/bin/sh\n" + content)
+        target.chmod(0o755)
+
+    def run_rehearsal(self, maximum=2):
+        return subprocess.run(
+            ["zsh", str(self.root / "band/rehearse.sh"), str(self.output), str(maximum)],
+            env=self.env, capture_output=True, text=True, timeout=10,
+        )
+
+    def assert_cleaned_up(self, code):
+        self.assertIn("live.py leave fixture-room", (self.root / "uv-calls.txt").read_text())
+        self.assertTrue((self.output / "meta.txt").read_text().endswith(f": fim rc={code}\n"))
+
+    def assert_both_gates_ran(self):
+        self.assertEqual((self.root / "gate-calls.txt").read_text().splitlines(), [
+            "http://127.0.0.1:8000/add?a=2&b=3 5",
+            "http://127.0.0.1:8000/health ok",
+        ])
+
+    def test_closed_room_and_both_gates_pass(self):
+        result = self.run_rehearsal()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.output / "result.txt").read_text().strip(),
+                         "closed_rc=0 add_rc=0 health_rc=0 integrity_rc=0")
+        self.assert_both_gates_ran()
+        self.assert_cleaned_up(0)
+
+    def test_failed_add_gate_still_runs_health_and_returns_failure(self):
+        self.env["FIXTURE_GATE_FAIL"] = "1"
+        result = self.run_rehearsal()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("add_rc=7 health_rc=0", (self.output / "result.txt").read_text())
+        self.assertIn("BLOCKED add", (self.output / "final_gate.txt").read_text())
+        self.assertIn("PASSED", (self.output / "final_health.txt").read_text())
+        self.assert_both_gates_ran()
+        self.assert_cleaned_up(1)
+
+    def test_planner_can_close_on_first_line_of_message(self):
+        self.env["FIXTURE_CLOSURE"] = "09:23:00 [DF Planner] Job closed."
+        result = self.run_rehearsal()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assert_cleaned_up(0)
+
+    def test_timeout_without_closure_fails_even_when_gates_pass(self):
+        self.env["FIXTURE_CLOSED"] = "0"
+        result = self.run_rehearsal(maximum=0)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual((self.output / "result.txt").read_text().strip(),
+                         "closed_rc=1 add_rc=0 health_rc=0 integrity_rc=0")
+        self.assert_both_gates_ran()
+        self.assert_cleaned_up(1)
+
+    def test_existing_evidence_directory_is_never_reused(self):
+        self.output.mkdir()
+        previous = self.output / "room.txt"
+        previous.write_text("Job closed from an older run\n")
+        result = self.run_rehearsal()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(previous.read_text(), "Job closed from an older run\n")
+        self.assertFalse((self.root / "uv-calls.txt").exists())
+        self.assertFalse((self.output / "meta.txt").exists())
+
+    def test_leave_error_reported_with_exit_zero_is_not_success(self):
+        self.env["FIXTURE_LEAVE"] = "builder not removed: unavailable"
+        result = self.run_rehearsal()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assert_cleaned_up(1)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

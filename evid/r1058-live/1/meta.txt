@@ -1,0 +1,2 @@
+room 2d44ab79-cc40-484c-a9b4-56f8c1ebfe9a workspace /var/folders/rf/4vvk0y0s3vv315l_6ns0gx6r0000gn/T/tmp.IOPuLTrJLL
+: fim rc=1

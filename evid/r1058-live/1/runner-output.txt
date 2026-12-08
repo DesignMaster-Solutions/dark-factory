@@ -1,0 +1,3 @@
+seats up; logs and pids in /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/evid/r1058-live/1
+closed_rc=0 add_rc=0 health_rc=0 integrity_rc=0
+band/rehearse.sh:56: unmatched "

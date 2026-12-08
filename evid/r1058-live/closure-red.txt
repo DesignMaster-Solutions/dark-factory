@@ -1,0 +1,19 @@
+test_closed_room_and_both_gates_pass (__main__.RehearseTests.test_closed_room_and_both_gates_pass) ... ok
+test_existing_evidence_directory_is_never_reused (__main__.RehearseTests.test_existing_evidence_directory_is_never_reused) ... ok
+test_failed_add_gate_still_runs_health_and_returns_failure (__main__.RehearseTests.test_failed_add_gate_still_runs_health_and_returns_failure) ... ok
+test_planner_can_close_on_first_line_of_message (__main__.RehearseTests.test_planner_can_close_on_first_line_of_message) ... FAIL
+test_timeout_without_closure_fails_even_when_gates_pass (__main__.RehearseTests.test_timeout_without_closure_fails_even_when_gates_pass) ... ok
+
+======================================================================
+FAIL: test_planner_can_close_on_first_line_of_message (__main__.RehearseTests.test_planner_can_close_on_first_line_of_message)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/test_rehearse.py", line 95, in test_planner_can_close_on_first_line_of_message
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.916s
+
+FAILED (failures=1)

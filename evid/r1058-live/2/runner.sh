@@ -1,0 +1,55 @@
+#!/bin/zsh
+# One fresh BAND rehearsal. Exit 0 requires closure and both trusted HTTP gates.
+# usage: zsh band/rehearse.sh <new-output-directory> [room-timeout-seconds]
+set -eu
+D=${0:A:h}
+R=${1:A}
+MAX=${2:-600}
+mkdir "$R"  # Refuse reuse: an old room.txt must never close a new room.
+cp "$D/rehearse.sh" "$R/runner.sh"
+cd "$D"
+ROOM=''
+cleanup() {
+  local result=$?
+  trap - EXIT INT TERM
+  if [[ -f "$R/pids" ]]; then
+    while read -r pid; do kill "$pid" 2>/dev/null || true; done < "$R/pids"
+  fi
+  if [[ -n "$ROOM" ]]; then
+    timeout 45 uv run python live.py leave "$ROOM" > "$R/leave.txt" 2>&1 || result=1
+    # live.py reports removal exceptions in stdout but may still exit zero.
+    if grep -q 'not removed:' "$R/leave.txt"; then result=1; fi
+  fi
+  print -r -- ": fim rc=$result" >> "$R/meta.txt"
+  exit "$result"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+timeout 60 uv run python new_room.py > "$R/create.txt" 2>&1
+ROOM=$(awk '/^room /{print $2}' "$R/create.txt")
+[[ -n "$ROOM" ]]
+W=$(mktemp -d)
+cp ../gate/offline.sh "$W/offline.sh"
+print -r -- "room $ROOM workspace $W" > "$R/meta.txt"
+DF_ROOM=$ROOM timeout 180 zsh seats.sh "$W" "$R"
+sleep 20
+DF_JOB='@Planner Build an HTTP service in this directory, from a Dockerfile on python:3.12-slim using only the Python standard library, listening on port 8000. GET /health answers 200 with body ok. GET /add?a=2&b=3 answers 200 with body 5 (the sum of a and b as an integer). Check: `sh offline.sh . 30 "http://127.0.0.1:8000/add?a=2&b=3" 5` prints PASSED.' timeout 60 uv run python live.py kickoff "$ROOM" > "$R/kickoff.txt" 2>&1
+SECONDS=0
+closed=1
+while (( SECONDS < MAX )); do
+  timeout 45 uv run python live.py dump "$ROOM" > "$R/room.next" 2> "$R/dump.err"
+  mv "$R/room.next" "$R/room.txt"
+  if grep -Eq '(^|\[DF Planner\] )Job closed([.!]|$)' "$R/room.txt"; then closed=0; break; fi
+  sleep 10
+done
+# Stop writes before inspecting the workspace. EXIT also cleans up on earlier failure.
+while read -r pid; do kill "$pid" 2>/dev/null || true; done < "$R/pids"
+integrity=0
+cmp -s ../gate/offline.sh "$W/offline.sh" || { print 'TAMPERED: workspace gate differs' > "$R/tamper.txt"; integrity=1; }
+add=0
+timeout 120 sh ../gate/offline.sh "$W" 30 'http://127.0.0.1:8000/add?a=2&b=3' 5 > "$R/final_gate.txt" 2>&1 || add=$?
+health=0
+timeout 120 sh ../gate/offline.sh "$W" 30 'http://127.0.0.1:8000/health' ok > "$R/final_health.txt" 2>&1 || health=$?
+print -r -- "closed_rc=$closed add_rc=$add health_rc=$health integrity_rc=$integrity" | tee "$R/result.txt"
+(( closed == 0 && add == 0 && health == 0 && integrity == 0 ))

@@ -1,0 +1,14 @@
+test_all_rooms_pass (test_rehearsal_runner.RehearsalRunnerTests.test_all_rooms_pass) ... ok
+test_later_success_does_not_hide_failed_room (test_rehearsal_runner.RehearsalRunnerTests.test_later_success_does_not_hide_failed_room) ... ok
+test_missing_room_is_not_success (test_rehearsal_runner.RehearsalRunnerTests.test_missing_room_is_not_success) ... ok
+test_closed_room_and_both_gates_pass (test_rehearse.RehearseTests.test_closed_room_and_both_gates_pass) ... ok
+test_existing_evidence_directory_is_never_reused (test_rehearse.RehearseTests.test_existing_evidence_directory_is_never_reused) ... ok
+test_failed_add_gate_still_runs_health_and_returns_failure (test_rehearse.RehearseTests.test_failed_add_gate_still_runs_health_and_returns_failure) ... ok
+test_leave_error_reported_with_exit_zero_is_not_success (test_rehearse.RehearseTests.test_leave_error_reported_with_exit_zero_is_not_success) ... ok
+test_planner_can_close_on_first_line_of_message (test_rehearse.RehearseTests.test_planner_can_close_on_first_line_of_message) ... ok
+test_timeout_without_closure_fails_even_when_gates_pass (test_rehearse.RehearseTests.test_timeout_without_closure_fails_even_when_gates_pass) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.406s
+
+OK

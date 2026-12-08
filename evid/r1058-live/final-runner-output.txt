@@ -1,0 +1,6 @@
+seats up; logs and pids in /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/evid/r1058-live/2
+closed_rc=0 add_rc=0 health_rc=0 integrity_rc=0
+room-2 rc=0
+seats up; logs and pids in /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/evid/r1058-live/3
+closed_rc=1 add_rc=0 health_rc=0 integrity_rc=0
+room-3 rc=1

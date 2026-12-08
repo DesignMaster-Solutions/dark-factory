@@ -1,0 +1,1 @@
+PASSED: built and still running with --network none after 30s (no HEALTHCHECK declared); GET http://127.0.0.1:8000/add?a=2&b=3 = 200, body 5
