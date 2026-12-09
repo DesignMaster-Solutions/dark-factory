@@ -25,6 +25,8 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 
 The submitted run, the BAND Desktop room export, the demo video of that room, and the service that has to start from a clean container with no outbound network (its gate, `gate/offline.sh`, is already here and tested). Those start when the task is published (about 12 Dec 2026) and the kick-off opens (14 Dec 2026, 17:00 UTC). Submissions close 21 Dec 2026, 17:00 UTC.
 
+The PDF presentation the submission form asks for is drafted in [`presentation/dark-factory.pdf`](presentation/dark-factory.pdf) (6 slides: crew, routing, guardrails, rehearsal numbers). Its last slide is filled in with the official stages after kick-off; rebuild with the commands at the top of `presentation/build_deck.py`.
+
 ## License
 
 MIT. The event requires an MIT-compliant submission.
