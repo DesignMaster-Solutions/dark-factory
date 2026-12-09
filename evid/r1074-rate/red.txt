@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/route.py", line 464, in <module>
+    assert sent == ["@Planner build it", ASKED] and posted == [], (sent, posted)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (['@Planner build it'], [])

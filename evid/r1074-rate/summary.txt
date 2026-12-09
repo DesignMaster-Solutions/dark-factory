@@ -1,0 +1,4 @@
+room1 rc=0
+room2 rc=1
+room3 rc=0
+room4-after rc=0

@@ -1,0 +1,2 @@
+room cf50fe58-2434-4c66-acfb-a61ac19d63dc workspace /var/folders/rf/4vvk0y0s3vv315l_6ns0gx6r0000gn/T/tmp.Zch9CuriIs
+: fim rc=0

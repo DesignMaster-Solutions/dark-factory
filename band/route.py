@@ -177,9 +177,10 @@ def silent(text: str, replied: bool) -> bool:
     return not replied and not (text or "").strip()
 
 
-def strands(text: str, replied: bool) -> bool:
-    """A Planner text with no seat named that does not close would go to the person, who never answers (R1072)."""
-    return not replied and bool((text or "").strip()) and not last_seat(text, "planner") and not closes(text)
+def strands(text: str, replied: bool, verdicts: bool = True) -> bool:
+    """A Planner text with no seat named that does not close would go to the person, who never answers (R1072).
+    R1074: before any Checker verdict nothing can close, so a PASSED in the text (the restated job check) is no close."""
+    return not replied and bool((text or "").strip()) and not last_seat(text, "planner") and not (verdicts and closes(text))
 
 
 class RoutingOpencodeAdapter(OpencodeAdapter):
@@ -256,7 +257,8 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
                 turn.text_parts = {"report": "\n\n".join(p for p in parts if p)}
                 turn.pending_mentions = [{"id": report[1]}]
                 return await super()._deliver_fallback_text(room_id, turn)
-        stuck = self._seat == "planner" and (silent(text, turn.tools.turn.replied) or strands(text, turn.tools.turn.replied))
+        verdicts = ctx is None or any(m.get("sender_id") == self._ids["checker"] for m in ctx["data"])
+        stuck = self._seat == "planner" and (silent(text, turn.tools.turn.replied) or strands(text, turn.tools.turn.replied, verdicts))
         if stuck and self._nudged.get(room_id, 0) < NUDGES and room_id in self._calls:
             self._nudged[room_id] = self._nudged.get(room_id, 0) + 1
             self._nudge_task = asyncio.create_task(self._nudge(room_id, NUDGE if not text else ASKED))  # kept: a bare task can be collected mid-run
@@ -449,6 +451,20 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert sent == ["@Planner build it", ASKED] and posted == [], (sent, posted)
     assert strands("Do you have a way to create these files?", False) and not strands("1. x\n@Builder 1. x", False)
     assert not strands("Job closed. Checker verdicts: PASSED", False) and not strands("Do you?", True)
+    # R1074 room e990c520 (r1074-rate/room2): the Planner restated the job ("... prints PASSED"), listed 4 items and
+    # mentioned only itself. closes() read the restated PASSED as a verdict and dropped the turn: no nudge, room stalled.
+    sent.clear(); posted.clear(); nud._nudged = {}
+    restated = ("@info8/df-planner\n\nBuild an HTTP service ... Check: `sh offline.sh . 30 \"http://127.0.0.1:8000/add?"
+                "a=2&b=3\" 5` prints PASSED.\n\n1. Create Dockerfile\n2. Create main.py\n\n@info8/df-planner")
+    echo = type("T", (), {"text_parts": {"t": restated}, "pending_mentions": [], "tools": quiet.tools})()
+
+    async def echo_room():
+        await nud.on_message(job, None, room_id="r")
+        await nud._deliver_fallback_text("r", echo)
+        await nud._nudge_task
+    asyncio.run(echo_room())
+    assert sent == ["@Planner build it", ASKED] and posted == [], (sent, posted)
+    assert strands(restated, False, verdicts=False) and not strands("Job closed. PASSED", False, verdicts=True)
     # R1043 room 69853398 (r1041-rate/3): the Planner went silent and no NUDGE ever reached OpenCode, with nothing in
     # the seat log. A nudge that gives up or raises must leave a line there.
     import logging

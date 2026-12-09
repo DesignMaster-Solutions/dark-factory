@@ -1,0 +1,30 @@
+2026-12-09 09:23:54 [INFO] band.adapters.opencode.adapter: OpenCode adapter started: agent=DF Builder, base_url=http://127.0.0.1:4097, provider=nim, model=poolside/laguna-xs-2.1, approval_mode=auto_decline, question_mode=auto_reject, execution_reporting=True, task_events=True, custom_tools=0
+2026-12-09 09:23:54 [INFO] band.runtime.runtime: Starting AgentRuntime for agent 92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-09 09:23:54 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_control:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-09 09:23:54 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_control:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-09 09:23:54 [INFO] band.platform.link: Connected to platform
+2026-12-09 09:23:54 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_rooms:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-09 09:23:54 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_rooms:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-09 09:23:55 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:e990c520-4887-4d62-8770-c5decb3ba1f9
+2026-12-09 09:23:55 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:e990c520-4887-4d62-8770-c5decb3ba1f9
+2026-12-09 09:23:55 [INFO] band.runtime.presence: Agent joined room: e990c520-4887-4d62-8770-c5decb3ba1f9
+2026-12-09 09:23:55 [INFO] band.runtime.execution: Starting ExecutionContext for room: e990c520-4887-4d62-8770-c5decb3ba1f9
+2026-12-09 09:23:55 [INFO] band.runtime.presence: Subscribed to 1 rooms during startup
+2026-12-09 09:23:55 [INFO] band.runtime.presence: RoomPresence started for agent 92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-09 09:23:55 [INFO] band.runtime.platform_runtime: Platform runtime started for agent: DF Builder
+2026-12-09 09:23:55 [INFO] band.agent: Agent started: DF Builder (band-sdk 6.0.1)
+2026-12-09 09:23:55 [INFO] band.runtime.execution: ExecutionContext e990c520-4887-4d62-8770-c5decb3ba1f9: Startup pass finished; servicing queue and recovery
+2026-12-09 09:23:56 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-09 09:32:13 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-09 09:32:14 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-09 09:34:22 [INFO] band.runtime.runtime: Stopping AgentRuntime for agent 92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-09 09:34:22 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: chat_room:e990c520-4887-4d62-8770-c5decb3ba1f9
+2026-12-09 09:34:22 [WARNING] band.platform.subscriptions: Error unsubscribing from chat_room:e990c520-4887-4d62-8770-c5decb3ba1f9: Topic chat_room:e990c520-4887-4d62-8770-c5decb3ba1f9 not subscribed
+2026-12-09 09:34:22 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: room_participants:e990c520-4887-4d62-8770-c5decb3ba1f9
+2026-12-09 09:34:22 [WARNING] band.platform.subscriptions: Error unsubscribing from room_participants:e990c520-4887-4d62-8770-c5decb3ba1f9: Topic room_participants:e990c520-4887-4d62-8770-c5decb3ba1f9 not subscribed
+2026-12-09 09:34:22 [INFO] band.runtime.presence: RoomPresence stopped
+2026-12-09 09:34:22 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: agent_control:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-09 09:34:22 [WARNING] band.platform.link: Error unsubscribing from agent_control: Topic agent_control:92a83ea7-70e1-401f-bf16-b60a2a66d227 not subscribed
+2026-12-09 09:34:22 [INFO] band.platform.link: Disconnected from platform
+2026-12-09 09:34:22 [INFO] band.runtime.platform_runtime: Platform runtime stopped
+2026-12-09 09:34:22 [INFO] band.agent: Agent stopped: DF Builder (graceful=True)
