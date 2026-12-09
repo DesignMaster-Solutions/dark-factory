@@ -152,6 +152,11 @@ def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | N
 # the room and the factory stalled before item 1. A silent Planner turn gets this prompt instead (NUDGES times per room).
 NUDGE = ("Your last turn posted nothing to the room, so the factory is stalled. You need no tool: post the numbered list "
          "and a last line that starts with @Builder and carries the first open item, its check and the job's literal values.")
+# R1072 room d7d8db66: the Planner wrote the files out in text and asked the person "Do you have a way to create
+# these files?". No seat named, so the stock fallback sent it to the person, who never answers: the room stalled.
+ASKED = ("Your last turn asked the person and named no seat; nobody answers here, so the factory is stalled. You need no "
+         "tool: Builder writes every file. Post the numbered list and a last line that starts with @Builder and carries "
+         "the first open item, its check and the job's literal values.")
 NUDGES = 2
 TIMEOUT_NOTE = "No verdict yet: my turn hit its time limit before the check finished. @Planner"
 TAMPER_NOTE = "No verdict counts: offline.sh, the judge, was changed during my turn and was restored from the repo. @Planner"
@@ -172,6 +177,11 @@ def silent(text: str, replied: bool) -> bool:
     return not replied and not (text or "").strip()
 
 
+def strands(text: str, replied: bool) -> bool:
+    """A Planner text with no seat named that does not close would go to the person, who never answers (R1072)."""
+    return not replied and bool((text or "").strip()) and not last_seat(text, "planner") and not closes(text)
+
+
 class RoutingOpencodeAdapter(OpencodeAdapter):
     def __init__(self, *a, seat: str, seat_ids: dict[str, str], only_room: str | None = None, **k):
         super().__init__(*a, **k)
@@ -189,13 +199,13 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         self._calls[room_id] = (msg, tools, a, k)
         return await super().on_message(msg, tools, *a, room_id=room_id, **k)
 
-    async def _nudge(self, room_id: str):
+    async def _nudge(self, room_id: str, prompt: str = NUDGE):
         msg, tools, a, k = self._calls[room_id]
         log.info("nudge %d room=%s", self._nudged[room_id], room_id)
         try:
             for _ in range(60):  # the silent turn is still closing when its fallback runs
                 try:
-                    return await super().on_message(dataclasses.replace(msg, content=NUDGE), tools, *a, room_id=room_id, **k)
+                    return await super().on_message(dataclasses.replace(msg, content=prompt), tools, *a, room_id=room_id, **k)
                 except InputNotAccepted:
                     await asyncio.sleep(1)
             log.warning("nudge gave up room=%s: the room still had an active turn after 60 s", room_id)
@@ -246,9 +256,10 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
                 turn.text_parts = {"report": "\n\n".join(p for p in parts if p)}
                 turn.pending_mentions = [{"id": report[1]}]
                 return await super()._deliver_fallback_text(room_id, turn)
-        if self._seat == "planner" and silent(text, turn.tools.turn.replied) and self._nudged.get(room_id, 0) < NUDGES and room_id in self._calls:
+        stuck = self._seat == "planner" and (silent(text, turn.tools.turn.replied) or strands(text, turn.tools.turn.replied))
+        if stuck and self._nudged.get(room_id, 0) < NUDGES and room_id in self._calls:
             self._nudged[room_id] = self._nudged.get(room_id, 0) + 1
-            self._nudge_task = asyncio.create_task(self._nudge(room_id))  # kept: a bare task can be collected mid-run
+            self._nudge_task = asyncio.create_task(self._nudge(room_id, NUDGE if not text else ASKED))  # kept: a bare task can be collected mid-run
             return
         nxt = next_seat(text, self._seat)
         if nxt:  # no seat named = the reply goes back to whoever spoke (the stock behaviour)
@@ -421,6 +432,19 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert sent == ["@Planner build it"] + [NUDGE] * NUDGES, sent  # third silent turn: no more prompts
     assert posted == [{}], posted  # only the turn after the last nudge reaches the stock fallback
     assert silent("", False) and not silent("1. item", False) and not silent("", True)
+    # R1072: a Planner text that names no seat and does not close is a question to the person: nudged, never posted
+    sent.clear(); posted.clear(); nud._nudged = {}
+    asker = type("T", (), {"text_parts": {"t": "I lack a write tool. Files needed: main.py, Dockerfile.\nDo you have a way "
+                                          "to create these files?"}, "pending_mentions": [], "tools": quiet.tools})()
+
+    async def asked_room():
+        await nud.on_message(job, None, room_id="r")
+        await nud._deliver_fallback_text("r", asker)
+        await nud._nudge_task
+    asyncio.run(asked_room())
+    assert sent == ["@Planner build it", ASKED] and posted == [], (sent, posted)
+    assert strands("Do you have a way to create these files?", False) and not strands("1. x\n@Builder 1. x", False)
+    assert not strands("Job closed. Checker verdicts: PASSED", False) and not strands("Do you?", True)
     # R1043 room 69853398 (r1041-rate/3): the Planner went silent and no NUDGE ever reached OpenCode, with nothing in
     # the seat log. A nudge that gives up or raises must leave a line there.
     import logging

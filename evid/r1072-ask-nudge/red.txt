@@ -1,0 +1,4 @@
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/route.py", line 439, in <module>
+    assert sent == ["@Planner build it", ASKED] and posted == [], (sent, posted)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (['@Planner build it'], [{'t': 'I lack a write tool. Files needed: main.py, Dockerfile.\nDo you have a way to create these files?'}])

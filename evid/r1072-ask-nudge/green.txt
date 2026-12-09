@@ -1,0 +1,14 @@
+route ok
+/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/bin/python3: No module named pytest
+== test_closing_report.py
+Ran 6 tests in 0.001s
+
+OK
+== test_rehearsal_runner.py
+Ran 3 tests in 0.070s
+
+OK
+== test_rehearse.py
+Ran 8 tests in 2.676s
+
+OK
