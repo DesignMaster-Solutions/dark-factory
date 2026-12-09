@@ -1,0 +1,25 @@
+.F....F.
+======================================================================
+FAIL: test_dedicated_daemon_down_fails_before_any_room (test_rehearse.RehearseTests.test_dedicated_daemon_down_fails_before_any_room)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/-Users-alandebortolo-Dev--backups-impressora/82ffad79-e650-4627-81f2-20961f24b11b/scratchpad/dark-factory/band/test_rehearse.py", line 140, in test_dedicated_daemon_down_fails_before_any_room
+    self.assertEqual(result.returncode, 1, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_seats_and_gates_use_a_dedicated_daemon_removed_at_the_end (test_rehearse.RehearseTests.test_seats_and_gates_use_a_dedicated_daemon_removed_at_the_end)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/-Users-alandebortolo-Dev--backups-impressora/82ffad79-e650-4627-81f2-20961f24b11b/scratchpad/dark-factory/band/test_rehearse.py", line 130, in test_seats_and_gates_use_a_dedicated_daemon_removed_at_the_end
+    self.assertEqual((self.root / "seats-docker-host").read_text().strip(), dedicated)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '' != 'tcp://127.0.0.1:41234'
++ tcp://127.0.0.1:41234
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.699s
+
+FAILED (failures=2)

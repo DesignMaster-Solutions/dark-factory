@@ -19,7 +19,14 @@ class RehearseTests(unittest.TestCase):
         for name in ("band", "gate", "bin"):
             (self.root / name).mkdir()
         shutil.copyfile(RUNNER, self.root / "band/rehearse.sh")
-        self.write_script("band/seats.sh", ': > "$2/pids"\n')
+        self.write_script("band/seats.sh", 'printf "%s\\n" "$DOCKER_HOST" > "$FIXTURE/seats-docker-host"\n: > "$2/pids"\n')
+        self.write_script("bin/docker", '''printf '%s|%s\\n' "${DOCKER_HOST:-}" "$*" >> "$FIXTURE/docker-calls.txt"
+case "$1" in
+  port) printf '127.0.0.1:41234\\n' ;;
+  info) [ "$FIXTURE_DIND_DOWN" = 1 ] && exit 1 ;;
+esac
+exit 0
+''')
         self.write_script("bin/sleep", "exit 0\n")
         self.write_script("bin/timeout", 'shift\nexec "$@"\n')
         self.write_script("bin/mktemp", 'mkdir "$FIXTURE/workspace"\nprintf "%s\\n" "$FIXTURE/workspace"\n')
@@ -38,6 +45,7 @@ esac
 exit 0
 ''')
         self.write_script("gate/offline.sh", '''printf '%s %s\\n' "$3" "$4" >> "$FIXTURE/gate-calls.txt"
+printf '%s\\n' "$DOCKER_HOST" >> "$FIXTURE/gate-docker-host"
 case "$3" in
   */add*)
     if [ "$FIXTURE_GATE_FAIL" = 1 ]; then
@@ -49,7 +57,7 @@ printf 'PASSED fixture\\n'
 ''')
         self.output = self.root / "fresh output"
         self.env = dict(os.environ, FIXTURE=str(self.root), FIXTURE_CLOSED="1",
-                        FIXTURE_GATE_FAIL="0", PATH=f"{self.root / 'bin'}:{os.environ['PATH']}")
+                        FIXTURE_GATE_FAIL="0", FIXTURE_DIND_DOWN="0", PATH=f"{self.root / 'bin'}:{os.environ['PATH']}")
 
     def write_script(self, path, content):
         target = self.root / path
@@ -114,6 +122,26 @@ printf 'PASSED fixture\\n'
         self.assertEqual(previous.read_text(), "Job closed from an older run\n")
         self.assertFalse((self.root / "uv-calls.txt").exists())
         self.assertFalse((self.output / "meta.txt").exists())
+
+    def test_seats_and_gates_use_a_dedicated_daemon_removed_at_the_end(self):
+        result = self.run_rehearsal()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        dedicated = "tcp://127.0.0.1:41234"
+        self.assertEqual((self.root / "seats-docker-host").read_text().strip(), dedicated)
+        self.assertEqual((self.root / "gate-docker-host").read_text().splitlines(), [dedicated, dedicated])
+        calls = (self.root / "docker-calls.txt").read_text().splitlines()
+        self.assertTrue(calls[0].startswith("|run -d --privileged --name df-dind-"), calls)
+        self.assertTrue(calls[-1].startswith("|rm -fv df-dind-"), calls)  # host daemon, not the dedicated one
+        self.assert_cleaned_up(0)
+
+    def test_dedicated_daemon_down_fails_before_any_room(self):
+        self.env["FIXTURE_DIND_DOWN"] = "1"
+        result = self.run_rehearsal()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertFalse((self.root / "uv-calls.txt").exists())
+        self.assertIn("never answered", (self.output / "dind.txt").read_text())
+        self.assertTrue((self.root / "docker-calls.txt").read_text().splitlines()[-1].startswith("|rm -fv df-dind-"))
+        self.assertTrue((self.output / "meta.txt").read_text().endswith(": fim rc=1\n"))
 
     def test_leave_error_reported_with_exit_zero_is_not_success(self):
         self.env["FIXTURE_LEAVE"] = "builder not removed: unavailable"

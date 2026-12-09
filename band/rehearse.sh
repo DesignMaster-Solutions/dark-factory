@@ -9,6 +9,10 @@ mkdir "$R"  # Refuse reuse: an old room.txt must never close a new room.
 cp "$D/rehearse.sh" "$R/runner.sh"
 cd "$D"
 ROOM=''
+# R1058: room 1's Checker stopped an unrelated container on the shared Docker Desktop daemon.
+# Each rehearsal gets its own daemon (docker:dind); the seats and both gates reach Docker only through
+# DOCKER_HOST. shortcut: an agent that names the host socket by path still reaches it; a VM per run would not.
+DIND=df-dind-$$
 cleanup() {
   local result=$?
   trap - EXIT INT TERM
@@ -20,12 +24,19 @@ cleanup() {
     # live.py reports removal exceptions in stdout but may still exit zero.
     if grep -q 'not removed:' "$R/leave.txt"; then result=1; fi
   fi
+  env -u DOCKER_HOST docker rm -fv "$DIND" > "$R/dind-rm.txt" 2>&1 || true
   print -r -- ": fim rc=$result" >> "$R/meta.txt"
   exit "$result"
 }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+docker run -d --privileged --name "$DIND" -p 127.0.0.1::2375 -e DOCKER_TLS_CERTDIR= docker:dind > "$R/dind.txt" 2>&1
+export DOCKER_HOST=tcp://$(docker port "$DIND" 2375/tcp | head -1)
+up=1
+for i in {1..90}; do docker info > /dev/null 2>&1 && { up=0; break; }; sleep 1; done
+(( up == 0 )) || { print -r -- "dedicated Docker daemon $DIND never answered at $DOCKER_HOST" >> "$R/dind.txt"; exit 1; }
+print -r -- "docker $DOCKER_HOST ($DIND)" >> "$R/dind.txt"
 timeout 60 uv run python new_room.py > "$R/create.txt" 2>&1
 ROOM=$(awk '/^room /{print $2}' "$R/create.txt")
 [[ -n "$ROOM" ]]

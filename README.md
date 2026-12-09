@@ -10,6 +10,7 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 
 ## What a judge can read today
 
+- [`evid/r1071-dind/README.md`](evid/r1071-dind/README.md) — each rehearsal now runs on its own Docker daemon; seats and gates no longer reach the shared host daemon by default (tests red/green and a real gate run inside it).
 - [`evid/r1059-gate-proof/README.md`](evid/r1059-gate-proof/README.md) — missing gate evidence now blocks completion; regression tests and an archived Checker reply verify the closing report.
 
 - `FACTORY.md` — the crew, who talks to whom, one flow, and what breaks if the room is removed.

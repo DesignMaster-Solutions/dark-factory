@@ -1,0 +1,64 @@
+Unable to find image 'docker:dind' locally
+dind: Pulling from library/docker
+c2d3569f3acb: Pulling fs layer
+b272da4933df: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+492840ea20aa: Pulling fs layer
+688b2353ae53: Pulling fs layer
+cc8cf3cd2c21: Pulling fs layer
+d1cacc4a01c7: Pulling fs layer
+f4201eab4871: Pulling fs layer
+ad3f5f59b4d3: Pulling fs layer
+cdfb4f270452: Pulling fs layer
+78dca3e3b51a: Pulling fs layer
+69d503ee1881: Pulling fs layer
+335965060991: Pulling fs layer
+93c3071a8424: Pulling fs layer
+025f4ba8bafb: Pulling fs layer
+9da433b04da5: Pulling fs layer
+4f4fb700ef54: Already exists
+b272da4933df: Download complete
+c2d3569f3acb: Download complete
+cdfb4f270452: Download complete
+492840ea20aa: Download complete
+688b2353ae53: Download complete
+f4201eab4871: Download complete
+cc8cf3cd2c21: Download complete
+ad3f5f59b4d3: Download complete
+d1cacc4a01c7: Download complete
+78dca3e3b51a: Download complete
+69d503ee1881: Download complete
+335965060991: Download complete
+025f4ba8bafb: Download complete
+9da433b04da5: Download complete
+93c3071a8424: Download complete
+9da433b04da5: Pull complete
+07f21c4538c6: Download complete
+c2d3569f3acb: Pull complete
+492840ea20aa: Pull complete
+4f4fb700ef54: Pull complete
+688b2353ae53: Pull complete
+cc8cf3cd2c21: Pull complete
+d1cacc4a01c7: Pull complete
+cdfb4f270452: Pull complete
+f4201eab4871: Pull complete
+ad3f5f59b4d3: Pull complete
+78dca3e3b51a: Pull complete
+69d503ee1881: Pull complete
+335965060991: Pull complete
+93c3071a8424: Pull complete
+b272da4933df: Pull complete
+b272da4933df: Pull complete
+025f4ba8bafb: Pull complete
+Digest: sha256:637dfe00c0d4978768f4037864ecf8cb35f7a7ca6125f588fda21846f324141f
+Status: Downloaded newer image for docker:dind
+DOCKER_HOST=tcp://127.0.0.1:49662 server=5552b6b61c04 29.10.1
+host containers: 121  dedicated containers: 0
+dedicated sees blesta368-web-1? 0
+PASSED: built and still running with --network none after 30s (no HEALTHCHECK declared); GET http://127.0.0.1:8000/add?a=2&b=3 = 200, body 5
+add_rc=0
+PASSED: built and still running with --network none after 30s (no HEALTHCHECK declared); GET http://127.0.0.1:8000/health = 200, body ok
+health_rc=0
+host df-offline images after gate: 1
+Cannot connect to the Docker daemon at tcp://127.0.0.1:49662. Is the docker daemon running?
+removed: 0 left
