@@ -1,0 +1,5 @@
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/route.py", line 334, in <module>
+    assert "Check: `sh offline.sh . 30 x 5`" in handoff_only(with_job_check(pre, job)), handoff_only(with_job_check(pre, job))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: @[[92a8]]info8/df-builder Dockerfile on port 8000
+Job, for its literal values: GET /health answers 200 with body ok.

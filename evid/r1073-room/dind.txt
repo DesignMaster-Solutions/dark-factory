@@ -1,0 +1,2 @@
+b527815804a8c7fdc175cdbf773b052aa3f9b6fd3008d1d4e5fd91c1aede4d9e
+docker tcp://127.0.0.1:49807 (df-dind-62992)

@@ -74,11 +74,11 @@ def with_job_check(text: str, msgs: list[dict]) -> str:
     """Planner mandate step 2: every item carries the job's check word for word. Builder sees only this line."""
     first = next((m["content"] for m in msgs if m.get("message_type") == "text" and m.get("content", "").strip()), "")
     cmd = job_check(first)
-    text = f"{text}\nCheck: `{cmd}`" if cmd and cmd not in text else text
+    text = f"{text}\nCheck: `{cmd}`" if cmd and cmd not in handoff_only(text) else text  # R1073: Builder/Checker see only the handoff
     # R1042: Builder sees only the @Builder line, so a value the Planner listed above it (body ok) never reached it
     job = re.sub(r"^(@\S+\s*)+", "", TAG.sub("", first).strip())
     job = re.sub(r"\s*Check:\s*`[^`]+`[^.]*\.?", "", job).strip()
-    return f"{text}\nJob, for its literal values: {job}" if job and job not in text else text
+    return f"{text}\nJob, for its literal values: {job}" if job and job not in handoff_only(text) else text
 
 
 def handed_to_builder(content: str, ids: dict[str, str]) -> bool:
@@ -328,6 +328,10 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     out = with_job_check("@Builder 1. Build it", job)
     assert "Job, for its literal values: GET /health answers 200 with body ok." in out, out
     assert with_job_check(out, job) == out  # already carried: nothing appended twice
+    # R1073 room f73a58b6: the check sat in the Planner's preface, not on the @Builder line, so nothing was appended and the
+    # Checker (who sees only the handoff) invented `cd /tmp/... && docker build`, was declined and looped with Builder
+    pre = "Check: `sh offline.sh . 30 x 5` prints PASSED.\n1. Dockerfile\n\n@[[92a8]]info8/df-builder Dockerfile on port 8000"
+    assert "Check: `sh offline.sh . 30 x 5`" in handoff_only(with_job_check(pre, job)), handoff_only(with_job_check(pre, job))
     # R1040 room r1039-add2: a query string is not a question; this PASSED bounced Builder<->Checker for 5 min
     assert next_seat("info8/df-checker\n\nCheck passed: **PASSED: GET /add?a=2&b=3 = 200, body 5**\n\n- GET /add?a=X&b=Y -> sum", "checker") == "planner"
     assert next_seat("PASSED, but which port should /add?a=1 use?", "checker") == "builder"
