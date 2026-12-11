@@ -10,6 +10,8 @@ Three coding-agent seats in one BAND room plan, build and check a job; the Check
 
 Dark Factory is a three-seat band: Planner, Builder and Checker, each its own BAND participant with its own generic mandate (`mandates/`). A person @mentions Planner once with the job. Planner splits it into ordered items and hands one item at a time to Builder, copying the job's own check into the item. Builder implements that item and @mentions Checker with the change and the check output. Checker answers PASSED (to Planner) or BLOCKED (to Builder). Planner never advances on Builder's word, and reports back to the person only after the last PASSED, or when the job does not say how to check an item.
 
+On 11 Dec 2026 those three participants were saved in Band Desktop 0.6.3 as the team Dark Factory (`band team list`: 3 members, id 8e9717f5-1b31-41b6-99f2-456b2426caac). The room export and the video of that room are not done; they start at kick-off.
+
 The mandates name no endpoint, field or error code; the task goes in the job pasted into the room. The service is accepted only by `gate/offline.sh`, which builds and runs it with `--network none` and prints PASSED only when the container comes up healthy.
 
 What we fixed from real rehearsal failures, each with a red test first and the room evidence in `evid/`:

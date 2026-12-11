@@ -15,6 +15,7 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 - [`evid/r1073-check-on-handoff/README.md`](evid/r1073-check-on-handoff/README.md) — the job's check is appended to the @Builder line even when the Planner stated it above; a real BAND room then closed with both trusted gates green (closed/add/health/integrity rc=0).
 - [`evid/r1071-dind/README.md`](evid/r1071-dind/README.md) — each rehearsal now runs on its own Docker daemon; seats and gates no longer reach the shared host daemon by default (tests red/green and a real gate run inside it).
 - [`evid/r1059-gate-proof/README.md`](evid/r1059-gate-proof/README.md) — missing gate evidence now blocks completion; regression tests and an archived Checker reply verify the closing report.
+- [`evid/r1110-desktop/README.md`](evid/r1110-desktop/README.md) — Band Desktop 0.6.3 installed, account signed in, OpenCode selected, and the three existing seats saved as the team Dark Factory. The room export is still not done.
 
 - `FACTORY.md` — the crew, who talks to whom, one flow, and what breaks if the room is removed.
 - [`evid/r1058-live/README.md`](evid/r1058-live/README.md) — corrected rehearsal exit status, isolated runner tests and live evidence; preparation only, with submission blockers stated.
@@ -23,7 +24,7 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 
 ## What is not in this repo yet
 
-The submitted run, the BAND Desktop room export, the demo video of that room, and the service that has to start from a clean container with no outbound network (its gate, `gate/offline.sh`, is already here and tested). Those start when the task is published (about 12 Dec 2026) and the kick-off opens (14 Dec 2026, 17:00 UTC). Submissions close 21 Dec 2026, 17:00 UTC.
+The submitted run, the BAND Desktop room export, the demo video of that room, and the service that has to start from a clean container with no outbound network (its gate, `gate/offline.sh`, is already here and tested). Band Desktop 0.6.3 is installed and the three seats are saved as one team; the export, the video and the service start when the task is published (about 12 Dec 2026) and the kick-off opens (14 Dec 2026, 17:00 UTC). Submissions close 21 Dec 2026, 17:00 UTC.
 
 The PDF presentation the submission form asks for is drafted in [`presentation/dark-factory.pdf`](presentation/dark-factory.pdf) (6 slides: crew, routing, guardrails, rehearsal numbers). Its last slide is filled in with the official stages after kick-off; rebuild with the commands at the top of `presentation/build_deck.py`. The project description for the form is drafted in [`presentation/description.md`](presentation/description.md); its last paragraph is filled in from the submitted run.
 
