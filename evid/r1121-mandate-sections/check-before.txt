@@ -1,0 +1,20 @@
+mandates/planner.md:7: superlative: plainest
+mandates/planner.md:14: field name in code: `offline.sh`
+mandates/planner.md:0: missing section: ## Owns
+mandates/planner.md:0: missing section: ## Picks up work
+mandates/planner.md:0: missing section: ## Passes work on
+mandates/planner.md:0: missing section: ## Says no when
+mandates/builder.md:7: endpoint path: /mathx
+mandates/builder.md:7: endpoint path: /app
+mandates/builder.md:7: field name in code: `mathx.py`
+mandates/builder.md:7: field name in code: `app.py`
+mandates/builder.md:13: field name in code: `offline.sh`
+mandates/builder.md:0: missing section: ## Owns
+mandates/builder.md:0: missing section: ## Picks up work
+mandates/builder.md:0: missing section: ## Passes work on
+mandates/builder.md:0: missing section: ## Says no when
+mandates/checker.md:0: missing section: ## Owns
+mandates/checker.md:0: missing section: ## Picks up work
+mandates/checker.md:0: missing section: ## Passes work on
+mandates/checker.md:0: missing section: ## Says no when
+checked 3 files, 19 findings

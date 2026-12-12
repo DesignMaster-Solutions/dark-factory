@@ -20,7 +20,7 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 - `FACTORY.md` — the crew, who talks to whom, one flow, and what breaks if the room is removed.
 - [`evid/r1058-live/README.md`](evid/r1058-live/README.md) — corrected rehearsal exit status, isolated runner tests and live evidence; preparation only, with submission blockers stated.
 - [`evid/r1057-rate/README.md`](evid/r1057-rate/README.md) — rehearsal failure and tested Builder-timeout handoff; not the submitted run or a measured success rate.
-- `mandates/planner.md`, `mandates/builder.md`, `mandates/checker.md` — standing instructions. They do not name a task, an endpoint, a field, or an error code.
+- `mandates/planner.md`, `mandates/builder.md`, `mandates/checker.md` — standing instructions in the four sections the organisers' mandate tutorial checks (Owns, Picks up work, Passes work on, Says no when). They do not name a task, an endpoint, a field, or an error code: `python3 gate/check_mandate.py mandates/*.md` prints `checked 3 files, 0 findings` and exits 0. Before 12 Dec 2026 the same check found 19 (no sections, and file names left over from a rehearsal job); evidence in `evid/r1121-mandate-sections/`.
 
 ## What is not in this repo yet
 
