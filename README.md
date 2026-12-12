@@ -1,5 +1,7 @@
 # Dark Factory
 
+The person who posts the job has to accept what comes back. A close that names the Planner never reaches them, so the factory now records that close for the person ([evidence](evid/r1123-close-to-person/README.md)).
+
 Pre-kickoff design for the [Dark Factory Hackathon](https://starfieldlabs.ai/ai-hackathons/dark-factory-hackathon) (Starfield Labs and BAND, 14-21 Dec 2026).
 
 The event page says to design the band before kick-off. The run that gets submitted starts at kick-off. The task is still secret. This repo has the factory, three generic seat mandates and toy rehearsal artifacts; none implements the unreleased competition task.
@@ -10,6 +12,7 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 
 ## What a judge can read today
 
+- [`evid/r1123-close-to-person/README.md`](evid/r1123-close-to-person/README.md) — after the last PASSED, the close is recorded for the person who posted the job. The 12 Dec probe ended that line with `@Planner`.
 - [`evid/r1072-ask-nudge/README.md`](evid/r1072-ask-nudge/README.md) — a Planner turn that asks the person instead of handing off is nudged, not posted; in a real room on the dedicated daemon the product then passed both trusted gates (room still open: Checker path guess).
 - [`evid/r1074-rate/README.md`](evid/r1074-rate/README.md) — 3 fresh rooms: 2 closed; the failed one stalled because a Planner restating the job's "prints PASSED" was read as a close. Fixed (red/green); a 4th room closed after the fix.
 - [`evid/r1073-check-on-handoff/README.md`](evid/r1073-check-on-handoff/README.md) — the job's check is appended to the @Builder line even when the Planner stated it above; a real BAND room then closed with both trusted gates green (closed/add/health/integrity rc=0).

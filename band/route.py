@@ -12,7 +12,7 @@ from band.adapters import OpencodeAdapter
 from band.converters.opencode import OpencodeHistoryConverter
 from band.core.exceptions import InputNotAccepted
 
-from scope import MENTION, item_scope
+from scope import MENTION, close_to_person, item_scope, planner_post
 
 SEATS = ("planner", "builder", "checker")
 log = logging.getLogger("df.route")
@@ -253,6 +253,8 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             report = closing_report(ctx["data"], self._ids)
             if report:
                 # the final item goes to Builder alone: the Planner's "all done" text would read as part of the item
+                if report[0].startswith("Job closed"):
+                    text = close_to_person(text)  # R1121: the model closed by naming @Planner
                 parts = (text, report[0]) if report[0].startswith("Job closed") else (report[0],)
                 turn.text_parts = {"report": "\n\n".join(p for p in parts if p)}
                 turn.pending_mentions = [{"id": report[1]}]
@@ -300,6 +302,16 @@ class ItemHistory(FreshRoomHistory):
 
 
 if __name__ == "__main__":  # self-check with the replies seen in the room on 5 Dec
+    # R1121 room, last Planner line. The person who posted the job has to accept the result;
+    # the close named @Planner, so that person never got it.
+    r1121 = ("Both work items completed and verified. All test cases (0, 1, -2, 7) pass "
+             "for both is_even and is_odd. @Planner")
+    r1121_room = "[Checker] \nPASSED, +1 passed in 0.00s\n"
+    assert "@Planner" in r1121 and "@Planner" not in planner_post(r1121, r1121_room), planner_post(r1121, r1121_room)
+    assert planner_post(r1121, r1121_room).endswith("is_odd.")
+    assert planner_post(r1121, "[Person] @Planner build it\n") == r1121  # R1074: no Checker PASSED yet
+    assert planner_post("1. item\n@Builder do it", r1121_room).endswith("@Builder do it")
+    assert close_to_person("Job closed. @Planner") == "Job closed."
     assert last_seat("list...\n@Alan De Bortoloinfo8/df-builder Add is_even", "planner") == "builder"
     assert last_seat("PASSED. pytest output. @Planner", "checker") == "planner"
     assert last_seat("@Checker changed mathx.py; 4 passed", "builder") == "checker"

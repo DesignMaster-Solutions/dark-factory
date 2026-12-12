@@ -27,6 +27,10 @@ $(if [[ $seat != Planner ]]; then python3 $D/band/scope.py < $R; else cat $R; fi
   [[ -f $C ]] || { [[ $seat == Planner ]] && echo '{"permission":{"edit":"deny","bash":"deny"}}' > $C || echo '{}' > $C; }
   out=$( cd $W && HOME=$H OPENCODE_CONFIG=$C timeout 240 opencode run -m nim/poolside/laguna-xs-2.1 "$P" < /dev/null 2>&1 | sed $'s/\x1b\\[[0-9;]*m//g' | tail -c 3000 )
   rc=$?
+  # R1121: after Checker PASSED, a close that names only this seat is recorded for the person.
+  if [[ $seat == Planner ]]; then
+    out=$(python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); from scope import planner_post; sys.stdout.write(planner_post(sys.stdin.read(), open(sys.argv[2]).read()))' "$D/band" "$R" <<< "$out")
+  fi
   print -r -- "
 [$seat] $out" >> $R
   # route by the LAST seat mention in the reply; none = addressed to the person -> loop ends
