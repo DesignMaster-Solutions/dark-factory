@@ -4,7 +4,7 @@ The person who posts the job has to accept what comes back. A close that names t
 
 Pre-kickoff design for the [Dark Factory Hackathon](https://starfieldlabs.ai/ai-hackathons/dark-factory-hackathon) (Starfield Labs and BAND, 14-21 Dec 2026).
 
-The event page says to design the band before kick-off. The run that gets submitted starts at kick-off. The task is still secret. This repo has the factory, three generic seat mandates and toy rehearsal artifacts; none implements the unreleased competition task.
+The kickoff kit is out (task: the Exposure service, four stages). The run that gets submitted starts at kick-off in a fresh room. This repo has the factory, three generic seat mandates and toy rehearsal artifacts; none implements the competition task. The official `python -m harness check --track exposure` now reports only what the submitted run produces (`stage-1/` and `room.json`): [evidence](evid/r1154-official-check/README.md).
 
 ## Account
 

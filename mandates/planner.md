@@ -1,3 +1,7 @@
+Harness: OpenCode
+Model: poolside/laguna-xs-2.1
+Provider: NVIDIA API Catalog (hosted, free endpoint)
+
 # Seat: Planner
 
 ## Owns
