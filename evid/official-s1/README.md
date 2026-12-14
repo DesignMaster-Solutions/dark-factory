@@ -26,3 +26,9 @@ Factory defects to fix before the next fresh run:
 3. Builder runs git outside the workspace; the job/repo root must be the only git target.
 4. Planner diagnosed the bug itself and addressed the person mid-run (autonomy rule).
 5. A 3B-active model wrote a 54 KB single file that does not start: items must be smaller than "stage 1".
+
+Fixed after the run (R1159, 14 Dec): defects 1 and 2 had a common cause in our routing glue, not only in the model.
+`route.py` read the room context once (`page=1, page_size=100`). BAND serves that context oldest first, so in this
+room (1,300+ events) the Planner's close logic never saw the Checker's latest post or the VERDICT_ASKs already sent:
+the "ask at most twice" cap never fired (6 asks went out) and no verdict could be routed. `whole_room()` now reads
+every page; the self-check serves a finished room in pages of 2 and fails without it (seen red, then `route ok`).

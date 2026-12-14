@@ -183,6 +183,18 @@ def strands(text: str, replied: bool, verdicts: bool = True) -> bool:
     return not replied and bool((text or "").strip()) and not last_seat(text, "planner") and not (verdicts and closes(text))
 
 
+async def whole_room(tools, room_id: str, max_pages: int = 100) -> dict:
+    """Every page of the room context (oldest first). R1159: page 1 alone missed the newest posts in a long run."""
+    data, page = [], 1
+    while page <= max_pages:  # shortcut: 100 pages x 100 events caps one room; a longer run reads only its oldest 10k
+        ctx = await tools.fetch_room_context(room_id=room_id, page=page, page_size=100)
+        data += ctx["data"]
+        if not ctx["data"] or page >= ctx.get("meta", {}).get("total_pages", 1):
+            break
+        page += 1
+    return {"data": data}
+
+
 class RoutingOpencodeAdapter(OpencodeAdapter):
     def __init__(self, *a, seat: str, seat_ids: dict[str, str], only_room: str | None = None, **k):
         super().__init__(*a, **k)
@@ -242,14 +254,13 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         # R1015: the Planner did close (13 tokens, no seat named), but the R999 guard below dropped that text
         ctx = None
         if self._seat == "planner" and not turn.tools.turn.replied and text and last_seat(text, "planner") == "builder":
-            ctx = await turn.tools.fetch_room_context(room_id=room_id, page_size=100)
+            ctx = await whole_room(turn.tools, room_id)
             text = with_job_check(text, ctx["data"])  # first: the room keeps handoffs with these lines appended
             turn.text_parts = {"handoff": text}
             if repeats_passed(text, ctx["data"], self._ids):
                 text = ""  # an item already PASSED is not work: go to the final item or the close
         if self._seat == "planner" and not turn.tools.turn.replied and (not text or closes(text)) and not last_seat(text, "planner"):
-            # shortcut: page 1 of 100 is the whole room for a test job; page through for a long job
-            ctx = ctx or await turn.tools.fetch_room_context(room_id=room_id, page_size=100)
+            ctx = ctx or await whole_room(turn.tools, room_id)
             report = closing_report(ctx["data"], self._ids)
             if report:
                 # the final item goes to Builder alone: the Planner's "all done" text would read as part of the item
@@ -562,4 +573,15 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
               "turn": type("Y", (), {"replied": False})(), "fetch_room_context": staticmethod(lambda **k: asyncio.sleep(0, {"data": room36}))})()})()
     asyncio.run(nud._deliver_fallback_text("r", again))
     assert posted == [{"report": "Final item: the job's own check, unchanged. Check: `sh offline.sh .`"}] and again.pending_mentions == [{"id": "b"}], posted
+    # R1159 official run 6e35370e (1,300+ room events): context comes oldest first, so page 1 never held the Checker's
+    # last word or the asks already sent; VERDICT_ASK went out 6 times and the close never came. Read every page.
+    def paged(room, size=2):
+        async def fetch(*, room_id, page=1, page_size=50):
+            return {"data": room[(page - 1) * size:page * size], "meta": {"page": page, "total_pages": -(-len(room) // size)}}
+        return fetch
+    posted.clear()
+    long_done = type("T", (), {"text_parts": {"t": "All items done."}, "pending_mentions": [], "tools": type("X", (), {
+                     "turn": type("Y", (), {"replied": False})(), "fetch_room_context": staticmethod(paged(svc))})()})()
+    asyncio.run(nud._deliver_fallback_text("long", long_done))
+    assert posted and "\n\nJob closed. Checker verdicts" in posted[0]["report"] and long_done.pending_mentions == [{"id": "person"}], (posted, long_done.pending_mentions)
     print("route ok")
