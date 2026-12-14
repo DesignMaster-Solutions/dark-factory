@@ -143,7 +143,39 @@ printf 'PASSED fixture\\n'
         self.assertTrue((self.root / "docker-calls.txt").read_text().splitlines()[-1].startswith("|rm -fv df-dind-"))
         self.assertTrue((self.output / "meta.txt").read_text().endswith(": fim rc=1\n"))
 
+    def git_repo(self, path):
+        path.mkdir(parents=True)
+        subprocess.run(["git", "init", "-q", str(path)], check=True)
+
+    def test_job_folder_beside_another_repo_fails_before_any_room(self):
+        # R1160: run 6e35370e's Builder left result/ for its parent and looped on git add (40+ declined) beside toy-result/
+        parent = self.root / "band-work"
+        self.git_repo(parent / "result")
+        self.git_repo(parent / "toy-result")
+        self.env["DF_WS"] = str(parent / "result")
+        result = self.run_rehearsal()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertFalse((self.root / "uv-calls.txt").exists())
+        self.assertIn("toy-result", (self.output / "meta.txt").read_text())
+
+    def test_job_folder_that_is_not_its_own_repo_fails_before_any_room(self):
+        self.git_repo(self.root / "outer")
+        (self.root / "outer/job").mkdir()
+        self.env["DF_WS"] = str(self.root / "outer/job")
+        result = self.run_rehearsal()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertFalse((self.root / "uv-calls.txt").exists())
+        self.assertIn("own git repository", (self.output / "meta.txt").read_text())
+
+    def test_lone_job_repo_runs(self):
+        self.git_repo(self.root / "alone/result")
+        self.env["DF_WS"] = str(self.root / "alone/result")
+        result = self.run_rehearsal()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assert_cleaned_up(0)
+
     def test_leave_error_reported_with_exit_zero_is_not_success(self):
+
         self.env["FIXTURE_LEAVE"] = "builder not removed: unavailable"
         result = self.run_rehearsal()
         self.assertEqual(result.returncode, 1, result.stderr)

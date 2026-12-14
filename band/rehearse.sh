@@ -31,6 +31,15 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+# R1160: in run 6e35370e the Builder left result/ for its parent and looped on git add there (40+ declined calls),
+# drawn by the sibling repo toy-result/. The job folder must be its own repository with no other repository beside it.
+if [[ -n ${DF_WS:-} ]]; then
+  [[ $(git -C "$DF_WS" rev-parse --show-toplevel 2>/dev/null) == ${DF_WS:A} ]] || {
+    print -r -- "job folder $DF_WS is not its own git repository" >> "$R/meta.txt"; exit 1; }
+  for s in ${DF_WS:A:h}/*/.git(N); do
+    [[ ${s:h} == ${DF_WS:A} ]] || { print -r -- "job folder $DF_WS sits beside another repository ${s:h}" >> "$R/meta.txt"; exit 1; }
+  done
+fi
 docker run -d --privileged --name "$DIND" -p 127.0.0.1::2375 -e DOCKER_TLS_CERTDIR= docker:dind > "$R/dind.txt" 2>&1
 export DOCKER_HOST=tcp://$(docker port "$DIND" 2375/tcp | head -1)
 up=1

@@ -23,7 +23,7 @@ What happened (from `room.txt`, timestamps UTC):
 Factory defects to fix before the next fresh run:
 1. A BLOCKED verdict never reached Builder as a fix request, so the failing startup log was never acted on.
 2. Checker turns time out (300 s) while the model loops, not because the harness is slow (1-2 min).
-3. Builder runs git outside the workspace; the job/repo root must be the only git target.
+3. Builder runs git outside the workspace; the job/repo root must be the only git target. **Fixed R1160:** `rehearse.sh` refuses a DF_WS that is not its own repo or that sits beside another repo (toy-result/ drew the Builder to band-work/); the seat note says git runs only in its directory.
 4. Planner diagnosed the bug itself and addressed the person mid-run (autonomy rule).
 5. A 3B-active model wrote a 54 KB single file that does not start: items must be smaller than "stage 1".
 

@@ -26,7 +26,8 @@ That mention is what the room routes. Do not implement another seat's item."""
 # R1039 room 1727569c: Builder guessed /workspace and /app (16 declined calls) and tried to cp another room's app.py.
 mandate += ROOM + f"""
 Your working directory is {Path(workspace).resolve()}. Every file you read, write or run is there; write `./name`.
-A path outside it (/app, /workspace, another tmp directory) is declined and belongs to another room."""
+A path outside it (/app, /workspace, another tmp directory) is declined and belongs to another room. This directory is its own git repository: run git here
+(`git add -A && git commit -m ...`), never in a parent folder."""
 
 
 async def main() -> None:
