@@ -133,7 +133,7 @@ def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | N
         return f"Final item: the job's own check, unchanged. Check: `{cmd}`", ids["builder"]
     # R1042: with the gate as the check, a PASSED counts only with the gate's own line ("PASSED: built ...")
     gate_asked = sum(GATE_ASK in m["content"] for m in texts if m["sender_id"] == ids["planner"])
-    if cmd and "offline.sh" in cmd and "PASSED: built" not in texts[-1]["content"]:
+    if cmd and "offline.sh" in cmd and "PASSED: built" not in texts[-1]["content"].replace("*", ""):  # R1155: **PASSED**: is the gate line in bold
         if gate_asked < 2:
             return GATE_ASK, ids["checker"]
         # Exhausting the retry budget is a blocked job, never evidence of success.
@@ -332,6 +332,9 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     assert closing_report(bare, ids3) == (GATE_ASK, "c"), closing_report(bare, ids3)
     shown = gate_job + [{"message_type": "text", "sender_id": "c", "content": "PASSED: built and healthy with --network none after 2s; GET x = 200, body 5"}]
     assert closing_report(shown, ids3)[0].startswith("Job closed")
+    # R1155 toy room 3d006d0b: the gate passed but the Checker wrapped the verdict in Markdown bold, twice, and the job was blocked
+    bold = gate_job + [{"message_type": "text", "sender_id": "c", "content": "@[[e25d]] **PASSED**: built and healthy with --network none after 7s; GET x = 200, body 5"}]
+    assert closing_report(bold, ids3)[0].startswith("Job closed"), closing_report(bold, ids3)
     # R1041 room c1996ffe: the handoff "1. Create Dockerfile ... port 8000" carried no check; Builder served {"status": "ok"}
     job = [{"message_type": "text", "sender_id": "u", "content": "@Planner Build /add. Check: `sh offline.sh . 30 \"http://x/add?a=2&b=3\" 5` prints PASSED."}]
     assert with_job_check("@Builder 1. Create Dockerfile", job).startswith("@Builder 1. Create Dockerfile\nCheck: `sh offline.sh . 30 \"http://x/add?a=2&b=3\" 5`")

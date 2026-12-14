@@ -1,0 +1,167 @@
+$ /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/_ext/starfield-buildathon-2026/.venv/bin/python -m pytest /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/_ext/starfield-buildathon-2026/challenges/toy/test/stage_1 --base-url http://127.0.0.1:53943 -p harness.plugin --rootdir /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/_ext/starfield-buildathon-2026/challenges/toy/test -q --implementation-stage 1 --harness-summary /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/_ext/band-work/checks/toy-s1-before/stage-1.counts.json
+
+..FFFFFF                                                                                                                                                                                         [100%]
+=============================================================================================== FAILURES ===============================================================================================
+______________________________________________________________________________________ test_reset_loads_value[0] _______________________________________________________________________________________
+
+reset = <function reset.<locals>._reset at 0x1094fe2a0>, anon = <harness.http.Api object at 0x109515340>, seed = 0
+
+    @pytest.mark.parametrize("seed", [0, 7])
+    def test_reset_loads_value(reset, anon, seed):
+        reset({"value": seed})
+>       assert value(anon.get("/counter")) == seed
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+challenges/toy/test/stage_1/test_counter.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+challenges/toy/test/stage_1/test_counter.py:10: in value
+    assert_status(response, 200)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [501 Not Implemented]>, expected = 200
+
+    def assert_status(resp: httpx.Response, expected: int) -> httpx.Response:
+        """Assert the response status, reporting the request and body on failure."""
+>       assert resp.status_code == expected, \
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            f"expected {expected}, got {resp.status_code}. {_describe(resp)}"
+E       AssertionError: expected 200, got 501. GET /counter -> 501 '{"error": {"code": "not_implemented", "message": "not_implemented"}}'
+
+harness/http.py:116: AssertionError
+______________________________________________________________________________________ test_reset_loads_value[7] _______________________________________________________________________________________
+
+reset = <function reset.<locals>._reset at 0x1096063e0>, anon = <harness.http.Api object at 0x1095fbb60>, seed = 7
+
+    @pytest.mark.parametrize("seed", [0, 7])
+    def test_reset_loads_value(reset, anon, seed):
+        reset({"value": seed})
+>       assert value(anon.get("/counter")) == seed
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+challenges/toy/test/stage_1/test_counter.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+challenges/toy/test/stage_1/test_counter.py:10: in value
+    assert_status(response, 200)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [501 Not Implemented]>, expected = 200
+
+    def assert_status(resp: httpx.Response, expected: int) -> httpx.Response:
+        """Assert the response status, reporting the request and body on failure."""
+>       assert resp.status_code == expected, \
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            f"expected {expected}, got {resp.status_code}. {_describe(resp)}"
+E       AssertionError: expected 200, got 501. GET /counter -> 501 '{"error": {"code": "not_implemented", "message": "not_implemented"}}'
+
+harness/http.py:116: AssertionError
+___________________________________________________________________________________ test_increment_returns_new_value ___________________________________________________________________________________
+
+reset = <function reset.<locals>._reset at 0x109622ca0>, anon = <harness.http.Api object at 0x1095f8fe0>
+
+    def test_increment_returns_new_value(reset, anon):
+        reset({"value": 7})
+>       assert value(anon.post("/counter/increment")) == 8
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+challenges/toy/test/stage_1/test_counter.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+challenges/toy/test/stage_1/test_counter.py:10: in value
+    assert_status(response, 200)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [501 Not Implemented]>, expected = 200
+
+    def assert_status(resp: httpx.Response, expected: int) -> httpx.Response:
+        """Assert the response status, reporting the request and body on failure."""
+>       assert resp.status_code == expected, \
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            f"expected {expected}, got {resp.status_code}. {_describe(resp)}"
+E       AssertionError: expected 200, got 501. POST /counter/increment -> 501 '{"error": {"code": "not_implemented", "message": "not_implemented"}}'
+
+harness/http.py:116: AssertionError
+____________________________________________________________________________________ test_clients_share_one_counter ____________________________________________________________________________________
+
+reset = <function reset.<locals>._reset at 0x109622e80>, api = <function api.<locals>._api at 0x109623240>
+
+    def test_clients_share_one_counter(reset, api):
+        reset({"value": 0})
+        first, second = api(), api()
+>       assert value(first.post("/counter/increment")) == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+challenges/toy/test/stage_1/test_counter.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+challenges/toy/test/stage_1/test_counter.py:10: in value
+    assert_status(response, 200)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [501 Not Implemented]>, expected = 200
+
+    def assert_status(resp: httpx.Response, expected: int) -> httpx.Response:
+        """Assert the response status, reporting the request and body on failure."""
+>       assert resp.status_code == expected, \
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            f"expected {expected}, got {resp.status_code}. {_describe(resp)}"
+E       AssertionError: expected 200, got 501. POST /counter/increment -> 501 '{"error": {"code": "not_implemented", "message": "not_implemented"}}'
+
+harness/http.py:116: AssertionError
+____________________________________________________________________________________ test_reads_do_not_change_value ____________________________________________________________________________________
+
+reset = <function reset.<locals>._reset at 0x109623600>, anon = <harness.http.Api object at 0x10961eb40>
+
+    def test_reads_do_not_change_value(reset, anon):
+        reset({"value": 12})
+        for _ in range(3):
+>           assert value(anon.get("/counter")) == 12
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+challenges/toy/test/stage_1/test_counter.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+challenges/toy/test/stage_1/test_counter.py:10: in value
+    assert_status(response, 200)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [501 Not Implemented]>, expected = 200
+
+    def assert_status(resp: httpx.Response, expected: int) -> httpx.Response:
+        """Assert the response status, reporting the request and body on failure."""
+>       assert resp.status_code == expected, \
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            f"expected {expected}, got {resp.status_code}. {_describe(resp)}"
+E       AssertionError: expected 200, got 501. GET /counter -> 501 '{"error": {"code": "not_implemented", "message": "not_implemented"}}'
+
+harness/http.py:116: AssertionError
+__________________________________________________________________________________ test_reset_replaces_previous_state __________________________________________________________________________________
+
+reset = <function reset.<locals>._reset at 0x109606200>, anon = <harness.http.Api object at 0x10961fb90>
+
+    def test_reset_replaces_previous_state(reset, anon):
+        reset({"value": 100})
+>       assert value(anon.post("/counter/increment")) == 101
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+challenges/toy/test/stage_1/test_counter.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+challenges/toy/test/stage_1/test_counter.py:10: in value
+    assert_status(response, 200)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [501 Not Implemented]>, expected = 200
+
+    def assert_status(resp: httpx.Response, expected: int) -> httpx.Response:
+        """Assert the response status, reporting the request and body on failure."""
+>       assert resp.status_code == expected, \
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            f"expected {expected}, got {resp.status_code}. {_describe(resp)}"
+E       AssertionError: expected 200, got 501. POST /counter/increment -> 501 '{"error": {"code": "not_implemented", "message": "not_implemented"}}'
+
+harness/http.py:116: AssertionError
+======================================================================================= short test summary info ========================================================================================
+FAILED challenges/toy/test/stage_1/test_counter.py::test_reset_loads_value[0] - AssertionError: expected 200, got 501. GET /counter -> 501 '{"error": {"code": "not_implemented", "message": "not_imp...
+FAILED challenges/toy/test/stage_1/test_counter.py::test_reset_loads_value[7] - AssertionError: expected 200, got 501. GET /counter -> 501 '{"error": {"code": "not_implemented", "message": "not_imp...
+FAILED challenges/toy/test/stage_1/test_counter.py::test_increment_returns_new_value - AssertionError: expected 200, got 501. POST /counter/increment -> 501 '{"error": {"code": "not_implemented", "...
+FAILED challenges/toy/test/stage_1/test_counter.py::test_clients_share_one_counter - AssertionError: expected 200, got 501. POST /counter/increment -> 501 '{"error": {"code": "not_implemented", "me...
+FAILED challenges/toy/test/stage_1/test_counter.py::test_reads_do_not_change_value - AssertionError: expected 200, got 501. GET /counter -> 501 '{"error": {"code": "not_implemented", "message": "no...
+FAILED challenges/toy/test/stage_1/test_counter.py::test_reset_replaces_previous_state - AssertionError: expected 200, got 501. POST /counter/increment -> 501 '{"error": {"code": "not_implemented",...
+6 failed, 2 passed in 0.09s
+

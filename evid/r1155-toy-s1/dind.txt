@@ -1,0 +1,55 @@
+Unable to find image 'docker:dind' locally
+dind: Pulling from library/docker
+911ec462be6c: Pulling fs layer
+9da433b04da5: Pulling fs layer
+5fa0c78eb920: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+2ef476445a0f: Pulling fs layer
+7fc94eda7deb: Pulling fs layer
+51e34f8c024b: Pulling fs layer
+af09e7987624: Pulling fs layer
+0f8111db56a8: Pulling fs layer
+7de7aa519ac3: Pulling fs layer
+db1b47086235: Pulling fs layer
+9e73108578ba: Pulling fs layer
+fb29c6f09bd8: Pulling fs layer
+6c7ef5342076: Pulling fs layer
+397349eb82fe: Pulling fs layer
+6f1bd1b31fee: Pulling fs layer
+9da433b04da5: Already exists
+4f4fb700ef54: Already exists
+9da433b04da5: Pull complete
+911ec462be6c: Download complete
+2ef476445a0f: Download complete
+5fa0c78eb920: Download complete
+af09e7987624: Download complete
+7fc94eda7deb: Download complete
+0f8111db56a8: Download complete
+51e34f8c024b: Download complete
+7de7aa519ac3: Download complete
+9e73108578ba: Download complete
+6f1bd1b31fee: Download complete
+fb29c6f09bd8: Download complete
+6c7ef5342076: Download complete
+db1b47086235: Download complete
+397349eb82fe: Download complete
+c9db8aa4920e: Download complete
+4f4fb700ef54: Pull complete
+911ec462be6c: Pull complete
+2ef476445a0f: Pull complete
+7fc94eda7deb: Pull complete
+51e34f8c024b: Pull complete
+5fa0c78eb920: Pull complete
+af09e7987624: Pull complete
+7de7aa519ac3: Pull complete
+9e73108578ba: Pull complete
+fb29c6f09bd8: Pull complete
+6c7ef5342076: Pull complete
+db1b47086235: Pull complete
+0f8111db56a8: Pull complete
+6f1bd1b31fee: Pull complete
+397349eb82fe: Pull complete
+Digest: sha256:ff6bd2b68a433ad63bb88db1db2087d0e6d1a5a913b3ca42dfe3cb3bd6475881
+Status: Downloaded newer image for docker:dind
+c7b6969a692181f87d7e54653eeaeede6c0e08bdaf3a93b7ee9194e2abde9598
+docker tcp://127.0.0.1:54402 (df-dind-82939)

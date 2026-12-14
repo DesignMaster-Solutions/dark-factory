@@ -1,6 +1,6 @@
 #!/bin/zsh
 # One fresh BAND rehearsal. Exit 0 requires closure and both trusted HTTP gates.
-# usage: zsh band/rehearse.sh <new-output-directory> [room-timeout-seconds]
+# usage: [DF_JOB=<room message>] [DF_WS=<job folder>] [DF_FINAL=<final check cmd>] zsh band/rehearse.sh <new-output-directory> [room-timeout-seconds]
 set -eu
 D=${0:A:h}
 R=${1:A}
@@ -40,12 +40,12 @@ print -r -- "docker $DOCKER_HOST ($DIND)" >> "$R/dind.txt"
 timeout 60 uv run python new_room.py > "$R/create.txt" 2>&1
 ROOM=$(awk '/^room /{print $2}' "$R/create.txt")
 [[ -n "$ROOM" ]]
-W=$(mktemp -d)
+W=${DF_WS:-$(mktemp -d)}  # DF_WS: an existing job folder (toy practice, R1155)
 cp ../gate/offline.sh "$W/offline.sh"
 print -r -- "room $ROOM workspace $W" > "$R/meta.txt"
 DF_ROOM=$ROOM timeout 180 zsh seats.sh "$W" "$R"
 sleep 20
-DF_JOB='@Planner Build an HTTP service in this directory, from a Dockerfile on python:3.12-slim using only the Python standard library, listening on port 8000. GET /health answers 200 with body ok. GET /add?a=2&b=3 answers 200 with body 5 (the sum of a and b as an integer). Check: `sh offline.sh . 30 "http://127.0.0.1:8000/add?a=2&b=3" 5` prints PASSED.' timeout 60 uv run python live.py kickoff "$ROOM" > "$R/kickoff.txt" 2>&1
+DF_JOB=${DF_JOB:-'@Planner Build an HTTP service in this directory, from a Dockerfile on python:3.12-slim using only the Python standard library, listening on port 8000. GET /health answers 200 with body ok. GET /add?a=2&b=3 answers 200 with body 5 (the sum of a and b as an integer). Check: `sh offline.sh . 30 "http://127.0.0.1:8000/add?a=2&b=3" 5` prints PASSED.'} timeout 60 uv run python live.py kickoff "$ROOM" > "$R/kickoff.txt" 2>&1
 SECONDS=0
 closed=1
 while (( SECONDS < MAX )); do
@@ -59,8 +59,12 @@ while read -r pid; do kill "$pid" 2>/dev/null || true; done < "$R/pids"
 integrity=0
 cmp -s ../gate/offline.sh "$W/offline.sh" || { print 'TAMPERED: workspace gate differs' > "$R/tamper.txt"; integrity=1; }
 add=0
-timeout 120 sh ../gate/offline.sh "$W" 30 'http://127.0.0.1:8000/add?a=2&b=3' 5 > "$R/final_gate.txt" 2>&1 || add=$?
 health=0
-timeout 120 sh ../gate/offline.sh "$W" 30 'http://127.0.0.1:8000/health' ok > "$R/final_health.txt" 2>&1 || health=$?
+if [[ -n ${DF_FINAL:-} ]]; then  # DF_FINAL: the job's own final check (e.g. the official harness on the toy), run by us, not by a seat
+  timeout 900 zsh -c "$DF_FINAL" > "$R/final_gate.txt" 2>&1 || add=$?
+else
+  timeout 120 sh ../gate/offline.sh "$W" 30 'http://127.0.0.1:8000/add?a=2&b=3' 5 > "$R/final_gate.txt" 2>&1 || add=$?
+  timeout 120 sh ../gate/offline.sh "$W" 30 'http://127.0.0.1:8000/health' ok > "$R/final_health.txt" 2>&1 || health=$?
+fi
 print -r -- "closed_rc=$closed add_rc=$add health_rc=$health integrity_rc=$integrity" | tee "$R/result.txt"
 (( closed == 0 && add == 0 && health == 0 && integrity == 0 ))

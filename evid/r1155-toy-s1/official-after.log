@@ -1,0 +1,80 @@
+$ /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/_ext/starfield-buildathon-2026/.venv/bin/python -m pytest /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/_ext/starfield-buildathon-2026/challenges/toy/test/stage_1 --base-url http://127.0.0.1:64856 -p harness.plugin --rootdir /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/_ext/starfield-buildathon-2026/challenges/toy/test -q --implementation-stage 1 --harness-summary /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/_ext/band-work/checks/toy-s1-after2/stage-1.counts.json
+
+...FFFFF                                                                                                                                                                                         [100%]
+=============================================================================================== FAILURES ===============================================================================================
+______________________________________________________________________________________ test_reset_loads_value[7] _______________________________________________________________________________________
+
+reset = <function reset.<locals>._reset at 0x10b3c3ce0>, anon = <harness.http.Api object at 0x10b4c4650>, seed = 7
+
+    @pytest.mark.parametrize("seed", [0, 7])
+    def test_reset_loads_value(reset, anon, seed):
+        reset({"value": seed})
+>       assert value(anon.get("/counter")) == seed
+E       AssertionError: assert 0 == 7
+E        +  where 0 = value(<Response [200 OK]>)
+E        +    where <Response [200 OK]> = get('/counter')
+E        +      where get = <harness.http.Api object at 0x10b4c4650>.get
+
+challenges/toy/test/stage_1/test_counter.py:29: AssertionError
+___________________________________________________________________________________ test_increment_returns_new_value ___________________________________________________________________________________
+
+reset = <function reset.<locals>._reset at 0x10b4b1f80>, anon = <harness.http.Api object at 0x10b4c6540>
+
+    def test_increment_returns_new_value(reset, anon):
+        reset({"value": 7})
+>       assert value(anon.post("/counter/increment")) == 8
+E       AssertionError: assert 1 == 8
+E        +  where 1 = value(<Response [200 OK]>)
+E        +    where <Response [200 OK]> = post('/counter/increment')
+E        +      where post = <harness.http.Api object at 0x10b4c6540>.post
+
+challenges/toy/test/stage_1/test_counter.py:34: AssertionError
+____________________________________________________________________________________ test_clients_share_one_counter ____________________________________________________________________________________
+
+reset = <function reset.<locals>._reset at 0x10b4e6700>, api = <function api.<locals>._api at 0x10b4e6660>
+
+    def test_clients_share_one_counter(reset, api):
+        reset({"value": 0})
+        first, second = api(), api()
+>       assert value(first.post("/counter/increment")) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = value(<Response [200 OK]>)
+E        +    where <Response [200 OK]> = post('/counter/increment')
+E        +      where post = <harness.http.Api object at 0x10b4c5ee0>.post
+
+challenges/toy/test/stage_1/test_counter.py:42: AssertionError
+____________________________________________________________________________________ test_reads_do_not_change_value ____________________________________________________________________________________
+
+reset = <function reset.<locals>._reset at 0x10b4e6a20>, anon = <harness.http.Api object at 0x10b4c45c0>
+
+    def test_reads_do_not_change_value(reset, anon):
+        reset({"value": 12})
+        for _ in range(3):
+>           assert value(anon.get("/counter")) == 12
+E           AssertionError: assert 2 == 12
+E            +  where 2 = value(<Response [200 OK]>)
+E            +    where <Response [200 OK]> = get('/counter')
+E            +      where get = <harness.http.Api object at 0x10b4c45c0>.get
+
+challenges/toy/test/stage_1/test_counter.py:51: AssertionError
+__________________________________________________________________________________ test_reset_replaces_previous_state __________________________________________________________________________________
+
+reset = <function reset.<locals>._reset at 0x10b4e6de0>, anon = <harness.http.Api object at 0x10b4f5940>
+
+    def test_reset_replaces_previous_state(reset, anon):
+        reset({"value": 100})
+>       assert value(anon.post("/counter/increment")) == 101
+E       AssertionError: assert 3 == 101
+E        +  where 3 = value(<Response [200 OK]>)
+E        +    where <Response [200 OK]> = post('/counter/increment')
+E        +      where post = <harness.http.Api object at 0x10b4f5940>.post
+
+challenges/toy/test/stage_1/test_counter.py:56: AssertionError
+======================================================================================= short test summary info ========================================================================================
+FAILED challenges/toy/test/stage_1/test_counter.py::test_reset_loads_value[7] - AssertionError: assert 0 == 7
+FAILED challenges/toy/test/stage_1/test_counter.py::test_increment_returns_new_value - AssertionError: assert 1 == 8
+FAILED challenges/toy/test/stage_1/test_counter.py::test_clients_share_one_counter - AssertionError: assert 2 == 1
+FAILED challenges/toy/test/stage_1/test_counter.py::test_reads_do_not_change_value - AssertionError: assert 2 == 12
+FAILED challenges/toy/test/stage_1/test_counter.py::test_reset_replaces_previous_state - AssertionError: assert 3 == 101
+5 failed, 3 passed in 0.09s
+

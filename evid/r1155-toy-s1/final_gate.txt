@@ -1,0 +1,29 @@
+harness could not complete: docker build failed:
+
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 395B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-alpine
+#2 ERROR: failed to do request: Head "https://registry-1.docker.io/v2/library/python/manifests/3.12-alpine": context deadline exceeded
+------
+ > [internal] load metadata for docker.io/library/python:3.12-alpine:
+------
+Dockerfile:2
+--------------------
+   1 |     # Vendor every dependency at build time: there is no outbound network at run time.
+   2 | >>> FROM python:3.12-alpine
+   3 |     WORKDIR /app
+   4 |     COPY app.py passwords.py ./
+--------------------
+ERROR: failed to build: failed to solve: DeadlineExceeded: python:3.12-alpine: failed to resolve source metadata for docker.io/library/python:3.12-alpine: failed to do request: Head "https://registry-1.docker.io/v2/library/python/manifests/3.12-alpine": context deadline exceeded
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/vifama3h7st0m1vwgatz6shyv
+
+building /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/_ext/band-work/toy-result/stage-1 ...
+highest contiguous stage: 0
+claimed stage: none (a suite passed under 50% of its checks)
+report: /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/_ext/band-work/checks/toy-s1-after/report.json
+grep: /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/_ext/band-work/checks/toy-s1-after/stage-1.log: No such file or directory
