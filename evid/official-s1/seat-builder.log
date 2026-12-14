@@ -1,0 +1,891 @@
+2026-12-14 14:00:36 [INFO] band.adapters.opencode.adapter: OpenCode adapter started: agent=DF Builder, base_url=http://127.0.0.1:4097, provider=nim, model=poolside/laguna-xs-2.1, approval_mode=auto_decline, question_mode=auto_reject, execution_reporting=True, task_events=True, custom_tools=0
+2026-12-14 14:00:36 [INFO] band.runtime.runtime: Starting AgentRuntime for agent 92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-14 14:00:36 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_control:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-14 14:00:36 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_control:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-14 14:00:36 [INFO] band.platform.link: Connected to platform
+2026-12-14 14:00:36 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_rooms:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-14 14:00:36 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_rooms:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-14 14:00:37 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:6e35370e-1cae-4c56-b1c5-93793afaaa19
+2026-12-14 14:00:37 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:6e35370e-1cae-4c56-b1c5-93793afaaa19
+2026-12-14 14:00:37 [INFO] band.runtime.presence: Agent joined room: 6e35370e-1cae-4c56-b1c5-93793afaaa19
+2026-12-14 14:00:37 [INFO] band.runtime.execution: Starting ExecutionContext for room: 6e35370e-1cae-4c56-b1c5-93793afaaa19
+2026-12-14 14:00:37 [INFO] band.runtime.presence: Subscribed to 1 rooms during startup
+2026-12-14 14:00:37 [INFO] band.runtime.presence: RoomPresence started for agent 92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-14 14:00:37 [INFO] band.runtime.platform_runtime: Platform runtime started for agent: DF Builder
+2026-12-14 14:00:37 [INFO] band.agent: Agent started: DF Builder (band-sdk 6.0.1)
+2026-12-14 14:00:37 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-14 14:00:37 [INFO] band.runtime.execution: ExecutionContext 6e35370e-1cae-4c56-b1c5-93793afaaa19: Startup pass finished; servicing queue and recovery
+2026-12-14 14:05:02 [INFO] band.preprocessing.default: Room 6e35370e-1cae-4c56-b1c5-93793afaaa19: Loading history...
+2026-12-14 14:05:02 [INFO] band.preprocessing.default: Room 6e35370e-1cae-4c56-b1c5-93793afaaa19: Got 0 messages
+2026-12-14 14:05:02 [INFO] band.integrations.mcp.local_server: Started local MCP server band on 127.0.0.1:50404 with 8 tools
+2026-12-14 14:05:02 [INFO] band.integrations.mcp.backends: Band MCP server started with 8 tools (0 custom)
+2026-12-14 14:05:02 [INFO] band.adapters.opencode.adapter: MCP server band_1acbcebf registered with OpenCode (status=connected)
+2026-12-14 14:05:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM
+2026-12-14 14:05:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM timeout=300.0s
+2026-12-14 14:05:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM
+2026-12-14 14:05:16 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758407190026SKNlPPfGdDSEV permission=external_directory mode=auto_decline
+2026-12-14 14:05:16 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758407190026SKNlPPfGdDSEV reply=reject
+2026-12-14 14:05:21 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758418af0018zJTcjvT5niCvv permission=external_directory mode=auto_decline
+2026-12-14 14:05:21 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758418af0018zJTcjvT5niCvv reply=reject
+2026-12-14 14:05:22 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275841e3c001lBsI0nOrR5c01F permission=external_directory mode=auto_decline
+2026-12-14 14:05:22 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275841e3c001lBsI0nOrR5c01F reply=reject
+2026-12-14 14:05:25 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758427fb001Cda4UZQkR6C4wV permission=external_directory mode=auto_decline
+2026-12-14 14:05:25 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758427fb001Cda4UZQkR6C4wV reply=reject
+2026-12-14 14:05:26 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275842de8001rbzPgxou52Wg1M permission=external_directory mode=auto_decline
+2026-12-14 14:05:26 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275842de8001rbzPgxou52Wg1M reply=reject
+2026-12-14 14:05:28 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584336a00271p5oaYDprZZXq permission=external_directory mode=auto_decline
+2026-12-14 14:05:28 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584336a00271p5oaYDprZZXq reply=reject
+2026-12-14 14:05:29 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275843893001U573c35761gO7D permission=external_directory mode=auto_decline
+2026-12-14 14:05:29 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275843893001U573c35761gO7D reply=reject
+2026-12-14 14:05:30 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275843ddd001Zp0kAaiYyToyzA permission=external_directory mode=auto_decline
+2026-12-14 14:05:30 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275843ddd001Zp0kAaiYyToyzA reply=reject
+2026-12-14 14:05:32 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758442b6001Q5KKiO3cKwZ2tU permission=external_directory mode=auto_decline
+2026-12-14 14:05:32 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758442b6001Q5KKiO3cKwZ2tU reply=reject
+2026-12-14 14:05:33 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758447ab001Z6DG1jVszETvaI permission=external_directory mode=auto_decline
+2026-12-14 14:05:33 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758447ab001Z6DG1jVszETvaI reply=reject
+2026-12-14 14:05:36 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584531a001oZaGUHvQr3ixMJ permission=external_directory mode=auto_decline
+2026-12-14 14:05:36 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584531a001oZaGUHvQr3ixMJ reply=reject
+2026-12-14 14:05:37 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758457dd002B6soR9PCcvgxvU permission=external_directory mode=auto_decline
+2026-12-14 14:05:37 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758457dd002B6soR9PCcvgxvU reply=reject
+2026-12-14 14:05:38 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275845c93002BvtcCWZKP6SS2p permission=external_directory mode=auto_decline
+2026-12-14 14:05:38 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275845c93002BvtcCWZKP6SS2p reply=reject
+2026-12-14 14:05:40 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758462140014x93lC053AFEjb permission=external_directory mode=auto_decline
+2026-12-14 14:05:40 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758462140014x93lC053AFEjb reply=reject
+2026-12-14 14:05:41 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275846761001ztMfqeZw0DL2nR permission=external_directory mode=auto_decline
+2026-12-14 14:05:41 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275846761001ztMfqeZw0DL2nR reply=reject
+2026-12-14 14:05:42 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275846c2f001QWpZJierDR5jKE permission=external_directory mode=auto_decline
+2026-12-14 14:05:42 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275846c2f001QWpZJierDR5jKE reply=reject
+2026-12-14 14:05:44 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584718f001PY4JtTkLMMt1Hu permission=external_directory mode=auto_decline
+2026-12-14 14:05:44 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584718f001PY4JtTkLMMt1Hu reply=reject
+2026-12-14 14:05:45 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584766d002y3a78KiKkRJr7a permission=external_directory mode=auto_decline
+2026-12-14 14:05:45 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584766d002y3a78KiKkRJr7a reply=reject
+2026-12-14 14:05:59 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584ae98001G93P45k8VUDPlC permission=external_directory mode=auto_decline
+2026-12-14 14:05:59 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584ae98001G93P45k8VUDPlC reply=reject
+2026-12-14 14:06:01 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584b4de001BPxiuMJVmjrjln permission=external_directory mode=auto_decline
+2026-12-14 14:06:01 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584b4de001BPxiuMJVmjrjln reply=reject
+2026-12-14 14:06:02 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584b9e5001e2vB1R0FITOiP5 permission=external_directory mode=auto_decline
+2026-12-14 14:06:02 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584b9e5001e2vB1R0FITOiP5 reply=reject
+2026-12-14 14:06:03 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584bf20001JmcRIzyH838dTU permission=external_directory mode=auto_decline
+2026-12-14 14:06:03 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584bf20001JmcRIzyH838dTU reply=reject
+2026-12-14 14:06:05 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584c3a9001kUoTz0slju1ybS permission=external_directory mode=auto_decline
+2026-12-14 14:06:05 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584c3a9001kUoTz0slju1ybS reply=reject
+2026-12-14 14:06:07 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584cb7c002PcG2C42RBBxE8W permission=external_directory mode=auto_decline
+2026-12-14 14:06:07 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584cb7c002PcG2C42RBBxE8W reply=reject
+2026-12-14 14:06:08 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584d076001UawfeLZMR8ptoo permission=external_directory mode=auto_decline
+2026-12-14 14:06:08 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584d076001UawfeLZMR8ptoo reply=reject
+2026-12-14 14:06:09 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584d598001Ckf2MNNQjQnVO6 permission=external_directory mode=auto_decline
+2026-12-14 14:06:09 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584d598001Ckf2MNNQjQnVO6 reply=reject
+2026-12-14 14:06:11 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584db85001um39hos37Rnlp4 permission=external_directory mode=auto_decline
+2026-12-14 14:06:11 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584db85001um39hos37Rnlp4 reply=reject
+2026-12-14 14:06:12 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584e00d001QOtkaqR3LFYk4U permission=external_directory mode=auto_decline
+2026-12-14 14:06:12 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584e00d001QOtkaqR3LFYk4U reply=reject
+2026-12-14 14:06:13 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584e456001wg1KgWtGn9qP4B permission=external_directory mode=auto_decline
+2026-12-14 14:06:13 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584e456001wg1KgWtGn9qP4B reply=reject
+2026-12-14 14:06:14 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584e9fe001SKXwQWuvZZdXZY permission=external_directory mode=auto_decline
+2026-12-14 14:06:14 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584e9fe001SKXwQWuvZZdXZY reply=reject
+2026-12-14 14:06:16 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584eeb5001lUcN31U9pnkiMG permission=external_directory mode=auto_decline
+2026-12-14 14:06:16 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584eeb5001lUcN31U9pnkiMG reply=reject
+2026-12-14 14:06:18 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584f9d8002J3v1cGcjSSSSWQ permission=external_directory mode=auto_decline
+2026-12-14 14:06:18 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584f9d8002J3v1cGcjSSSSWQ reply=reject
+2026-12-14 14:06:20 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584fe6d001KpNmJw3hy55uEs permission=external_directory mode=auto_decline
+2026-12-14 14:06:20 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27584fe6d001KpNmJw3hy55uEs reply=reject
+2026-12-14 14:06:21 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275850300001219H5UYampLHRZ permission=external_directory mode=auto_decline
+2026-12-14 14:06:21 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275850300001219H5UYampLHRZ reply=reject
+2026-12-14 14:06:25 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27585121f001bXuxxQb57aM2RW permission=external_directory mode=auto_decline
+2026-12-14 14:06:25 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27585121f001bXuxxQb57aM2RW reply=reject
+2026-12-14 14:06:28 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275851d8800157HXJZYcfy3gZV permission=external_directory mode=auto_decline
+2026-12-14 14:06:28 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275851d8800157HXJZYcfy3gZV reply=reject
+2026-12-14 14:06:29 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27585248f001NXMFd42C49XG5n permission=external_directory mode=auto_decline
+2026-12-14 14:06:29 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27585248f001NXMFd42C49XG5n reply=reject
+2026-12-14 14:06:31 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27585297300144KVYKl9h3Y7Gi permission=external_directory mode=auto_decline
+2026-12-14 14:06:31 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27585297300144KVYKl9h3Y7Gi reply=reject
+2026-12-14 14:06:41 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27585505b001uFAvooJxNi6XDh permission=external_directory mode=auto_decline
+2026-12-14 14:06:41 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27585505b001uFAvooJxNi6XDh reply=reject
+2026-12-14 14:06:42 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758556290019fHeRRu3M1hza6 permission=external_directory mode=auto_decline
+2026-12-14 14:06:42 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758556290019fHeRRu3M1hza6 reply=reject
+2026-12-14 14:06:43 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275855bc0001pZp12IJm1k0xeE permission=external_directory mode=auto_decline
+2026-12-14 14:06:43 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275855bc0001pZp12IJm1k0xeE reply=reject
+2026-12-14 14:06:45 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275856149001J0rSXY9q81eHC0 permission=external_directory mode=auto_decline
+2026-12-14 14:06:45 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275856149001J0rSXY9q81eHC0 reply=reject
+2026-12-14 14:06:46 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758566e9001bP5BVfSoqRLXoB permission=external_directory mode=auto_decline
+2026-12-14 14:06:46 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758566e9001bP5BVfSoqRLXoB reply=reject
+2026-12-14 14:06:48 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275856cee001q2q4ZFMO3ykIzR permission=external_directory mode=auto_decline
+2026-12-14 14:06:48 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275856cee001q2q4ZFMO3ykIzR reply=reject
+2026-12-14 14:06:49 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758571dc001Q2P9wnJtdOxKOv permission=external_directory mode=auto_decline
+2026-12-14 14:06:49 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758571dc001Q2P9wnJtdOxKOv reply=reject
+2026-12-14 14:06:51 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275857804001PkxxqVVo2w1nEA permission=external_directory mode=auto_decline
+2026-12-14 14:06:51 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275857804001PkxxqVVo2w1nEA reply=reject
+2026-12-14 14:06:52 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275857e8a001VooODbbx3eYZzq permission=external_directory mode=auto_decline
+2026-12-14 14:06:52 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275857e8a001VooODbbx3eYZzq reply=reject
+2026-12-14 14:06:54 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275858395002iWPi1cqVmELbMK permission=external_directory mode=auto_decline
+2026-12-14 14:06:54 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275858395002iWPi1cqVmELbMK reply=reject
+2026-12-14 14:06:55 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758588b200195IH2fkL3jnoBx permission=external_directory mode=auto_decline
+2026-12-14 14:06:55 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758588b200195IH2fkL3jnoBx reply=reject
+2026-12-14 14:06:56 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275858e6b002kUpnqCs4XNIA5R permission=external_directory mode=auto_decline
+2026-12-14 14:06:56 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275858e6b002kUpnqCs4XNIA5R reply=reject
+2026-12-14 14:06:58 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758593a6001dJHaMwYs4KpLvf permission=external_directory mode=auto_decline
+2026-12-14 14:06:58 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758593a6001dJHaMwYs4KpLvf reply=reject
+2026-12-14 14:06:59 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758598f0001lVYBgCMvTA2J3y permission=external_directory mode=auto_decline
+2026-12-14 14:06:59 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758598f0001lVYBgCMvTA2J3y reply=reject
+2026-12-14 14:10:02 [WARNING] band.adapters.opencode.adapter: OpenCode turn timed out for room 6e35370e-1cae-4c56-b1c5-93793afaaa19 (session=ses_d8a7c302cffeZYqTLBFxykiPtM)
+2026-12-14 14:10:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.error room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM error=MessageAbortedError
+2026-12-14 14:10:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM
+2026-12-14 14:10:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM
+2026-12-14 14:10:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM messages=61 empty=False
+2026-12-14 14:10:25 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM
+2026-12-14 14:10:25 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM timeout=300.0s
+2026-12-14 14:10:25 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM
+2026-12-14 14:13:44 [WARNING] band.platform.posting: Truncated oversized tool_call event content for room 6e35370e-1cae-4c56-b1c5-93793afaaa19 (55819 chars > 16384 limit)
+2026-12-14 14:13:56 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758bf62c0012BKLaqRok2cD2w permission=external_directory mode=auto_decline
+2026-12-14 14:13:56 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758bf62c0012BKLaqRok2cD2w reply=reject
+2026-12-14 14:13:58 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758bfc2b001ctRasAWggNDyBO permission=external_directory mode=auto_decline
+2026-12-14 14:13:58 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758bfc2b001ctRasAWggNDyBO reply=reject
+2026-12-14 14:13:59 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c0249001W2dTjRSGnOO6ev permission=external_directory mode=auto_decline
+2026-12-14 14:13:59 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c0249001W2dTjRSGnOO6ev reply=reject
+2026-12-14 14:14:01 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c0862001R1QY3dhH7IuaKi permission=external_directory mode=auto_decline
+2026-12-14 14:14:01 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c0862001R1QY3dhH7IuaKi reply=reject
+2026-12-14 14:14:03 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c0f25001Oh9g8bQTrIVao9 permission=external_directory mode=auto_decline
+2026-12-14 14:14:03 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c0f25001Oh9g8bQTrIVao9 reply=reject
+2026-12-14 14:14:04 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c15d7001r3GN6jhougLvCh permission=external_directory mode=auto_decline
+2026-12-14 14:14:04 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c15d7001r3GN6jhougLvCh reply=reject
+2026-12-14 14:14:06 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c1bf6001Ct9xCXYxwX6KZ3 permission=external_directory mode=auto_decline
+2026-12-14 14:14:06 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c1bf6001Ct9xCXYxwX6KZ3 reply=reject
+2026-12-14 14:14:08 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c2255001TpSjflHAKosTsS permission=external_directory mode=auto_decline
+2026-12-14 14:14:08 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c2255001TpSjflHAKosTsS reply=reject
+2026-12-14 14:14:09 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c278d002fFAKlBpCFBSDyU permission=external_directory mode=auto_decline
+2026-12-14 14:14:09 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c278d002fFAKlBpCFBSDyU reply=reject
+2026-12-14 14:14:11 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c2f2a0018LBIwGYdvKUiEf permission=external_directory mode=auto_decline
+2026-12-14 14:14:11 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c2f2a0018LBIwGYdvKUiEf reply=reject
+2026-12-14 14:14:12 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c3594002QW9mBBSQb6DYTr permission=external_directory mode=auto_decline
+2026-12-14 14:14:12 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c3594002QW9mBBSQb6DYTr reply=reject
+2026-12-14 14:14:14 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c3bcb001TKStYx641XGk7C permission=external_directory mode=auto_decline
+2026-12-14 14:14:14 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c3bcb001TKStYx641XGk7C reply=reject
+2026-12-14 14:14:16 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c423600138MivyJ9ZkIloi permission=external_directory mode=auto_decline
+2026-12-14 14:14:16 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c423600138MivyJ9ZkIloi reply=reject
+2026-12-14 14:14:17 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c48c10016o1sopqljMT0J3 permission=external_directory mode=auto_decline
+2026-12-14 14:14:17 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c48c10016o1sopqljMT0J3 reply=reject
+2026-12-14 14:14:19 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c4ece001F9JUf3mg21gNJT permission=external_directory mode=auto_decline
+2026-12-14 14:14:19 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c4ece001F9JUf3mg21gNJT reply=reject
+2026-12-14 14:14:20 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c5468001Z6kupHFRSg7qUx permission=external_directory mode=auto_decline
+2026-12-14 14:14:20 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c5468001Z6kupHFRSg7qUx reply=reject
+2026-12-14 14:14:22 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c5b98002JEoxfxBTv6956I permission=external_directory mode=auto_decline
+2026-12-14 14:14:22 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c5b98002JEoxfxBTv6956I reply=reject
+2026-12-14 14:14:25 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c65c5001HbXFc4bMC6TB8R permission=external_directory mode=auto_decline
+2026-12-14 14:14:25 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c65c5001HbXFc4bMC6TB8R reply=reject
+2026-12-14 14:14:26 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c6b7c001LINHoQZXjKWKjC permission=external_directory mode=auto_decline
+2026-12-14 14:14:26 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c6b7c001LINHoQZXjKWKjC reply=reject
+2026-12-14 14:14:28 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c70f60012tNEN3ogCGSC8s permission=external_directory mode=auto_decline
+2026-12-14 14:14:28 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c70f60012tNEN3ogCGSC8s reply=reject
+2026-12-14 14:14:29 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c77680010OYYGNW1Ur7H42 permission=external_directory mode=auto_decline
+2026-12-14 14:14:29 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c77680010OYYGNW1Ur7H42 reply=reject
+2026-12-14 14:14:31 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c7d66001HykLvKtzGhkR2T permission=external_directory mode=auto_decline
+2026-12-14 14:14:31 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c7d66001HykLvKtzGhkR2T reply=reject
+2026-12-14 14:14:32 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c82cc001zsmByjzZoBzxC2 permission=external_directory mode=auto_decline
+2026-12-14 14:14:32 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c82cc001zsmByjzZoBzxC2 reply=reject
+2026-12-14 14:14:34 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c88a8001wjHpazxtTAXYGM permission=external_directory mode=auto_decline
+2026-12-14 14:14:34 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c88a8001wjHpazxtTAXYGM reply=reject
+2026-12-14 14:14:36 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c8fab001JCSZrSDYn3jnOl permission=external_directory mode=auto_decline
+2026-12-14 14:14:36 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c8fab001JCSZrSDYn3jnOl reply=reject
+2026-12-14 14:14:37 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c9531001DIAZWPEgkTClVn permission=external_directory mode=auto_decline
+2026-12-14 14:14:37 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c9531001DIAZWPEgkTClVn reply=reject
+2026-12-14 14:14:39 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c9b830013wY460sO1cdAM9 permission=external_directory mode=auto_decline
+2026-12-14 14:14:39 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758c9b830013wY460sO1cdAM9 reply=reject
+2026-12-14 14:14:40 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758ca18e001rfQBI7kftO2Gc1 permission=external_directory mode=auto_decline
+2026-12-14 14:14:40 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758ca18e001rfQBI7kftO2Gc1 reply=reject
+2026-12-14 14:14:42 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758ca7ab0016KKb0F3o3e3zQQ permission=external_directory mode=auto_decline
+2026-12-14 14:14:42 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758ca7ab0016KKb0F3o3e3zQQ reply=reject
+2026-12-14 14:14:45 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cb2da001p4pPe2qUyH2L6R permission=external_directory mode=auto_decline
+2026-12-14 14:14:45 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cb2da001p4pPe2qUyH2L6R reply=reject
+2026-12-14 14:14:46 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cb882002XYruQm1kFJtx35 permission=external_directory mode=auto_decline
+2026-12-14 14:14:46 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cb882002XYruQm1kFJtx35 reply=reject
+2026-12-14 14:14:47 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cbdf7001D1ozQegHCASByq permission=external_directory mode=auto_decline
+2026-12-14 14:14:47 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cbdf7001D1ozQegHCASByq reply=reject
+2026-12-14 14:14:50 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cc65e0011XbMnA9dGWWeb9 permission=external_directory mode=auto_decline
+2026-12-14 14:14:50 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cc65e0011XbMnA9dGWWeb9 reply=reject
+2026-12-14 14:14:51 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758ccbf5001TMozS3sRGrAErr permission=external_directory mode=auto_decline
+2026-12-14 14:14:51 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758ccbf5001TMozS3sRGrAErr reply=reject
+2026-12-14 14:14:52 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cd159002gmbwdiYR715cOB permission=external_directory mode=auto_decline
+2026-12-14 14:14:52 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cd159002gmbwdiYR715cOB reply=reject
+2026-12-14 14:14:54 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cd7790018cjwSEBlSVNTYf permission=external_directory mode=auto_decline
+2026-12-14 14:14:54 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cd7790018cjwSEBlSVNTYf reply=reject
+2026-12-14 14:14:55 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cdc8a001RCCcnQ0rZvn4d3 permission=external_directory mode=auto_decline
+2026-12-14 14:14:55 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cdc8a001RCCcnQ0rZvn4d3 reply=reject
+2026-12-14 14:14:58 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758ce7df001CVe0l21K1aVB1B permission=external_directory mode=auto_decline
+2026-12-14 14:14:58 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758ce7df001CVe0l21K1aVB1B reply=reject
+2026-12-14 14:15:00 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cf038001AAUeaPIaaX9FPe permission=external_directory mode=auto_decline
+2026-12-14 14:15:00 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cf038001AAUeaPIaaX9FPe reply=reject
+2026-12-14 14:15:02 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cf757002R4YMYzSU18rBoG permission=external_directory mode=auto_decline
+2026-12-14 14:15:02 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cf757002R4YMYzSU18rBoG reply=reject
+2026-12-14 14:15:04 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cfda5001G8lunHDS9KxSKg permission=external_directory mode=auto_decline
+2026-12-14 14:15:04 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758cfda5001G8lunHDS9KxSKg reply=reject
+2026-12-14 14:15:05 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d031c002yi2NSQbwDQ01AR permission=external_directory mode=auto_decline
+2026-12-14 14:15:05 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d031c002yi2NSQbwDQ01AR reply=reject
+2026-12-14 14:15:10 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d17e0001Xd0Kr3Po0l6F7D permission=external_directory mode=auto_decline
+2026-12-14 14:15:10 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d17e0001Xd0Kr3Po0l6F7D reply=reject
+2026-12-14 14:15:13 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d2276001c0VLooqAKrliNc permission=external_directory mode=auto_decline
+2026-12-14 14:15:13 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d2276001c0VLooqAKrliNc reply=reject
+2026-12-14 14:15:15 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d287b0016KXpQwpOkjLo36 permission=external_directory mode=auto_decline
+2026-12-14 14:15:15 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d287b0016KXpQwpOkjLo36 reply=reject
+2026-12-14 14:15:17 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d3072001A1F1u9yKJ53Fk3 permission=external_directory mode=auto_decline
+2026-12-14 14:15:17 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d3072001A1F1u9yKJ53Fk3 reply=reject
+2026-12-14 14:15:18 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d364f001hySkGZrxoqhcv9 permission=external_directory mode=auto_decline
+2026-12-14 14:15:18 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d364f001hySkGZrxoqhcv9 reply=reject
+2026-12-14 14:15:20 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d3ce4001kpJEGbiIPipXRs permission=external_directory mode=auto_decline
+2026-12-14 14:15:20 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d3ce4001kpJEGbiIPipXRs reply=reject
+2026-12-14 14:15:21 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d42840011pIfei1HIeW63s permission=external_directory mode=auto_decline
+2026-12-14 14:15:21 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d42840011pIfei1HIeW63s reply=reject
+2026-12-14 14:15:23 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d483200166XEII45XRsaRU permission=external_directory mode=auto_decline
+2026-12-14 14:15:23 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d483200166XEII45XRsaRU reply=reject
+2026-12-14 14:15:24 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d4e70001yALe0s0VWAx6Px permission=external_directory mode=auto_decline
+2026-12-14 14:15:24 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758d4e70001yALe0s0VWAx6Px reply=reject
+2026-12-14 14:15:25 [WARNING] band.adapters.opencode.adapter: OpenCode turn timed out for room 6e35370e-1cae-4c56-b1c5-93793afaaa19 (session=ses_d8a7c302cffeZYqTLBFxykiPtM)
+2026-12-14 14:15:25 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.error room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM error=MessageAbortedError
+2026-12-14 14:15:25 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM
+2026-12-14 14:15:25 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM
+2026-12-14 14:15:25 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM messages=56 empty=False
+2026-12-14 14:15:47 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM
+2026-12-14 14:15:47 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM timeout=300.0s
+2026-12-14 14:15:47 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM
+2026-12-14 14:15:56 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758dcc0600168X4HqqIghkll5 permission=external_directory mode=auto_decline
+2026-12-14 14:15:56 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758dcc0600168X4HqqIghkll5 reply=reject
+2026-12-14 14:15:58 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758dd145002JMzDJ1zMd8wbRQ permission=external_directory mode=auto_decline
+2026-12-14 14:15:58 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758dd145002JMzDJ1zMd8wbRQ reply=reject
+2026-12-14 14:16:00 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758dd794002uHHjvf1EHg8qjv permission=external_directory mode=auto_decline
+2026-12-14 14:16:00 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758dd794002uHHjvf1EHg8qjv reply=reject
+2026-12-14 14:16:01 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758dddf4001luvThDjwqUDJ5R permission=external_directory mode=auto_decline
+2026-12-14 14:16:01 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758dddf4001luvThDjwqUDJ5R reply=reject
+2026-12-14 14:16:03 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758de3f0001fRFggcQImkQS36 permission=external_directory mode=auto_decline
+2026-12-14 14:16:03 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758de3f0001fRFggcQImkQS36 reply=reject
+2026-12-14 14:16:04 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758dea0f001LtmSdsx41RMUf2 permission=external_directory mode=auto_decline
+2026-12-14 14:16:04 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758dea0f001LtmSdsx41RMUf2 reply=reject
+2026-12-14 14:16:06 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758defeb002TWWtvahIfvUqR9 permission=external_directory mode=auto_decline
+2026-12-14 14:16:06 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758defeb002TWWtvahIfvUqR9 reply=reject
+2026-12-14 14:16:07 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758df54e001lEgqm1iZ0YQXUA permission=external_directory mode=auto_decline
+2026-12-14 14:16:07 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758df54e001lEgqm1iZ0YQXUA reply=reject
+2026-12-14 14:16:09 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758dfb40001dt29Gd2urDcv9R permission=external_directory mode=auto_decline
+2026-12-14 14:16:09 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758dfb40001dt29Gd2urDcv9R reply=reject
+2026-12-14 14:16:10 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e00b100210wZ9R1s8Xp5ZO permission=external_directory mode=auto_decline
+2026-12-14 14:16:10 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e00b100210wZ9R1s8Xp5ZO reply=reject
+2026-12-14 14:16:11 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e06a5001MBTh4mG0MvXl3n permission=external_directory mode=auto_decline
+2026-12-14 14:16:11 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e06a5001MBTh4mG0MvXl3n reply=reject
+2026-12-14 14:16:13 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e0c0e0015bZ9x9PUnkserq permission=external_directory mode=auto_decline
+2026-12-14 14:16:13 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e0c0e0015bZ9x9PUnkserq reply=reject
+2026-12-14 14:16:16 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e17dc002GE1Vt8p8jVfc6g permission=external_directory mode=auto_decline
+2026-12-14 14:16:16 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e17dc002GE1Vt8p8jVfc6g reply=reject
+2026-12-14 14:16:17 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e1d71002vhroelz2trlO3s permission=external_directory mode=auto_decline
+2026-12-14 14:16:17 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e1d71002vhroelz2trlO3s reply=reject
+2026-12-14 14:16:19 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e234f001JGmlMOrgj1Oo3u permission=external_directory mode=auto_decline
+2026-12-14 14:16:19 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e234f001JGmlMOrgj1Oo3u reply=reject
+2026-12-14 14:16:20 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e28c5002xmSxv4eJCb162z permission=external_directory mode=auto_decline
+2026-12-14 14:16:20 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e28c5002xmSxv4eJCb162z reply=reject
+2026-12-14 14:16:22 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e2f7b002lz29bsMw49GrVh permission=external_directory mode=auto_decline
+2026-12-14 14:16:22 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e2f7b002lz29bsMw49GrVh reply=reject
+2026-12-14 14:16:24 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e3933001p5R1sClUbCuz7H permission=external_directory mode=auto_decline
+2026-12-14 14:16:24 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e3933001p5R1sClUbCuz7H reply=reject
+2026-12-14 14:16:40 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e75c7001PqU7kfF7NIxxYO permission=external_directory mode=auto_decline
+2026-12-14 14:16:40 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e75c7001PqU7kfF7NIxxYO reply=reject
+2026-12-14 14:16:41 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e7b31001x28P9vU7g4qbmc permission=external_directory mode=auto_decline
+2026-12-14 14:16:41 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e7b31001x28P9vU7g4qbmc reply=reject
+2026-12-14 14:16:43 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e806c0019bRfBK3rlYTtBF permission=external_directory mode=auto_decline
+2026-12-14 14:16:43 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e806c0019bRfBK3rlYTtBF reply=reject
+2026-12-14 14:16:44 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e8689001jU96Pnc5efwp6D permission=external_directory mode=auto_decline
+2026-12-14 14:16:44 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e8689001jU96Pnc5efwp6D reply=reject
+2026-12-14 14:16:46 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e8bbc001TCE6MsxChnLb4w permission=external_directory mode=auto_decline
+2026-12-14 14:16:46 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758e8bbc001TCE6MsxChnLb4w reply=reject
+2026-12-14 14:16:54 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758eac1d001rG2iKEsTBlrNUJ permission=external_directory mode=auto_decline
+2026-12-14 14:16:54 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758eac1d001rG2iKEsTBlrNUJ reply=reject
+2026-12-14 14:17:09 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758ee906001HpVi0EEx5OfdCD permission=external_directory mode=auto_decline
+2026-12-14 14:17:09 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758ee906001HpVi0EEx5OfdCD reply=reject
+2026-12-14 14:17:11 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758eef01001CDtkOHfmpqPGlB permission=external_directory mode=auto_decline
+2026-12-14 14:17:11 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758eef01001CDtkOHfmpqPGlB reply=reject
+2026-12-14 14:17:12 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758ef4d6001EWXV19RaSsEEf3 permission=external_directory mode=auto_decline
+2026-12-14 14:17:12 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758ef4d6001EWXV19RaSsEEf3 reply=reject
+2026-12-14 14:17:14 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758efc41001RuQTKdNxeYdqYH permission=external_directory mode=auto_decline
+2026-12-14 14:17:14 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758efc41001RuQTKdNxeYdqYH reply=reject
+2026-12-14 14:17:16 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f01f3001of0wdof3ZlQKBh permission=external_directory mode=auto_decline
+2026-12-14 14:17:16 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f01f3001of0wdof3ZlQKBh reply=reject
+2026-12-14 14:17:17 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f0754001GnrA06ck6X7VtX permission=external_directory mode=auto_decline
+2026-12-14 14:17:17 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f0754001GnrA06ck6X7VtX reply=reject
+2026-12-14 14:17:19 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f0c87001NeCIfg6yjWuH1G permission=external_directory mode=auto_decline
+2026-12-14 14:17:19 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f0c87001NeCIfg6yjWuH1G reply=reject
+2026-12-14 14:17:20 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f1225001pWH2jq6BIEZXVC permission=external_directory mode=auto_decline
+2026-12-14 14:17:20 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f1225001pWH2jq6BIEZXVC reply=reject
+2026-12-14 14:17:21 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f1754001JcRcvDuIEkU0zo permission=external_directory mode=auto_decline
+2026-12-14 14:17:21 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f1754001JcRcvDuIEkU0zo reply=reject
+2026-12-14 14:17:23 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f1c6b002IU6HyGR4G0zGW5 permission=external_directory mode=auto_decline
+2026-12-14 14:17:23 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f1c6b002IU6HyGR4G0zGW5 reply=reject
+2026-12-14 14:17:24 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f223b001vyvmIIJ1qumDlk permission=external_directory mode=auto_decline
+2026-12-14 14:17:24 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f223b001vyvmIIJ1qumDlk reply=reject
+2026-12-14 14:17:25 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f2745001G4CV1N0tRy35U5 permission=external_directory mode=auto_decline
+2026-12-14 14:17:25 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f2745001G4CV1N0tRy35U5 reply=reject
+2026-12-14 14:17:28 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f31a7002g8C5zRhrb3FxcN permission=external_directory mode=auto_decline
+2026-12-14 14:17:28 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f31a7002g8C5zRhrb3FxcN reply=reject
+2026-12-14 14:17:29 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f3680002PwUPCGfA5VZLxr permission=external_directory mode=auto_decline
+2026-12-14 14:17:29 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f3680002PwUPCGfA5VZLxr reply=reject
+2026-12-14 14:17:31 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f3b71002Wv0ncelEZ4r58N permission=external_directory mode=auto_decline
+2026-12-14 14:17:31 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f3b71002Wv0ncelEZ4r58N reply=reject
+2026-12-14 14:17:32 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f42f2001cYjkoZdw0pfPeu permission=external_directory mode=auto_decline
+2026-12-14 14:17:32 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f42f2001cYjkoZdw0pfPeu reply=reject
+2026-12-14 14:17:34 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f48a5001kpQmcFaE8qAbRE permission=external_directory mode=auto_decline
+2026-12-14 14:17:34 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f48a5001kpQmcFaE8qAbRE reply=reject
+2026-12-14 14:17:37 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f53d0001wkSAgT2NE0vsHG permission=external_directory mode=auto_decline
+2026-12-14 14:17:37 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f53d0001wkSAgT2NE0vsHG reply=reject
+2026-12-14 14:17:38 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f59e1001WErBCIowdAOcOQ permission=external_directory mode=auto_decline
+2026-12-14 14:17:38 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f59e1001WErBCIowdAOcOQ reply=reject
+2026-12-14 14:17:40 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f606a002VNUWSTKKJ7k7RN permission=external_directory mode=auto_decline
+2026-12-14 14:17:40 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f606a002VNUWSTKKJ7k7RN reply=reject
+2026-12-14 14:17:43 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f6c9400196haTuJxPJtXkO permission=external_directory mode=auto_decline
+2026-12-14 14:17:43 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f6c9400196haTuJxPJtXkO reply=reject
+2026-12-14 14:17:45 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f726e001I237cKeL9V0xg1 permission=external_directory mode=auto_decline
+2026-12-14 14:17:45 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f726e001I237cKeL9V0xg1 reply=reject
+2026-12-14 14:17:46 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f77f4002PchRn0OSKw8o8W permission=external_directory mode=auto_decline
+2026-12-14 14:17:46 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f77f4002PchRn0OSKw8o8W reply=reject
+2026-12-14 14:17:48 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f7de5001FWokeSZVQgLQ8E permission=external_directory mode=auto_decline
+2026-12-14 14:17:48 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f7de5001FWokeSZVQgLQ8E reply=reject
+2026-12-14 14:17:49 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f83af0010M2cJYQcr5LLF4 permission=external_directory mode=auto_decline
+2026-12-14 14:17:49 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f83af0010M2cJYQcr5LLF4 reply=reject
+2026-12-14 14:17:51 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f8a6f001XRGLa757GgcL6R permission=external_directory mode=auto_decline
+2026-12-14 14:17:51 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f8a6f001XRGLa757GgcL6R reply=reject
+2026-12-14 14:17:52 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f9084001oZV48tnfLBTCcI permission=external_directory mode=auto_decline
+2026-12-14 14:17:52 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f9084001oZV48tnfLBTCcI reply=reject
+2026-12-14 14:17:54 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f963500175EigDzXakYKwY permission=external_directory mode=auto_decline
+2026-12-14 14:17:54 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f963500175EigDzXakYKwY reply=reject
+2026-12-14 14:17:55 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f9b91001xtXRVizKQTG64T permission=external_directory mode=auto_decline
+2026-12-14 14:17:55 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758f9b91001xtXRVizKQTG64T reply=reject
+2026-12-14 14:17:56 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fa097001jiloaYcJdcXQgX permission=external_directory mode=auto_decline
+2026-12-14 14:17:56 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fa097001jiloaYcJdcXQgX reply=reject
+2026-12-14 14:17:58 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fa5ce001CXRHJHyakG0J2C permission=external_directory mode=auto_decline
+2026-12-14 14:17:58 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fa5ce001CXRHJHyakG0J2C reply=reject
+2026-12-14 14:18:00 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fae75002q6RRB178vPHZ19 permission=external_directory mode=auto_decline
+2026-12-14 14:18:00 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fae75002q6RRB178vPHZ19 reply=reject
+2026-12-14 14:18:02 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fb4d4001zv54oLplz5JJIx permission=external_directory mode=auto_decline
+2026-12-14 14:18:02 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fb4d4001zv54oLplz5JJIx reply=reject
+2026-12-14 14:18:03 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fba4c001Eyv0WydNHGPS0i permission=external_directory mode=auto_decline
+2026-12-14 14:18:03 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fba4c001Eyv0WydNHGPS0i reply=reject
+2026-12-14 14:18:09 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fd0c3001bMTgtf0N4324Pu permission=external_directory mode=auto_decline
+2026-12-14 14:18:09 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fd0c3001bMTgtf0N4324Pu reply=reject
+2026-12-14 14:18:10 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fd6e7001ENkK5JkSH3apY8 permission=external_directory mode=auto_decline
+2026-12-14 14:18:10 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fd6e7001ENkK5JkSH3apY8 reply=reject
+2026-12-14 14:18:12 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fdd94001Eu3SB6Ihd6xVag permission=external_directory mode=auto_decline
+2026-12-14 14:18:12 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fdd94001Eu3SB6Ihd6xVag reply=reject
+2026-12-14 14:18:14 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fe3810016dPxNLnKZ5Mbkl permission=external_directory mode=auto_decline
+2026-12-14 14:18:14 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fe3810016dPxNLnKZ5Mbkl reply=reject
+2026-12-14 14:18:15 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fe926001ciYiTX4K46O3Ai permission=external_directory mode=auto_decline
+2026-12-14 14:18:15 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fe926001ciYiTX4K46O3Ai reply=reject
+2026-12-14 14:18:16 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758feee5001HONn1MZNHkkgZp permission=external_directory mode=auto_decline
+2026-12-14 14:18:16 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758feee5001HONn1MZNHkkgZp reply=reject
+2026-12-14 14:18:18 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758ff446001fqZlUwE3jjhdZj permission=external_directory mode=auto_decline
+2026-12-14 14:18:18 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758ff446001fqZlUwE3jjhdZj reply=reject
+2026-12-14 14:18:19 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758ffa68001YGTluNlvbtupMI permission=external_directory mode=auto_decline
+2026-12-14 14:18:19 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758ffa68001YGTluNlvbtupMI reply=reject
+2026-12-14 14:18:21 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fffbf001jl1Ci5PyEQVc2z permission=external_directory mode=auto_decline
+2026-12-14 14:18:21 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2758fffbf001jl1Ci5PyEQVc2z reply=reject
+2026-12-14 14:18:22 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275900525001HnCZucsWxWdrew permission=external_directory mode=auto_decline
+2026-12-14 14:18:22 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275900525001HnCZucsWxWdrew reply=reject
+2026-12-14 14:18:27 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759017290016omfe6M3p9verJ permission=external_directory mode=auto_decline
+2026-12-14 14:18:27 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759017290016omfe6M3p9verJ reply=reject
+2026-12-14 14:18:28 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275901dc7002n3mc7kjUcoGzY7 permission=external_directory mode=auto_decline
+2026-12-14 14:18:28 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275901dc7002n3mc7kjUcoGzY7 reply=reject
+2026-12-14 14:18:31 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759028d8001OqUv1FYCzgNdwU permission=external_directory mode=auto_decline
+2026-12-14 14:18:31 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759028d8001OqUv1FYCzgNdwU reply=reject
+2026-12-14 14:18:34 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275903476001afqS3zVBgLsvJ4 permission=external_directory mode=auto_decline
+2026-12-14 14:18:34 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275903476001afqS3zVBgLsvJ4 reply=reject
+2026-12-14 14:18:36 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275903c040021payGVVIG3ivCZ permission=external_directory mode=auto_decline
+2026-12-14 14:18:36 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275903c040021payGVVIG3ivCZ reply=reject
+2026-12-14 14:18:38 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759042e3001ubyUUd4GiAKT1Z permission=external_directory mode=auto_decline
+2026-12-14 14:18:38 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759042e3001ubyUUd4GiAKT1Z reply=reject
+2026-12-14 14:18:40 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590495c001hvKJNVr2CcgXQy permission=external_directory mode=auto_decline
+2026-12-14 14:18:40 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590495c001hvKJNVr2CcgXQy reply=reject
+2026-12-14 14:18:44 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275905b87002fmjUvbBSsA3DoE permission=external_directory mode=auto_decline
+2026-12-14 14:18:44 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275905b87002fmjUvbBSsA3DoE reply=reject
+2026-12-14 14:18:47 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759065700010czR1J8w0TDhKn permission=external_directory mode=auto_decline
+2026-12-14 14:18:47 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759065700010czR1J8w0TDhKn reply=reject
+2026-12-14 14:18:49 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275906cfb001VA6YvOGhkq0Ci4 permission=external_directory mode=auto_decline
+2026-12-14 14:18:49 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275906cfb001VA6YvOGhkq0Ci4 reply=reject
+2026-12-14 14:18:52 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275907a7c001wL3NXW5K4FYJtg permission=external_directory mode=auto_decline
+2026-12-14 14:18:52 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275907a7c001wL3NXW5K4FYJtg reply=reject
+2026-12-14 14:18:54 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590804d002E30SNKpK2anGg4 permission=external_directory mode=auto_decline
+2026-12-14 14:18:54 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590804d002E30SNKpK2anGg4 reply=reject
+2026-12-14 14:18:55 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759085dc002VJZ6pdB6OKwfZE permission=external_directory mode=auto_decline
+2026-12-14 14:18:55 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759085dc002VJZ6pdB6OKwfZE reply=reject
+2026-12-14 14:18:59 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275909688001PxEefEt1BG7S0T permission=external_directory mode=auto_decline
+2026-12-14 14:18:59 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275909688001PxEefEt1BG7S0T reply=reject
+2026-12-14 14:19:01 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275909c6b001KqDuvqN4cgDW1r permission=external_directory mode=auto_decline
+2026-12-14 14:19:01 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275909c6b001KqDuvqN4cgDW1r reply=reject
+2026-12-14 14:19:02 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590a20a002UNufbGmtLwjIMN permission=external_directory mode=auto_decline
+2026-12-14 14:19:02 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590a20a002UNufbGmtLwjIMN reply=reject
+2026-12-14 14:19:04 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590a800001QUeKCPYtlxST2W permission=external_directory mode=auto_decline
+2026-12-14 14:19:04 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590a800001QUeKCPYtlxST2W reply=reject
+2026-12-14 14:19:11 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590c446002bm4ftWdi3zjuQ9 permission=external_directory mode=auto_decline
+2026-12-14 14:19:11 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590c446002bm4ftWdi3zjuQ9 reply=reject
+2026-12-14 14:19:13 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590c9ed001CXlWG96v6ogLXN permission=external_directory mode=auto_decline
+2026-12-14 14:19:13 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590c9ed001CXlWG96v6ogLXN reply=reject
+2026-12-14 14:19:14 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590cf9c001Jrl4o0TQfgNcB6 permission=external_directory mode=auto_decline
+2026-12-14 14:19:14 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590cf9c001Jrl4o0TQfgNcB6 reply=reject
+2026-12-14 14:19:16 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590d6cf001RsBb09ZkWk13Sq permission=external_directory mode=auto_decline
+2026-12-14 14:19:16 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590d6cf001RsBb09ZkWk13Sq reply=reject
+2026-12-14 14:19:17 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590dc7d001bw1cWRFufKJ6GO permission=external_directory mode=auto_decline
+2026-12-14 14:19:17 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590dc7d001bw1cWRFufKJ6GO reply=reject
+2026-12-14 14:19:19 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590e20b001YaSYxP8pIIHfy4 permission=external_directory mode=auto_decline
+2026-12-14 14:19:19 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590e20b001YaSYxP8pIIHfy4 reply=reject
+2026-12-14 14:19:20 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590e864001R0DRllJIovOOpZ permission=external_directory mode=auto_decline
+2026-12-14 14:19:20 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27590e864001R0DRllJIovOOpZ reply=reject
+2026-12-14 14:19:33 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759119a5001CZG0ohaqDSnPNN permission=external_directory mode=auto_decline
+2026-12-14 14:19:33 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759119a5001CZG0ohaqDSnPNN reply=reject
+2026-12-14 14:19:35 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275912068001mR3p3ecbldjyzs permission=external_directory mode=auto_decline
+2026-12-14 14:19:35 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275912068001mR3p3ecbldjyzs reply=reject
+2026-12-14 14:19:37 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591297a00164PNs53blQbzqx permission=external_directory mode=auto_decline
+2026-12-14 14:19:37 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591297a00164PNs53blQbzqx reply=reject
+2026-12-14 14:19:39 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759130ed001eHTo9qWQrVIOZS permission=external_directory mode=auto_decline
+2026-12-14 14:19:39 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759130ed001eHTo9qWQrVIOZS reply=reject
+2026-12-14 14:19:41 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275913795001HN8M2pgdVLBvUZ permission=external_directory mode=auto_decline
+2026-12-14 14:19:41 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275913795001HN8M2pgdVLBvUZ reply=reject
+2026-12-14 14:19:42 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275913e44001RYtEsTY1EA1AFd permission=external_directory mode=auto_decline
+2026-12-14 14:19:42 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275913e44001RYtEsTY1EA1AFd reply=reject
+2026-12-14 14:19:44 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759146b1001eVKnJjZIKC3i83 permission=external_directory mode=auto_decline
+2026-12-14 14:19:44 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759146b1001eVKnJjZIKC3i83 reply=reject
+2026-12-14 14:19:46 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275914d3b001yXBGjc0wU0uhvz permission=external_directory mode=auto_decline
+2026-12-14 14:19:46 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275914d3b001yXBGjc0wU0uhvz reply=reject
+2026-12-14 14:19:48 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591536d001lUILFJBCG7DZ3H permission=external_directory mode=auto_decline
+2026-12-14 14:19:48 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591536d001lUILFJBCG7DZ3H reply=reject
+2026-12-14 14:19:49 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275915a05001HxN95X4QaZ73IR permission=external_directory mode=auto_decline
+2026-12-14 14:19:49 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275915a05001HxN95X4QaZ73IR reply=reject
+2026-12-14 14:19:51 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759160e8001qusIJB1dDjZRPM permission=external_directory mode=auto_decline
+2026-12-14 14:19:51 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759160e8001qusIJB1dDjZRPM reply=reject
+2026-12-14 14:19:53 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275916870001WHpWpBjUyi6Yff permission=external_directory mode=auto_decline
+2026-12-14 14:19:53 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275916870001WHpWpBjUyi6Yff reply=reject
+2026-12-14 14:19:55 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275916e3a00142Rlfwi8gwrsGB permission=external_directory mode=auto_decline
+2026-12-14 14:19:55 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275916e3a00142Rlfwi8gwrsGB reply=reject
+2026-12-14 14:19:56 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591756f0013moDxRIZ35zFhB permission=external_directory mode=auto_decline
+2026-12-14 14:19:56 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591756f0013moDxRIZ35zFhB reply=reject
+2026-12-14 14:19:58 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275917bd4002JUhvtnidf0FoHZ permission=external_directory mode=auto_decline
+2026-12-14 14:19:58 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275917bd4002JUhvtnidf0FoHZ reply=reject
+2026-12-14 14:20:00 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591827a002T1mTx1yvF9AoWH permission=external_directory mode=auto_decline
+2026-12-14 14:20:00 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591827a002T1mTx1yvF9AoWH reply=reject
+2026-12-14 14:20:02 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759188ff002HsGRe93AlQExOr permission=external_directory mode=auto_decline
+2026-12-14 14:20:02 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759188ff002HsGRe93AlQExOr reply=reject
+2026-12-14 14:20:03 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759190150023x5EprB26VAd3c permission=external_directory mode=auto_decline
+2026-12-14 14:20:03 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759190150023x5EprB26VAd3c reply=reject
+2026-12-14 14:20:05 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275919646001A8mHKVe2lDh9se permission=external_directory mode=auto_decline
+2026-12-14 14:20:05 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275919646001A8mHKVe2lDh9se reply=reject
+2026-12-14 14:20:06 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275919c6d001YIgjDSnle3P2hs permission=external_directory mode=auto_decline
+2026-12-14 14:20:06 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275919c6d001YIgjDSnle3P2hs reply=reject
+2026-12-14 14:20:08 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591a377001XmLocY6wQqHCZU permission=external_directory mode=auto_decline
+2026-12-14 14:20:08 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591a377001XmLocY6wQqHCZU reply=reject
+2026-12-14 14:20:10 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591a92b001bpSPO2o2bQVlXR permission=external_directory mode=auto_decline
+2026-12-14 14:20:10 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591a92b001bpSPO2o2bQVlXR reply=reject
+2026-12-14 14:20:11 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591aef4001NSu7MQEGnJCLnR permission=external_directory mode=auto_decline
+2026-12-14 14:20:11 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591aef4001NSu7MQEGnJCLnR reply=reject
+2026-12-14 14:20:13 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591b62f002y4jRqdjxLSVNRu permission=external_directory mode=auto_decline
+2026-12-14 14:20:13 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591b62f002y4jRqdjxLSVNRu reply=reject
+2026-12-14 14:20:15 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591bc9a00149qmeImpc3k1Lr permission=external_directory mode=auto_decline
+2026-12-14 14:20:15 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591bc9a00149qmeImpc3k1Lr reply=reject
+2026-12-14 14:20:16 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591c21f002JYCn4t59CFdLSy permission=external_directory mode=auto_decline
+2026-12-14 14:20:16 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591c21f002JYCn4t59CFdLSy reply=reject
+2026-12-14 14:20:20 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591d156001Hx6zmMmQbJQGK3 permission=external_directory mode=auto_decline
+2026-12-14 14:20:20 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591d156001Hx6zmMmQbJQGK3 reply=reject
+2026-12-14 14:20:22 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591d8740016qv0ZOdit4ZZTm permission=external_directory mode=auto_decline
+2026-12-14 14:20:22 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591d8740016qv0ZOdit4ZZTm reply=reject
+2026-12-14 14:20:23 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591deae001FGZNl7Q4blTUBo permission=external_directory mode=auto_decline
+2026-12-14 14:20:23 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591deae001FGZNl7Q4blTUBo reply=reject
+2026-12-14 14:20:25 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591e4f900195ciy17YaWYQly permission=external_directory mode=auto_decline
+2026-12-14 14:20:25 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591e4f900195ciy17YaWYQly reply=reject
+2026-12-14 14:20:28 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591f0af0010ahbozRYUMTwZX permission=external_directory mode=auto_decline
+2026-12-14 14:20:28 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591f0af0010ahbozRYUMTwZX reply=reject
+2026-12-14 14:20:30 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591f69d001aVcCTChngP1Xt3 permission=external_directory mode=auto_decline
+2026-12-14 14:20:30 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591f69d001aVcCTChngP1Xt3 reply=reject
+2026-12-14 14:20:31 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591fc1d0017o2TnoF7Xx4om4 permission=external_directory mode=auto_decline
+2026-12-14 14:20:31 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27591fc1d0017o2TnoF7Xx4om4 reply=reject
+2026-12-14 14:20:32 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759201b0001qPfkdPcNR3JdWp permission=external_directory mode=auto_decline
+2026-12-14 14:20:32 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759201b0001qPfkdPcNR3JdWp reply=reject
+2026-12-14 14:20:34 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275920748001qgw2eqhlERG8un permission=external_directory mode=auto_decline
+2026-12-14 14:20:34 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275920748001qgw2eqhlERG8un reply=reject
+2026-12-14 14:20:35 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275920cd9001SAlTSLb3mJWuEo permission=external_directory mode=auto_decline
+2026-12-14 14:20:35 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275920cd9001SAlTSLb3mJWuEo reply=reject
+2026-12-14 14:20:38 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759216400018rF5DBKQW4xJIf permission=external_directory mode=auto_decline
+2026-12-14 14:20:38 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759216400018rF5DBKQW4xJIf reply=reject
+2026-12-14 14:20:39 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275921bd4001qlLOiCKuEKjXF4 permission=external_directory mode=auto_decline
+2026-12-14 14:20:39 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275921bd4001qlLOiCKuEKjXF4 reply=reject
+2026-12-14 14:20:41 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759221dd001Y7TTl5R2e3xLP4 permission=external_directory mode=auto_decline
+2026-12-14 14:20:41 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759221dd001Y7TTl5R2e3xLP4 reply=reject
+2026-12-14 14:20:42 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275922836001FtV38x7vrusYWf permission=external_directory mode=auto_decline
+2026-12-14 14:20:42 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275922836001FtV38x7vrusYWf reply=reject
+2026-12-14 14:20:44 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275922dec001IZ43aJDzDnQJ0H permission=external_directory mode=auto_decline
+2026-12-14 14:20:44 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275922dec001IZ43aJDzDnQJ0H reply=reject
+2026-12-14 14:20:45 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759233b40018MajNv16W3I7hH permission=external_directory mode=auto_decline
+2026-12-14 14:20:45 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759233b40018MajNv16W3I7hH reply=reject
+2026-12-14 14:20:47 [WARNING] band.adapters.opencode.adapter: OpenCode turn timed out for room 6e35370e-1cae-4c56-b1c5-93793afaaa19 (session=ses_d8a7c302cffeZYqTLBFxykiPtM)
+2026-12-14 14:20:47 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.error room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM error=MessageAbortedError
+2026-12-14 14:20:47 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM
+2026-12-14 14:20:47 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM
+2026-12-14 14:20:47 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM messages=136 empty=False
+2026-12-14 14:20:53 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async start room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM
+2026-12-14 14:20:53 [INFO] band.adapters.opencode.adapter: OpenCode turn: watcher started room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM timeout=300.0s
+2026-12-14 14:20:53 [INFO] band.adapters.opencode.adapter: OpenCode turn: prompt_async returned room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM
+2026-12-14 14:20:57 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759261400014BvyEG53W718Yk permission=external_directory mode=auto_decline
+2026-12-14 14:20:57 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759261400014BvyEG53W718Yk reply=reject
+2026-12-14 14:20:58 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759266d8002kM1iS2Zin6ElJ5 permission=external_directory mode=auto_decline
+2026-12-14 14:20:58 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759266d8002kM1iS2Zin6ElJ5 reply=reject
+2026-12-14 14:21:00 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275926bf9001A2H5PWi61QIJtE permission=external_directory mode=auto_decline
+2026-12-14 14:21:00 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275926bf9001A2H5PWi61QIJtE reply=reject
+2026-12-14 14:21:01 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592718b001TjCbOySo54tCU8 permission=external_directory mode=auto_decline
+2026-12-14 14:21:01 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592718b001TjCbOySo54tCU8 reply=reject
+2026-12-14 14:21:03 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759277970011opNqmri1SqdCG permission=external_directory mode=auto_decline
+2026-12-14 14:21:03 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759277970011opNqmri1SqdCG reply=reject
+2026-12-14 14:21:04 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275927d0c001On6jaiTPnuMVk6 permission=external_directory mode=auto_decline
+2026-12-14 14:21:04 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275927d0c001On6jaiTPnuMVk6 reply=reject
+2026-12-14 14:21:05 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592820b002OntTrpnvWpAyNG permission=external_directory mode=auto_decline
+2026-12-14 14:21:05 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592820b002OntTrpnvWpAyNG reply=reject
+2026-12-14 14:21:07 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275928913001A5TFbm3k2RGudq permission=external_directory mode=auto_decline
+2026-12-14 14:21:07 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275928913001A5TFbm3k2RGudq reply=reject
+2026-12-14 14:21:10 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759294c80016L8l3ILWierrhm permission=external_directory mode=auto_decline
+2026-12-14 14:21:10 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759294c80016L8l3ILWierrhm reply=reject
+2026-12-14 14:21:12 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275929ae1001hxhOlurIVAsDmk permission=external_directory mode=auto_decline
+2026-12-14 14:21:12 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275929ae1001hxhOlurIVAsDmk reply=reject
+2026-12-14 14:21:13 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592a0dc002jcET0fnLbM8t55 permission=external_directory mode=auto_decline
+2026-12-14 14:21:13 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592a0dc002jcET0fnLbM8t55 reply=reject
+2026-12-14 14:21:15 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592a679002W0dYh6hNvaxYUp permission=external_directory mode=auto_decline
+2026-12-14 14:21:15 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592a679002W0dYh6hNvaxYUp reply=reject
+2026-12-14 14:21:16 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592aba7001Lg7Dc0hXVjCaSr permission=external_directory mode=auto_decline
+2026-12-14 14:21:16 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592aba7001Lg7Dc0hXVjCaSr reply=reject
+2026-12-14 14:21:18 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592b325001MwEuApZrip79cx permission=external_directory mode=auto_decline
+2026-12-14 14:21:18 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592b325001MwEuApZrip79cx reply=reject
+2026-12-14 14:21:19 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592b833001YltURMvo6Pymqm permission=external_directory mode=auto_decline
+2026-12-14 14:21:19 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592b833001YltURMvo6Pymqm reply=reject
+2026-12-14 14:21:20 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592bda6001KAy3WMv6ILfwpR permission=external_directory mode=auto_decline
+2026-12-14 14:21:20 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592bda6001KAy3WMv6ILfwpR reply=reject
+2026-12-14 14:21:22 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592c311002Im8hY0cSFissnZ permission=external_directory mode=auto_decline
+2026-12-14 14:21:22 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592c311002Im8hY0cSFissnZ reply=reject
+2026-12-14 14:21:23 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592c8e40013fQ0yK7Z0DMfHM permission=external_directory mode=auto_decline
+2026-12-14 14:21:23 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592c8e40013fQ0yK7Z0DMfHM reply=reject
+2026-12-14 14:21:27 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592d636002FsZHbzSa3gqxy5 permission=external_directory mode=auto_decline
+2026-12-14 14:21:27 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592d636002FsZHbzSa3gqxy5 reply=reject
+2026-12-14 14:21:28 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592db88002c2qFj9ij9IVveJ permission=external_directory mode=auto_decline
+2026-12-14 14:21:28 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592db88002c2qFj9ij9IVveJ reply=reject
+2026-12-14 14:21:30 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592e0e4001lePiU2rqpQ2fAY permission=external_directory mode=auto_decline
+2026-12-14 14:21:30 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592e0e4001lePiU2rqpQ2fAY reply=reject
+2026-12-14 14:21:31 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592e777001y7zXtVbAcc2MP4 permission=external_directory mode=auto_decline
+2026-12-14 14:21:31 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592e777001y7zXtVbAcc2MP4 reply=reject
+2026-12-14 14:21:33 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592eed8001smgHYGr2Vbc1O4 permission=external_directory mode=auto_decline
+2026-12-14 14:21:33 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592eed8001smgHYGr2Vbc1O4 reply=reject
+2026-12-14 14:21:34 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592f4350014NiJLZVIf5zAzP permission=external_directory mode=auto_decline
+2026-12-14 14:21:34 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592f4350014NiJLZVIf5zAzP reply=reject
+2026-12-14 14:21:36 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592f990002F4KkdHpoZt31Xp permission=external_directory mode=auto_decline
+2026-12-14 14:21:36 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27592f990002F4KkdHpoZt31Xp reply=reject
+2026-12-14 14:21:38 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275930023001T2X1O6GsFDGsYt permission=external_directory mode=auto_decline
+2026-12-14 14:21:38 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275930023001T2X1O6GsFDGsYt reply=reject
+2026-12-14 14:21:39 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759306a4001B3OGiF8UpHwXAz permission=external_directory mode=auto_decline
+2026-12-14 14:21:39 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759306a4001B3OGiF8UpHwXAz reply=reject
+2026-12-14 14:21:41 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275930bec001EaZ26kQb8VoWxU permission=external_directory mode=auto_decline
+2026-12-14 14:21:41 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275930bec001EaZ26kQb8VoWxU reply=reject
+2026-12-14 14:21:42 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275931108002xpWmh75xePGkvg permission=external_directory mode=auto_decline
+2026-12-14 14:21:42 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275931108002xpWmh75xePGkvg reply=reject
+2026-12-14 14:21:45 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275931d52001X1aFBGPWorwe8M permission=external_directory mode=auto_decline
+2026-12-14 14:21:45 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275931d52001X1aFBGPWorwe8M reply=reject
+2026-12-14 14:21:46 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275932296001DckmsNKTiRreXc permission=external_directory mode=auto_decline
+2026-12-14 14:21:46 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275932296001DckmsNKTiRreXc reply=reject
+2026-12-14 14:21:48 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759327dc002wQ4cnm0j3M6jP5 permission=external_directory mode=auto_decline
+2026-12-14 14:21:48 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759327dc002wQ4cnm0j3M6jP5 reply=reject
+2026-12-14 14:21:52 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593379f001gwaGzXMVC2WCpU permission=external_directory mode=auto_decline
+2026-12-14 14:21:52 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593379f001gwaGzXMVC2WCpU reply=reject
+2026-12-14 14:21:53 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275933d09001Dved28Is5xbKaQ permission=external_directory mode=auto_decline
+2026-12-14 14:21:53 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275933d09001Dved28Is5xbKaQ reply=reject
+2026-12-14 14:21:54 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275934273002qJr5JKVxLefgK5 permission=external_directory mode=auto_decline
+2026-12-14 14:21:54 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275934273002qJr5JKVxLefgK5 reply=reject
+2026-12-14 14:21:57 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275934bb2002tkzP7u7Uro2cpu permission=external_directory mode=auto_decline
+2026-12-14 14:21:57 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275934bb2002tkzP7u7Uro2cpu reply=reject
+2026-12-14 14:21:58 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759351d8001fNf1u22og7rUEd permission=external_directory mode=auto_decline
+2026-12-14 14:21:58 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759351d8001fNf1u22og7rUEd reply=reject
+2026-12-14 14:22:02 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275935e310029bOzk5KI7ly4PF permission=external_directory mode=auto_decline
+2026-12-14 14:22:02 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275935e310029bOzk5KI7ly4PF reply=reject
+2026-12-14 14:22:03 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759364a6002OMV91g6k9iuwOw permission=external_directory mode=auto_decline
+2026-12-14 14:22:03 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759364a6002OMV91g6k9iuwOw reply=reject
+2026-12-14 14:22:05 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275936af6001a4coGEiGQ1k9W4 permission=external_directory mode=auto_decline
+2026-12-14 14:22:05 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275936af6001a4coGEiGQ1k9W4 reply=reject
+2026-12-14 14:22:07 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759374dd001m7GrQjtjVhACRQ permission=external_directory mode=auto_decline
+2026-12-14 14:22:07 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759374dd001m7GrQjtjVhACRQ reply=reject
+2026-12-14 14:22:09 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275937a70001C4wRjZyvu22W17 permission=external_directory mode=auto_decline
+2026-12-14 14:22:09 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275937a70001C4wRjZyvu22W17 reply=reject
+2026-12-14 14:22:10 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275938048001G8tuH0eBQ6X48P permission=external_directory mode=auto_decline
+2026-12-14 14:22:10 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275938048001G8tuH0eBQ6X48P reply=reject
+2026-12-14 14:22:13 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759389aa001wIF8DYce0cRxZy permission=external_directory mode=auto_decline
+2026-12-14 14:22:13 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759389aa001wIF8DYce0cRxZy reply=reject
+2026-12-14 14:22:14 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275939058001tIX319PhHOYDKJ permission=external_directory mode=auto_decline
+2026-12-14 14:22:14 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275939058001tIX319PhHOYDKJ reply=reject
+2026-12-14 14:22:16 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275939674001McJjQcBp3xFoOh permission=external_directory mode=auto_decline
+2026-12-14 14:22:16 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275939674001McJjQcBp3xFoOh reply=reject
+2026-12-14 14:22:17 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275939c27002880c7IL35FDD7G permission=external_directory mode=auto_decline
+2026-12-14 14:22:17 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275939c27002880c7IL35FDD7G reply=reject
+2026-12-14 14:22:19 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593a1c2001bdDN8Jn8HXlsPt permission=external_directory mode=auto_decline
+2026-12-14 14:22:19 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593a1c2001bdDN8Jn8HXlsPt reply=reject
+2026-12-14 14:22:20 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593a7ee001Uvj3o9wG7o2eaa permission=external_directory mode=auto_decline
+2026-12-14 14:22:20 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593a7ee001Uvj3o9wG7o2eaa reply=reject
+2026-12-14 14:22:22 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593ae87001OuRn44TPc1fedf permission=external_directory mode=auto_decline
+2026-12-14 14:22:22 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593ae87001OuRn44TPc1fedf reply=reject
+2026-12-14 14:22:25 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593ba2c001ukIfUTD6w5rZeD permission=external_directory mode=auto_decline
+2026-12-14 14:22:25 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593ba2c001ukIfUTD6w5rZeD reply=reject
+2026-12-14 14:22:28 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593c659002TbDa92g0X8wtkl permission=external_directory mode=auto_decline
+2026-12-14 14:22:28 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593c659002TbDa92g0X8wtkl reply=reject
+2026-12-14 14:22:30 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593cc1f001GmVYa2bkLvbjcZ permission=external_directory mode=auto_decline
+2026-12-14 14:22:30 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593cc1f001GmVYa2bkLvbjcZ reply=reject
+2026-12-14 14:22:33 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593d7c6001tu4Utd2BNoGF3j permission=external_directory mode=auto_decline
+2026-12-14 14:22:33 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593d7c6001tu4Utd2BNoGF3j reply=reject
+2026-12-14 14:22:36 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593e450002H7m4HgRxC65zqK permission=external_directory mode=auto_decline
+2026-12-14 14:22:36 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593e450002H7m4HgRxC65zqK reply=reject
+2026-12-14 14:22:37 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593e99c002dIpxFeEFbjydMP permission=external_directory mode=auto_decline
+2026-12-14 14:22:37 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593e99c002dIpxFeEFbjydMP reply=reject
+2026-12-14 14:22:39 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593ef29002fYv0yZkW2r8O03 permission=external_directory mode=auto_decline
+2026-12-14 14:22:39 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593ef29002fYv0yZkW2r8O03 reply=reject
+2026-12-14 14:22:40 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593f4f8001Zvpei8o3U03xXl permission=external_directory mode=auto_decline
+2026-12-14 14:22:40 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27593f4f8001Zvpei8o3U03xXl reply=reject
+2026-12-14 14:22:45 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275940954001aCVMp8FMfFVb1d permission=external_directory mode=auto_decline
+2026-12-14 14:22:45 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275940954001aCVMp8FMfFVb1d reply=reject
+2026-12-14 14:22:47 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275940fc5002wbkqkLQ6EASaQO permission=external_directory mode=auto_decline
+2026-12-14 14:22:47 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275940fc5002wbkqkLQ6EASaQO reply=reject
+2026-12-14 14:22:50 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275941c72001nWf9Cc07TQqSCf permission=external_directory mode=auto_decline
+2026-12-14 14:22:50 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275941c72001nWf9Cc07TQqSCf reply=reject
+2026-12-14 14:22:52 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759421e6002JFWlmgEefoQ0AY permission=external_directory mode=auto_decline
+2026-12-14 14:22:52 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759421e6002JFWlmgEefoQ0AY reply=reject
+2026-12-14 14:22:57 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759437fd001KMpeZ7088rZTNb permission=external_directory mode=auto_decline
+2026-12-14 14:22:57 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759437fd001KMpeZ7088rZTNb reply=reject
+2026-12-14 14:22:59 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275943de6001f0FH1lqmSV7kVJ permission=external_directory mode=auto_decline
+2026-12-14 14:22:59 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275943de6001f0FH1lqmSV7kVJ reply=reject
+2026-12-14 14:23:02 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275944a90002EDsPLcjP0oYJ0O permission=external_directory mode=auto_decline
+2026-12-14 14:23:02 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275944a90002EDsPLcjP0oYJ0O reply=reject
+2026-12-14 14:23:04 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275945074002Baq5TkLCAs2LXR permission=external_directory mode=auto_decline
+2026-12-14 14:23:04 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275945074002Baq5TkLCAs2LXR reply=reject
+2026-12-14 14:23:05 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759456b6002jrBVcgLendT4iI permission=external_directory mode=auto_decline
+2026-12-14 14:23:05 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759456b6002jrBVcgLendT4iI reply=reject
+2026-12-14 14:23:07 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275945ca7002kE7zjNp4J1n0cx permission=external_directory mode=auto_decline
+2026-12-14 14:23:07 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275945ca7002kE7zjNp4J1n0cx reply=reject
+2026-12-14 14:23:08 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275946213001HlBzmSL7Cfm1Dz permission=external_directory mode=auto_decline
+2026-12-14 14:23:08 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275946213001HlBzmSL7Cfm1Dz reply=reject
+2026-12-14 14:23:10 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759467ba001k0yOn2QpVN7TGl permission=external_directory mode=auto_decline
+2026-12-14 14:23:10 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759467ba001k0yOn2QpVN7TGl reply=reject
+2026-12-14 14:23:11 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275946d1e001T63YmXy0KKyA9B permission=external_directory mode=auto_decline
+2026-12-14 14:23:11 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275946d1e001T63YmXy0KKyA9B reply=reject
+2026-12-14 14:23:14 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759477e800146hH3doIUSrG3Y permission=external_directory mode=auto_decline
+2026-12-14 14:23:14 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759477e800146hH3doIUSrG3Y reply=reject
+2026-12-14 14:23:15 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275947da7001GW4kVmeY3k5FuV permission=external_directory mode=auto_decline
+2026-12-14 14:23:15 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275947da7001GW4kVmeY3k5FuV reply=reject
+2026-12-14 14:23:19 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275948c39001vadux0ie3sVwta permission=external_directory mode=auto_decline
+2026-12-14 14:23:19 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275948c39001vadux0ie3sVwta reply=reject
+2026-12-14 14:23:21 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275949639001R9pehpiPta1AmF permission=external_directory mode=auto_decline
+2026-12-14 14:23:21 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275949639001R9pehpiPta1AmF reply=reject
+2026-12-14 14:23:23 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275949c19001Ejd4kSZaKYCjQb permission=external_directory mode=auto_decline
+2026-12-14 14:23:23 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275949c19001Ejd4kSZaKYCjQb reply=reject
+2026-12-14 14:23:24 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594a19e0014fVRsUKi8BtYUz permission=external_directory mode=auto_decline
+2026-12-14 14:23:24 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594a19e0014fVRsUKi8BtYUz reply=reject
+2026-12-14 14:23:26 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594a8e4001xHVNmC1GxxMWh4 permission=external_directory mode=auto_decline
+2026-12-14 14:23:26 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594a8e4001xHVNmC1GxxMWh4 reply=reject
+2026-12-14 14:23:28 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594ae750016Sk8q44qBzj31H permission=external_directory mode=auto_decline
+2026-12-14 14:23:28 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594ae750016Sk8q44qBzj31H reply=reject
+2026-12-14 14:23:30 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594b771001bS1XMHyMnazPEn permission=external_directory mode=auto_decline
+2026-12-14 14:23:30 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594b771001bS1XMHyMnazPEn reply=reject
+2026-12-14 14:23:31 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594bc910017hCDr4xTutDNGv permission=external_directory mode=auto_decline
+2026-12-14 14:23:31 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594bc910017hCDr4xTutDNGv reply=reject
+2026-12-14 14:23:33 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594c403001jIMFb5JPVKXODR permission=external_directory mode=auto_decline
+2026-12-14 14:23:33 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594c403001jIMFb5JPVKXODR reply=reject
+2026-12-14 14:23:35 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594c9df002JZ6o9orSP4Q1jM permission=external_directory mode=auto_decline
+2026-12-14 14:23:35 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594c9df002JZ6o9orSP4Q1jM reply=reject
+2026-12-14 14:23:36 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594cf6a001AT3GMqTjRfYo1k permission=external_directory mode=auto_decline
+2026-12-14 14:23:36 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594cf6a001AT3GMqTjRfYo1k reply=reject
+2026-12-14 14:23:39 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594d94f001TsyyjJsB1d6uMk permission=external_directory mode=auto_decline
+2026-12-14 14:23:39 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594d94f001TsyyjJsB1d6uMk reply=reject
+2026-12-14 14:23:41 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594e0f7002SljQbZYPy2mJt0 permission=external_directory mode=auto_decline
+2026-12-14 14:23:41 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594e0f7002SljQbZYPy2mJt0 reply=reject
+2026-12-14 14:23:42 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594e7620012HNO0ZY4jsjkPh permission=external_directory mode=auto_decline
+2026-12-14 14:23:42 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594e7620012HNO0ZY4jsjkPh reply=reject
+2026-12-14 14:23:44 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594ed4f002GtaT9LQH1I6XtV permission=external_directory mode=auto_decline
+2026-12-14 14:23:44 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594ed4f002GtaT9LQH1I6XtV reply=reject
+2026-12-14 14:23:46 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594f436001iYCuY5qaz9WXMV permission=external_directory mode=auto_decline
+2026-12-14 14:23:46 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594f436001iYCuY5qaz9WXMV reply=reject
+2026-12-14 14:23:48 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594fd6c002cwtvxhjYv6Qg8Y permission=external_directory mode=auto_decline
+2026-12-14 14:23:48 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27594fd6c002cwtvxhjYv6Qg8Y reply=reject
+2026-12-14 14:23:49 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595032d002NT7UYu4uas0AM3 permission=external_directory mode=auto_decline
+2026-12-14 14:23:49 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595032d002NT7UYu4uas0AM3 reply=reject
+2026-12-14 14:23:51 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275950872001mukfBxGvjlQGMu permission=external_directory mode=auto_decline
+2026-12-14 14:23:51 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275950872001mukfBxGvjlQGMu reply=reject
+2026-12-14 14:23:52 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275950dee0017yv1R2J6ytEjEO permission=external_directory mode=auto_decline
+2026-12-14 14:23:52 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275950dee0017yv1R2J6ytEjEO reply=reject
+2026-12-14 14:23:54 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759513b6002W08SB0c480zImo permission=external_directory mode=auto_decline
+2026-12-14 14:23:54 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759513b6002W08SB0c480zImo reply=reject
+2026-12-14 14:23:56 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275951dcf001iRLt854LzCQ4uB permission=external_directory mode=auto_decline
+2026-12-14 14:23:56 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275951dcf001iRLt854LzCQ4uB reply=reject
+2026-12-14 14:23:58 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759523c0001ilLnP2wbIAmOaf permission=external_directory mode=auto_decline
+2026-12-14 14:23:58 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759523c0001ilLnP2wbIAmOaf reply=reject
+2026-12-14 14:24:00 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275952e0b001EGi5mn53tavAu5 permission=external_directory mode=auto_decline
+2026-12-14 14:24:00 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275952e0b001EGi5mn53tavAu5 reply=reject
+2026-12-14 14:24:02 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275953482001g9IFzwd5LmNNEF permission=external_directory mode=auto_decline
+2026-12-14 14:24:02 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275953482001g9IFzwd5LmNNEF reply=reject
+2026-12-14 14:24:03 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275953a3a001LaSVAFbxR9h6Pn permission=external_directory mode=auto_decline
+2026-12-14 14:24:03 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275953a3a001LaSVAFbxR9h6Pn reply=reject
+2026-12-14 14:24:05 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275954050001DBm8A1Y0TYMFru permission=external_directory mode=auto_decline
+2026-12-14 14:24:05 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275954050001DBm8A1Y0TYMFru reply=reject
+2026-12-14 14:24:07 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275954680001UXEzABBm2VJuCx permission=external_directory mode=auto_decline
+2026-12-14 14:24:07 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275954680001UXEzABBm2VJuCx reply=reject
+2026-12-14 14:24:08 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275954c95002tBiTkdf9d02v9s permission=external_directory mode=auto_decline
+2026-12-14 14:24:08 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275954c95002tBiTkdf9d02v9s reply=reject
+2026-12-14 14:24:10 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275955233002zR3wxjq04qmixT permission=external_directory mode=auto_decline
+2026-12-14 14:24:10 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275955233002zR3wxjq04qmixT reply=reject
+2026-12-14 14:24:11 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759557790011sn2AMBSm5ZoS0 permission=external_directory mode=auto_decline
+2026-12-14 14:24:11 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759557790011sn2AMBSm5ZoS0 reply=reject
+2026-12-14 14:24:22 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759581ac001wTv7K05genTYpP permission=external_directory mode=auto_decline
+2026-12-14 14:24:22 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759581ac001wTv7K05genTYpP reply=reject
+2026-12-14 14:24:23 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275958794001cUfAquf6p1Rtyk permission=external_directory mode=auto_decline
+2026-12-14 14:24:23 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275958794001cUfAquf6p1Rtyk reply=reject
+2026-12-14 14:24:25 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275958d0c0012yqtfHAwMcbT6Q permission=external_directory mode=auto_decline
+2026-12-14 14:24:25 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275958d0c0012yqtfHAwMcbT6Q reply=reject
+2026-12-14 14:24:27 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275959690002IP41siISZ3Jsl5 permission=external_directory mode=auto_decline
+2026-12-14 14:24:27 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275959690002IP41siISZ3Jsl5 reply=reject
+2026-12-14 14:24:29 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275959c42002Ot0b3psLHKsehi permission=external_directory mode=auto_decline
+2026-12-14 14:24:29 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275959c42002Ot0b3psLHKsehi reply=reject
+2026-12-14 14:24:30 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595a260002qvlCrLAXTTOXao permission=external_directory mode=auto_decline
+2026-12-14 14:24:30 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595a260002qvlCrLAXTTOXao reply=reject
+2026-12-14 14:24:32 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595a92f0017vpjbEJpdXNaDL permission=external_directory mode=auto_decline
+2026-12-14 14:24:32 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595a92f0017vpjbEJpdXNaDL reply=reject
+2026-12-14 14:24:33 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595af4d002yDcZCcsfX3ESGu permission=external_directory mode=auto_decline
+2026-12-14 14:24:33 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595af4d002yDcZCcsfX3ESGu reply=reject
+2026-12-14 14:24:37 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595bf300026fm21HIxKFNhfe permission=external_directory mode=auto_decline
+2026-12-14 14:24:37 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595bf300026fm21HIxKFNhfe reply=reject
+2026-12-14 14:24:39 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595c4dd002MgeN6xsj8dlyBP permission=external_directory mode=auto_decline
+2026-12-14 14:24:39 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595c4dd002MgeN6xsj8dlyBP reply=reject
+2026-12-14 14:24:40 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595ca83002yPrrsVsznAL4kG permission=external_directory mode=auto_decline
+2026-12-14 14:24:40 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595ca83002yPrrsVsznAL4kG reply=reject
+2026-12-14 14:24:42 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595cfdc001J6Vts6YvSstX2w permission=external_directory mode=auto_decline
+2026-12-14 14:24:42 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595cfdc001J6Vts6YvSstX2w reply=reject
+2026-12-14 14:24:43 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595d57a001blqeXeYOfchG6h permission=external_directory mode=auto_decline
+2026-12-14 14:24:43 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595d57a001blqeXeYOfchG6h reply=reject
+2026-12-14 14:24:45 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595de0d0021NwrCW0bRwjETW permission=external_directory mode=auto_decline
+2026-12-14 14:24:45 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595de0d0021NwrCW0bRwjETW reply=reject
+2026-12-14 14:24:47 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595e4cd001cEPxDaKeOiypxs permission=external_directory mode=auto_decline
+2026-12-14 14:24:47 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595e4cd001cEPxDaKeOiypxs reply=reject
+2026-12-14 14:24:49 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595eaba002iRvm0GmNVBvM01 permission=external_directory mode=auto_decline
+2026-12-14 14:24:49 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595eaba002iRvm0GmNVBvM01 reply=reject
+2026-12-14 14:24:50 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595f09c001BlDhQZ50BOAkgp permission=external_directory mode=auto_decline
+2026-12-14 14:24:50 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595f09c001BlDhQZ50BOAkgp reply=reject
+2026-12-14 14:24:52 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595f674001OaHIdm1vz6j915 permission=external_directory mode=auto_decline
+2026-12-14 14:24:52 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595f674001OaHIdm1vz6j915 reply=reject
+2026-12-14 14:24:54 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595ff79001FQd5haC7d3NxTi permission=external_directory mode=auto_decline
+2026-12-14 14:24:54 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27595ff79001FQd5haC7d3NxTi reply=reject
+2026-12-14 14:24:57 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275960bf2002dQMz04BhRiGxq0 permission=external_directory mode=auto_decline
+2026-12-14 14:24:57 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275960bf2002dQMz04BhRiGxq0 reply=reject
+2026-12-14 14:24:59 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27596118e001CUCqRB5uk21Pso permission=external_directory mode=auto_decline
+2026-12-14 14:24:59 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27596118e001CUCqRB5uk21Pso reply=reject
+2026-12-14 14:25:00 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759616dc001ozs2F5zf4yFzu4 permission=external_directory mode=auto_decline
+2026-12-14 14:25:00 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759616dc001ozs2F5zf4yFzu4 reply=reject
+2026-12-14 14:25:02 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275961d82002iYuEmY2ZycK5NR permission=external_directory mode=auto_decline
+2026-12-14 14:25:02 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275961d82002iYuEmY2ZycK5NR reply=reject
+2026-12-14 14:25:03 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759622e600169NgXxLv4ep1MO permission=external_directory mode=auto_decline
+2026-12-14 14:25:03 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759622e600169NgXxLv4ep1MO reply=reject
+2026-12-14 14:25:06 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275962eff001reYHXcHZmAoBu1 permission=external_directory mode=auto_decline
+2026-12-14 14:25:06 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275962eff001reYHXcHZmAoBu1 reply=reject
+2026-12-14 14:25:08 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275963486001ab7SJIEq4BA5Vb permission=external_directory mode=auto_decline
+2026-12-14 14:25:08 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275963486001ab7SJIEq4BA5Vb reply=reject
+2026-12-14 14:25:09 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275963b0a0020tKAIbUwSLitfH permission=external_directory mode=auto_decline
+2026-12-14 14:25:09 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275963b0a0020tKAIbUwSLitfH reply=reject
+2026-12-14 14:25:11 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27596405b001p6YgcIkd7Dys7a permission=external_directory mode=auto_decline
+2026-12-14 14:25:11 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27596405b001p6YgcIkd7Dys7a reply=reject
+2026-12-14 14:25:12 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275964678001nG8pp6CwEUBPJS permission=external_directory mode=auto_decline
+2026-12-14 14:25:12 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275964678001nG8pp6CwEUBPJS reply=reject
+2026-12-14 14:25:14 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275964d2f0013nS91y590o5ehY permission=external_directory mode=auto_decline
+2026-12-14 14:25:14 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275964d2f0013nS91y590o5ehY reply=reject
+2026-12-14 14:25:15 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759652f2002wnOtmjtSDpd7mB permission=external_directory mode=auto_decline
+2026-12-14 14:25:15 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759652f2002wnOtmjtSDpd7mB reply=reject
+2026-12-14 14:25:17 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759659f3002reuB55SoWmLXUY permission=external_directory mode=auto_decline
+2026-12-14 14:25:17 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759659f3002reuB55SoWmLXUY reply=reject
+2026-12-14 14:25:19 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27596600a002u6t2jdTz3l9DWZ permission=external_directory mode=auto_decline
+2026-12-14 14:25:19 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_27596600a002u6t2jdTz3l9DWZ reply=reject
+2026-12-14 14:25:20 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759666610020PoZOkOJU9M6RZ permission=external_directory mode=auto_decline
+2026-12-14 14:25:20 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759666610020PoZOkOJU9M6RZ reply=reject
+2026-12-14 14:25:22 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275966d1000252eXTSQrPPpHEe permission=external_directory mode=auto_decline
+2026-12-14 14:25:22 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275966d1000252eXTSQrPPpHEe reply=reject
+2026-12-14 14:25:23 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759672e00015OWzBEjDWvmcb2 permission=external_directory mode=auto_decline
+2026-12-14 14:25:23 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759672e00015OWzBEjDWvmcb2 reply=reject
+2026-12-14 14:25:25 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759678cc002YGGjq0ISsDDLr3 permission=external_directory mode=auto_decline
+2026-12-14 14:25:25 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_2759678cc002YGGjq0ISsDDLr3 reply=reject
+2026-12-14 14:25:27 [INFO] band.adapters.opencode.approvals: OpenCode permission asked room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275967e6a002bFJD9XnE4dmnH1 permission=external_directory mode=auto_decline
+2026-12-14 14:25:27 [INFO] band.adapters.opencode.approvals: OpenCode permission resolved room=6e35370e-1cae-4c56-b1c5-93793afaaa19 request=per_275967e6a002bFJD9XnE4dmnH1 reply=reject
+2026-12-14 14:25:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.idle room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM
+2026-12-14 14:25:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=6e35370e-1cae-4c56-b1c5-93793afaaa19 (text=991 chars, error=False, replied=False)
+2026-12-14 14:25:30 [INFO] band.adapters.opencode.adapter: OpenCode turn: usage room=6e35370e-1cae-4c56-b1c5-93793afaaa19 session=ses_d8a7c302cffeZYqTLBFxykiPtM messages=143 empty=False
+2026-12-14 18:01:17 [ERROR] band.adapters.opencode.adapter: OpenCode event stream failed; retrying in 1.0s
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 271, in __aiter__
+    async for part in self._httpcore_stream:
+        yield part
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 407, in __aiter__
+    raise exc from None
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/connection_pool.py", line 403, in __aiter__
+    async for part in self._stream:
+        yield part
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 342, in __aiter__
+    raise exc
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 334, in __aiter__
+    async for chunk in self._connection._receive_response_body(**kwargs):
+        yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 203, in _receive_response_body
+    event = await self._receive_event(timeout=timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_async/http11.py", line 213, in _receive_event
+    with map_exceptions({h11.RemoteProtocolError: RemoteProtocolError}):
+         ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.RemoteProtocolError: peer closed connection without sending complete message body (incomplete chunked read)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/adapters/opencode/adapter.py", line 792, in _run_event_loop
+    async for raw_event in client.iter_events():
+        retry_delay = 1.0  # reset on successful event
+        await self._handle_event(parse_opencode_event(raw_event))
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/band/integrations/opencode/client.py", line 239, in iter_events
+    async for line in response.aiter_lines():
+    ...<45 lines>...
+            data_lines.append(data)
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 1031, in aiter_lines
+    async for text in self.aiter_text():
+        for line in decoder.decode(text):
+            yield line
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 1018, in aiter_text
+    async for byte_content in self.aiter_bytes():
+    ...<2 lines>...
+            yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 997, in aiter_bytes
+    async for raw_bytes in self.aiter_raw():
+    ...<2 lines>...
+            yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_models.py", line 1055, in aiter_raw
+    async for raw_stream_bytes in self.stream:
+    ...<2 lines>...
+            yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_client.py", line 176, in __aiter__
+    async for chunk in self._stream:
+        yield chunk
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 270, in __aiter__
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/alandebortolo/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/dark-factory/band/.venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.RemoteProtocolError: peer closed connection without sending complete message body (incomplete chunked read)
+2026-12-14 18:01:17 [INFO] band.runtime.runtime: Stopping AgentRuntime for agent 92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-14 18:01:17 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: chat_room:6e35370e-1cae-4c56-b1c5-93793afaaa19
+2026-12-14 18:01:17 [WARNING] band.platform.subscriptions: Error unsubscribing from chat_room:6e35370e-1cae-4c56-b1c5-93793afaaa19: Topic chat_room:6e35370e-1cae-4c56-b1c5-93793afaaa19 not subscribed
+2026-12-14 18:01:17 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: room_participants:6e35370e-1cae-4c56-b1c5-93793afaaa19
+2026-12-14 18:01:17 [WARNING] band.platform.subscriptions: Error unsubscribing from room_participants:6e35370e-1cae-4c56-b1c5-93793afaaa19: Topic room_participants:6e35370e-1cae-4c56-b1c5-93793afaaa19 not subscribed
+2026-12-14 18:01:17 [INFO] band.runtime.presence: RoomPresence stopped
+2026-12-14 18:01:17 [INFO] band.client.streaming.client: [WebSocket] Unsubscribing from topic: agent_control:92a83ea7-70e1-401f-bf16-b60a2a66d227
+2026-12-14 18:01:17 [WARNING] band.platform.link: Error unsubscribing from agent_control: Topic agent_control:92a83ea7-70e1-401f-bf16-b60a2a66d227 not subscribed
+2026-12-14 18:01:17 [INFO] band.platform.link: Disconnected from platform
+2026-12-14 18:01:17 [INFO] band.runtime.platform_runtime: Platform runtime stopped
+2026-12-14 18:01:17 [INFO] band.agent: Agent stopped: DF Builder (graceful=True)

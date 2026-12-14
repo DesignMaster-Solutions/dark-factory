@@ -1,0 +1,8 @@
+harness could not complete: service did not become healthy at http://df-svc-cc6dc73a34ec:8080 within 60s (last: not ready)
+--- container logs (df-svc-cc6dc73a34ec) ---
+
+building /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/_ext/band-work/result/stage-1 ...
+highest contiguous stage: 0
+claimed stage: none (a suite passed under 50% of its checks)
+report: /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/_ext/band-work/checks/s1-20261214180117/report.json
+NOTE: this run only includes a portion of the full tests that are applied before judging; this is meant to provide directional feedback, and ultimately you may not pass the stage with the full set of tests.

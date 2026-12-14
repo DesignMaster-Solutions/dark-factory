@@ -1,0 +1,2 @@
+room 6e35370e-1cae-4c56-b1c5-93793afaaa19 workspace /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/_ext/band-work/result
+: fim rc=1

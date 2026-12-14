@@ -1,0 +1,28 @@
+# First official-style run: Exposure stage 1 (14 Dec 2026, kick-off)
+
+Fresh room `6e35370e`, fresh result repository, three seats (OpenCode + `poolside/laguna-xs-2.1`).
+Dispatched at 14:00 SP by `band/rehearse.sh` with `DF_JOB` = task line + the full `stage-1.md` + check
+(`job-stage-1.txt`); check = `sh check.sh 1` (the event harness, isolated mode) prints `claimed stage: 1`.
+No human message after the dispatch. Room timeout 4 h.
+
+Result: **failed, not a submission candidate.** `closed_rc=1`; final official check (`final-check/`):
+`service did not become healthy ... within 60s`, `claimed stage: none`. No git commit was made.
+
+What happened (from `room.txt`, timestamps UTC):
+
+| time | event |
+|---|---|
+| 17:00-17:05 | Planner reads the repo and hands item 1 to Builder |
+| 17:05-17:13 | Builder writes `stage-1/` (Dockerfile, RUN.md, 54 KB app.py, copied in `product/`); turn hits the 300 s limit |
+| 17:10-18:00 | Checker runs the harness 6 times (1-2 min each): no Dockerfile yet, then service never healthy |
+| 17:20 | Builder loops on `git add` in the parent folder (outside the workspace, denied 10+ times); never commits |
+| after 17:13 | `app.py` never changes again |
+| 17:30-21:03 | Checker turns time out with no verdict; Planner re-asks; 3 h with no product change |
+| 21:03 | Planner names a NameError in app.py and @mentions the person instead of Builder |
+
+Factory defects to fix before the next fresh run:
+1. A BLOCKED verdict never reached Builder as a fix request, so the failing startup log was never acted on.
+2. Checker turns time out (300 s) while the model loops, not because the harness is slow (1-2 min).
+3. Builder runs git outside the workspace; the job/repo root must be the only git target.
+4. Planner diagnosed the bug itself and addressed the person mid-run (autonomy rule).
+5. A 3B-active model wrote a 54 KB single file that does not start: items must be smaller than "stage 1".

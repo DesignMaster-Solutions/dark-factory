@@ -1,0 +1,3 @@
+service did not become healthy at http://df-svc-cc6dc73a34ec:8080 within 60s (last: not ready)
+--- container logs (df-svc-cc6dc73a34ec) ---
+
