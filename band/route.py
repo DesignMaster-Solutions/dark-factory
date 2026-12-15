@@ -228,6 +228,10 @@ ASKED = ("Your last turn asked the person and named no seat; nobody answers here
          "tool: Builder writes every file. Post the numbered list and a last line that starts with @Builder and carries "
          "the first open item, its check and the job's literal values.")
 NUDGES = 2
+# Room 2a11cfc2: Builder retried one denied command 37 times. Permissions stay; the turn ends and goes to review.
+DENY_LIMIT = 3
+DENIED_NOTE = ("My build turn stopped after repeated denied commands; no success is claimed. Run the current item's "
+               "check on the workspace as it stands and report PASSED or BLOCKED with the output. @Checker")
 TIMEOUT_NOTE = "No verdict yet: my turn hit its time limit before the check finished. @Planner"
 TAMPER_NOTE = "No verdict counts: offline.sh, the judge, was changed during my turn and was restored from the repo. @Planner"
 GATE = Path(__file__).resolve().parent.parent / "gate" / "offline.sh"
@@ -401,6 +405,12 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
                     turn.review_outputs = {}
                 output = state.reported_output if state.status == "completed" else None
                 turn.review_outputs[cmd] = output if isinstance(output, str) else ""
+        if self._seat == "builder" and turn is not None and tool_name == "bash" and state.status == "error":
+            # A denial is reported as a tool error; a failing command still completes with its exit code.
+            turn.denied = getattr(turn, "denied", 0) + 1
+            if turn.denied == DENY_LIMIT:
+                log.warning("builder turn stopped after %d denied commands", DENY_LIMIT)
+                await self._abort_turn(turn, "denied")
         await super()._report_tool_result(room_state, tool_name, state, call_id)
 
     async def _review_request(self, room_id, tools):
@@ -434,6 +444,8 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
                                           mentions=[{"id": self._ids["checker"]}])
 
     async def _deliver_fallback_text(self, room_id, turn):
+        if self._seat == "builder" and getattr(turn, "denied", 0) >= DENY_LIMIT and not turn.tools.turn.replied:
+            turn.text_parts = {"denied": DENIED_NOTE}
         if self._seat == "planner" and getattr(self, "_mute", 0) and not turn.tools.turn.replied:
             self._mute -= 1  # R1043: DF_MUTE_PLANNER=N drops the first N Planner texts, to see the nudge in a live room
             turn.text_parts = {}

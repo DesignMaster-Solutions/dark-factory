@@ -550,6 +550,41 @@ class StartupTests(unittest.TestCase):
             self.assertIn(spec.removeprefix("@Planner "), call.args[0])
             self.assertIn("Startup only:", call.args[0])
 
+    def test_repeated_denials_end_the_build_turn_and_go_to_review(self):
+        # Room 2a11cfc2: Builder retried a denied parent-directory git status 37 times until cutoff.
+        spec = (self.root.parent / "r1155-toy-job.txt").read_text().strip()
+        job = [post("person", spec + "\nStartup check: `sh offline.sh . 20 --ready 8080 /health`")]
+        item = route.with_job_check("@Builder Implement everything", job)
+        adapter = route.RoutingOpencodeAdapter.__new__(route.RoutingOpencodeAdapter)
+        adapter._seat, adapter._ids, adapter._calls = "builder", IDS, {}
+        adapter.config = SimpleNamespace(fallback_send_agent_text=True, directory=str(self.root))
+        adapter._abort_turn = AsyncMock()
+        tools = SimpleNamespace(turn=SimpleNamespace(replied=False), send_message=AsyncMock(), send_event=AsyncMock(),
+                                fetch_room_context=AsyncMock(return_value={"data": [post("p", item)]}))
+        turn = SimpleNamespace(text_parts={"text": "Let me check the parent repo"}, pending_mentions=[],
+                               tools=tools, last_error_message=None)
+        room_state = SimpleNamespace(turn=turn, tools=tools)
+        ok = SimpleNamespace(input={"command": "git status --short"}, reported_output="", status="completed")
+        denied = SimpleNamespace(input={"command": "git -C .. status"}, status="error", error="denied")
+
+        async def replay():
+            await adapter._report_tool_result(room_state, "bash", ok, "0")
+            for i in range(route.DENY_LIMIT - 1):
+                await adapter._report_tool_result(room_state, "bash", denied, f"d{i}")
+            adapter._abort_turn.assert_not_awaited()
+            for i in range(3):
+                await adapter._report_tool_result(room_state, "bash", denied, f"e{i}")
+            adapter._abort_turn.assert_awaited_once()
+            await adapter._deliver_fallback_text("toy", turn)
+
+        with patch.dict(route.os.environ, DF_JOB=job[0]["content"]):
+            asyncio.run(replay())
+        call = tools.send_message.await_args
+        self.assertEqual(call.kwargs["mentions"], [{"id": "c"}])
+        self.assertTrue(call.args[0].startswith(route.DENIED_NOTE))
+        self.assertIn(spec.removeprefix("@Planner "), call.args[0])
+        self.assertNotIn("parent repo", call.args[0])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
