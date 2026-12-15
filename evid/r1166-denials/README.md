@@ -34,3 +34,7 @@ The adapter now appends `Current commit: <HEAD>` to every Builder handoff that l
 ## A fifth room: two reads in two turns
 
 In `e5b2e5ed` ([timeline](room5.txt)) Checker ran the readiness probe in its first turn and `git rev-parse HEAD` alone in each retry. The adapter required both in one turn, so all three replies counted as no verdict and the job stopped within two minutes. The probe's own first line, `Checking revision: 1521ec5…`, came from the gate reading and verifying HEAD inside Checker's call. The adapter now accepts that line as the revision read. A wrong handed-off revision still blocks, and a quoted pass without the gate's line still counts as no verdict.
+
+## A sixth room: the reviewer looped too
+
+In `218fa264` ([timeline](room6.txt)) the startup review worked as intended. Checker blocked a reset bug, Builder fixed it, and Checker approved `e935cff` with its own probe. Planner then assigned integration. Checker measured 7 of 8 on `6a86fb1`, then tried `git diff`, `git log`, `ls` and `find` until its turn timed out, three times in a row. It never posted the block, so Planner stopped the job. The denial limit now applies to Checker as well. When it ends a review turn, the adapter turns the measured gate failure into a block for Builder. Without a measured result the reply still counts as no verdict. [Checker's mandate](../../mandates/df-checker.md) now says the same about file tools.

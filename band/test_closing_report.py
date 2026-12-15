@@ -530,6 +530,38 @@ class StartupTests(unittest.TestCase):
         with patch.dict(route.os.environ, DF_JOB=self.dispatch):
             asyncio.run(replay())
 
+    def test_reviewer_looping_on_denials_returns_the_measured_failure(self):
+        # Room 218fa264: Checker measured 7 of 8, then probed denied commands until three timeouts.
+        revision = "6a86fb1ee5611968d2b928bb976b97c1cbf599a4"
+        start = route.with_job_check("@Builder Start", self.job, IDS)
+        final = route.with_job_check("@Builder Finish", self.job + [post("p", start)], IDS)
+        failed = f"Checking revision: {revision}\nclaimed stage: 1 (88% of its suites)\nCheck exit: 1"
+        adapter = route.RoutingOpencodeAdapter.__new__(route.RoutingOpencodeAdapter)
+        adapter._seat, adapter._ids = "checker", IDS
+        adapter.config = SimpleNamespace(fallback_send_agent_text=True, directory=str(self.root))
+        adapter._abort_turn = AsyncMock()
+        adapter._calls = {"room": (SimpleNamespace(sender_id="b", content=revision + route.REVIEW + route._item(final)),)}
+        tools = SimpleNamespace(turn=SimpleNamespace(replied=False), send_message=AsyncMock(), send_event=AsyncMock())
+        turn = SimpleNamespace(text_parts={"text": "Let me look at the diff"}, pending_mentions=[], tools=tools,
+                               last_error_message=None)
+        room_state = SimpleNamespace(turn=turn, tools=tools)
+
+        async def replay():
+            ran = SimpleNamespace(input={"command": "sh check.sh 1"}, reported_output=failed, status="completed")
+            await adapter._report_tool_result(room_state, "bash", ran, "0")
+            for i in range(route.DENY_LIMIT):
+                await adapter._report_tool_result(room_state, "bash", SimpleNamespace(
+                    input={"command": "git diff HEAD~1"}, status="error", error="denied"), f"d{i}")
+            adapter._abort_turn.assert_awaited_once()
+            await adapter._deliver_fallback_text("room", turn)
+
+        with patch.dict(route.os.environ, DF_JOB=self.dispatch):
+            asyncio.run(replay())
+        sent = tools.send_message.await_args
+        self.assertEqual(sent.kwargs["mentions"], [{"id": "b"}])
+        self.assertEqual(route.verdict(sent.args[0]), "BLOCKED")
+        self.assertIn("Check exit: 1", sent.args[0])
+
     def test_rework_does_not_widen_other_reviews(self):
         for request, reply, who in [("Review it", "BLOCKED missing file", "b"),
                                      ("Review it", "PASSED: built and ready", "p")]:

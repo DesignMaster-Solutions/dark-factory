@@ -410,11 +410,12 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
                     turn.review_outputs = {}
                 output = state.reported_output if state.status == "completed" else None
                 turn.review_outputs[cmd] = output if isinstance(output, str) else ""
-        if self._seat == "builder" and turn is not None and tool_name == "bash" and state.status == "error":
+        # Room 218fa264: Checker also looped on denials after measuring the failure, until three timeouts.
+        if self._seat in ("builder", "checker") and turn is not None and tool_name == "bash" and state.status == "error":
             # A denial is reported as a tool error; a failing command still completes with its exit code.
             turn.denied = getattr(turn, "denied", 0) + 1
             if turn.denied == DENY_LIMIT:
-                log.warning("builder turn stopped after %d denied commands", DENY_LIMIT)
+                log.warning("%s turn stopped after %d denied commands", self._seat, DENY_LIMIT)
                 await self._abort_turn(turn, "denied")
         await super()._report_tool_result(room_state, tool_name, state, call_id)
 
