@@ -518,6 +518,12 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
                 turn.text_parts, turn.pending_mentions = {}, []
             return await super()._deliver_fallback_text(room_id, turn)
         if self._seat == "builder" and not turn.tools.turn.replied:
+            # Room 6ca933bc: a handoff without the full revision spent both verdict requests on asking for it.
+            # The adapter reports the actual HEAD. Checker still reads it and runs the check itself.
+            commit = self._current_commit()
+            if commit and commit.rpartition(" ")[2] not in text:
+                text += commit
+                turn.text_parts = {"text": text}
             review = await self._for_review(room_id, turn.tools, text)
             if review != text:
                 turn.text_parts = {"review": review}

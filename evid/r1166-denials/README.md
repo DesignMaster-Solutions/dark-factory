@@ -1,6 +1,6 @@
 # What happens when Builder keeps hitting a denied command?
 
-In practice room `2a11cfc2` Builder retried one denied parent-directory `git status` 37 times until the room expired. Nobody reviewed its last revision. I kept the permissions unchanged. The [adapter](../../band/route.py) now counts bash results that OpenCode reports as errors in one Builder turn. A command that fails still completes with its exit code. A permission denial comes back as an error. At the third, the adapter aborts the turn and posts a note to Checker with the current item. That note claims no success. The [regression](../../band/test_closing_report.py) replays two denials (no stop), then more (one stop) and checks the handoff.
+In practice room `2a11cfc2` Builder retried one denied parent-directory `git status` 37 times until the room expired. Nobody reviewed its last revision. I kept the permissions unchanged. The [adapter](../../band/route.py) now counts bash results that OpenCode reports as errors in one Builder turn. A command that fails still completes with its exit code. A permission denial comes back as an error. At the third (five since the third room below), the adapter aborts the turn and posts a note to Checker with the current item. That note claims no success. The [regression](../../band/test_closing_report.py) replays two denials (no stop), then more (one stop) and checks the handoff.
 
 ## Two unscored toy rooms on 15 Dec 2026
 
@@ -24,3 +24,9 @@ The denial note carried no revision. Checker's rule requires the full handed-off
 In `4fd22924` ([timeline](room3.txt)) the cycle kept turning: 15 Checker rejections went back to Builder within 25 minutes, each naming the 501. Builder opened almost every turn with the same `find` over the workspace. That command was denied 36 times, so the turn ended at the third denial before any edit. The runner's [check](final3.txt) still failed 7 of 8.
 
 I raised the limit to five and told Builder in [its mandate](../../mandates/df-builder.md) to list and read files with the workspace tools, and that repeated denials end its turn. The permissions did not change.
+
+## A fourth room: the product passed, the review stalled
+
+In `6ca933bc` ([timeline](room4.txt)) Builder's first handoff left out the full revision. Checker asked for it twice, once in reply to each of Planner's verdict requests, and Planner stopped the job after two minutes of review. The runner's [independent check](final4.txt) on `f9ae930` passed 8 of 8 with exit 0. That is the startup commit, so nobody approved work that already met the specification.
+
+The adapter now appends `Current commit: <HEAD>` to every Builder handoff that lacks the full current revision. Checker still has to read HEAD and run the active check in its own turn.

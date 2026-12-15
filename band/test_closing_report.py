@@ -587,6 +587,15 @@ class StartupTests(unittest.TestCase):
         # Room 553573ac: without the revision Checker could only answer "post the full current commit".
         head = route.subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.root, capture_output=True, text=True).stdout.strip()
         self.assertIn(f"Current commit: {head}", call.args[0].partition(route.REVIEW)[0])
+        # Room 6ca933bc: an ordinary handoff with a short or missing revision used up both verdict requests.
+        for reply, count in [("Committed f9ae930. @Checker", 1), (f"Committed {head}. @Checker", 1)]:
+            tools.send_message.reset_mock()
+            turn = SimpleNamespace(text_parts={"text": reply}, pending_mentions=[], tools=tools, last_error_message=None)
+            with patch.dict(route.os.environ, DF_JOB=job[0]["content"]):
+                asyncio.run(adapter._deliver_fallback_text("toy", turn))
+            sent = tools.send_message.await_args
+            self.assertEqual(sent.kwargs["mentions"], [{"id": "c"}])
+            self.assertEqual(sent.args[0].partition(route.REVIEW)[0].count(head), count)
 
 
 if __name__ == "__main__":
