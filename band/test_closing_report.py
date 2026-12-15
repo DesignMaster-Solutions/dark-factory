@@ -357,6 +357,140 @@ class StartupTests(unittest.TestCase):
         passed = "PASSED: built and ready on PORT=8080, GET /health = 200"
         self.assertEqual(self.checker_delivery(request, roster + passed)[1], [{"id": "p"}])
 
+    def test_seat_scope_tracks_assignment_rework_and_review_retry(self):
+        from dataclasses import dataclass
+        from tempfile import TemporaryDirectory
+
+        @dataclass
+        class Message:
+            sender_id: str
+            content: str
+
+        start = route.with_job_check("@Builder Start", self.job, IDS)
+        final = route.with_job_check("@Builder Finish", self.job + [post("p", start)], IDS)
+        request = "Review" + route.REVIEW + route._item(final)
+        history = [post("b", request), post("p", route.VERDICT_ASK)]
+        adapter = route.RoutingOpencodeAdapter.__new__(route.RoutingOpencodeAdapter)
+        adapter._ids, adapter._room, adapter._calls = IDS, "room", {}
+        tools = SimpleNamespace(fetch_room_context=AsyncMock(return_value={"data": history}))
+        with TemporaryDirectory() as tmp, patch.object(route.OpencodeAdapter, "on_message", new_callable=AsyncMock) as send:
+            scope = Path(tmp) / "current"
+            with patch.dict(route.os.environ, DF_CHECK_SCOPE=str(scope), DF_JOB=self.dispatch):
+                for seat, sender, body, expected in [
+                    ("builder", "p", start, "limited"),
+                    ("builder", "p", final, "final"),
+                    ("builder", "c", "BLOCKED" + route.REWORK + route._item(final), "final"),
+                    ("builder", "c", "BLOCKED" + route.REWORK + route._item(start), "limited"),
+                    ("checker", "b", request, "final"),
+                    ("checker", "b", "startup" + route.REVIEW + route._item(start), "limited"),
+                    ("checker", "p", route.VERDICT_ASK, "final"),
+                    ("checker", "b", "Final item: no assignment", "limited"),
+                ]:
+                    adapter._seat = seat
+                    asyncio.run(adapter.on_message(Message(sender, body), tools, room_id="room"))
+                    if body == route.VERDICT_ASK:
+                        retry = send.await_args.args[0].content
+                        self.assertIn("git rev-parse HEAD", retry)
+                        self.assertIn(request, retry)
+                        self.assertEqual(retry.count(route.REFERENCE), 1)
+                    self.assertTrue(scope.is_file())
+                    self.assertEqual(scope.read_text(), expected, body[:30])
+
+    def test_startup_compares_the_reported_endpoint_and_allows_cold_image_logs(self):
+        revision = "a" * 40
+        item = route._item(route.with_job_check("@Builder Start", self.job, IDS))
+        ready = "PASSED: built and ready on PORT=8080, GET /health = 200"
+        outputs = {"git rev-parse HEAD": revision, self.probe: "Pulling fs layer\n" + ready}
+        with patch.dict(route.os.environ, DF_JOB=self.dispatch):
+            self.assertEqual(route.checked_reply("PASSED", revision, item, outputs),
+                             f"PASSED on {revision}\n{ready}")
+            for wrong in (ready.replace("8080", "8000"), ready.replace("/health", "/"),
+                          ready + "\nBLOCKED: unexpected restart"):
+                outputs[self.probe] = wrong
+                self.assertEqual(route.verdict(route.checked_reply("PASSED", revision, item, outputs)), "BLOCKED")
+
+    def test_invented_final_pass_does_not_reach_planner_as_an_approval(self):
+        start = route.with_job_check("@Builder Start", self.job, IDS)
+        final = route.with_job_check("@Builder Finish", self.job + [post("p", start)], IDS)
+        request = "a" * 40 + route.REVIEW + route._item(final)
+        claimed = "PASSED\nclaimed stage: 1\nCheck exit: 0"
+        with patch.dict(route.os.environ, DF_JOB=self.dispatch):
+            text, to = self.checker_delivery(request, claimed)
+        self.assertEqual(to, [{"id": "p"}])
+        self.assertIsNone(route.verdict(text))
+        self.assertEqual(route.closing_report(self.job + [post("p", final), post("c", text)], IDS),
+                         (route.VERDICT_ASK, "c"))
+
+    def test_staged_review_cannot_pass_after_losing_the_task(self):
+        with patch.dict(route.os.environ, DF_JOB=self.dispatch):
+            for request in ("timeout without assignment", "commit" + route.REVIEW + "Final item: missing reference"):
+                text, to = self.checker_delivery(request, "PASSED\nclaimed stage: 1\nCheck exit: 0")
+                self.assertEqual(to, [{"id": "p"}])
+                self.assertIsNone(route.verdict(text))
+
+    def test_checker_must_run_active_command_on_the_handed_off_commit(self):
+        revision = "386cf057c28ae0c1a698be82ced50baaa7be23c5"
+        start = route.with_job_check("@Builder Start", self.job, IDS)
+        final = route.with_job_check("@Builder Finish", self.job + [post("p", start)], IDS)
+        real = (self.root.parent / "r1163-review/final.txt").read_text().split("\n", 1)[1]
+        claimed = "PASSED\nclaimed stage: 1\nCheck exit: 0"
+        success = f"Checking revision: {revision}\nclaimed stage: 1\nCheck exit: 0"
+        ready = "PASSED: built and ready on PORT=8080, GET /health = 200"
+        integration = "sh check.sh 1"
+
+        async def replay():
+            adapter = route.RoutingOpencodeAdapter.__new__(route.RoutingOpencodeAdapter)
+            adapter._seat, adapter._ids = "checker", IDS
+            adapter.config = SimpleNamespace(fallback_send_agent_text=True, directory=str(self.root))
+
+            async def review(item, events, reply, sha=revision):
+                request = sha + route.REVIEW + route._item(item)
+                adapter._calls = {"room": (SimpleNamespace(sender_id="b", content=request),)}
+                tools = SimpleNamespace(turn=SimpleNamespace(replied=False), send_message=AsyncMock(),
+                                        send_event=AsyncMock())
+                turn = SimpleNamespace(text_parts={"text": reply}, pending_mentions=[], tools=tools,
+                                       last_error_message=None)
+                room_state = SimpleNamespace(turn=turn, tools=tools)
+                for i, (command, output) in enumerate(events):
+                    state = SimpleNamespace(input={"command": command}, reported_output=output, status="completed")
+                    await adapter._report_tool_result(room_state, "bash", state, str(i))
+                self.assertEqual(tools.send_event.await_count, len(events))
+                await adapter._deliver_fallback_text("room", turn)
+                call = tools.send_message.await_args
+                return call.args[0], call.kwargs["mentions"][0]["id"]
+
+            head = ("git rev-parse HEAD", revision + "\n")
+            # Same room as the next turn. The old success may not be reused.
+            passed, to = await review(final, [head, (integration, success)], "PASSED")
+            self.assertEqual(to, "p")
+            self.assertIn(success, passed)
+            for evidence in [[], [head, (self.probe, ready)], [(integration, success)],
+                             [head, (integration, success.replace(revision, "f" * 40))],
+                             [head, (integration, success), (integration, "")]]:
+                text, to = await review(final, evidence, claimed)
+                self.assertEqual((route.verdict(text), to), (None, "p"))
+            stale, to = await review(final, [head, (integration, success)], "PASSED", "f" * 40)
+            self.assertEqual((route.verdict(stale), to), ("BLOCKED", "b"))
+            self.assertIn("post the full current commit", stale)
+            blocked, to = await review(final, [head, (integration, real)], claimed)
+            self.assertEqual((route.verdict(blocked), to), ("BLOCKED", "b"))
+            self.assertIn("expected 200, got 501", blocked)
+            self.assertEqual(blocked.count(route.REFERENCE), 1)
+            self.assertNotIn("Check exit: 0", blocked)
+            # The same integration failure is out of scope at startup.
+            text, to = await review(start, [head, (self.probe, ready), (integration, real)], "PASSED")
+            self.assertEqual((route.verdict(text), to), ("PASSED", "p"))
+            self.assertIn(ready, text)
+            self.assertNotIn("501", text)
+            text, to = await review(final, [head, (integration, success)], "BLOCKED missing documentation")
+            self.assertEqual((route.verdict(text), to), ("BLOCKED", "b"))
+            self.assertIn("missing documentation", text)
+            text, to = await review(final, [head, (integration, success)], "Example:\nPASSED")
+            self.assertEqual((route.verdict(text), to), (None, "p"))
+
+        with patch.dict(route.os.environ, DF_JOB=self.dispatch):
+            asyncio.run(replay())
+
     def test_rework_does_not_widen_other_reviews(self):
         for request, reply, who in [("Review it", "BLOCKED missing file", "b"),
                                      ("Review it", "PASSED: built and ready", "p")]:

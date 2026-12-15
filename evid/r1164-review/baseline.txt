@@ -1,0 +1,4 @@
+FAIL: test_invented_final_pass_does_not_reach_planner_as_an_approval (test_closing_report.StartupTests.test_invented_final_pass_does_not_reach_planner_as_an_approval)
+AssertionError: 'PASSED' is not None
+Ran 1 test in 0.001s
+FAILED (failures=1)

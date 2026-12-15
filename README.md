@@ -12,6 +12,7 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 
 ## What a judge can read today
 
+- [What did Checker run?](evid/r1164-review/README.md) I traced a rejected handoff to a shortened commit ID and reproduced an approval that had no command behind it. [Review policy and costs](FACTORY.md#what-counts-as-an-independent-check).
 - [Which revision did the reviewer test?](evid/r1163-review/README.md) The same commit appeared beside both 2/8 and 7/8 in practice. I separated the two runs, added a check for uncommitted changes and replayed three failed reviews with the full assignment attached. [How the team handles a rejection](FACTORY.md#when-a-review-fails).
 - [Startup and independent review](evid/r1162-startup/README.md) shows why the archived service failed its public readiness check, what the new first assignment tests, and the difference between a working practice build and a verified handoff. [Reproduction steps](FACTORY.md#start-a-service-before-integrating-its-features).
 - [`evid/r1123-close-to-person/README.md`](evid/r1123-close-to-person/README.md) — after the last PASSED, the close is recorded for the person who posted the job. The 12 Dec probe ended that line with `@Planner`.

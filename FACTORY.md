@@ -51,6 +51,14 @@ Checker returns the observed failure, current assignment and full requirements t
 
 With the startup check in the dispatch, the adapter delivers room messages for all three seats. Builder uses the workspace file tools, the two named checks and four Git commands. Checker has the checks and two read-only Git commands. The [Builder](evid/r1163-review/builder.json) and [Checker](evid/r1163-review/checker.json) configurations deny other shell commands by default. These are agent permissions. Use only trusted workloads on this host.
 
+### What counts as an independent check
+
+I want to know which check the reviewer actually ran before I accept a build. In [an unscored BAND room](evid/r1164-review/README.md), Builder gave a seven-character commit prefix. Checker asked for the full revision, returned the assignment and got Builder to look up HEAD. The same room also showed a gap in the process. Both seats ran integration during startup and the product lacked its requested run instructions.
+
+For staged jobs, `band/seats.sh` gives each seat that can run checks a separate scope file outside the repository. The [adapter](band/route.py) updates it from the current assignment. The [integration wrapper](gate/check.sh) runs for a seat only on its final item. Its output omits later probe summaries and local log paths. Keep the raw logs for diagnosis outside the worker folder. When the dispatch requests `RUN.md`, the [readiness probe](gate/offline.sh) requires a nonempty file. A reviewer still needs to check what its command does.
+
+A startup or final approval requires three things in one Checker turn. Checker must read the full revision Builder sent, run the assigned command and give an explicit verdict. The adapter takes the output from Checker's own OpenCode tool results. A failed check can block the work even when the reply says it passed. Success cannot replace the reviewer's decision. A new turn has to repeat the commands. This adds work on a retry and depends on execution reporting in the pinned BAND SDK. Intermediate slices retain their own review process. The [implementation notes](docs/decisoes/staged-review.md) list the assumptions and regression tests.
+
 ### Rehearse on a fresh practice repository
 
 Use Docker, the [event kit](https://github.com/band-ai/starfield-buildathon-2026/tree/4c874963df9ac43f06327dd9367e254a2c697dd1) with its Python environment, and the three provisioned seats. Run from the factory root. Set `DF_WS` to a fresh, standalone git root with the toy scaffold committed under `stage-1/` and no sibling repositories. Keep the runtime configuration and gate scripts out of product commits. Set `DF_KIT` to the absolute kit path. Use an unused evidence directory.

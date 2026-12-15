@@ -1,0 +1,7 @@
+Checking revision: 0d2fc92ded347a4efa837864bcb7e090f500d712
+highest contiguous stage: 0
+claimed stage: 1 (88% of its suites)
+resp = <Response [501 Unsupported method ('{}GET')]>, expected = 200
+FAILED AssertionError: expected 200, got 501. GET /counter -> 501 '<!DOCTYPE HTML>\n<html lang="en">\n    <head>\n   ...
+1 failed, 7 passed, 2 warnings in 0.48s
+Check exit: 1

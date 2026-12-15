@@ -1,0 +1,6 @@
+66be9d6e11695dc7f0eb316c3dbc7f642b5994d9
+sha256:0ee652a1953e9256a779235f3ddcbdc770f753f69b0ac56cc52f8b86a065cf93
+body '' reuse False POST 200 value 1 GET 200 OK
+body '' reuse True POST 200 value 2 GET 200 OK
+body '{}' reuse False POST 200 value 3 GET 200 OK
+body '{}' reuse True POST 200 value 4 GET 501 Unsupported method ('{}GET')

@@ -20,6 +20,10 @@ for s in planner builder checker; do
   # R1027: room 7dfad0d8, the Planner handed the whole job to a "general" subagent via task, which has its own
   # permissions, then asked the person to run pytest. No subagent either.
   # R1030: room 5f027082, the Checker edited app.py twice (port 80 to 8888) while judging it: it runs checks, never edits
+  # Separate files outside the result tree. Both the seat and its shell inherit this path.
+  if [[ ${DF_JOB:-} == *"Startup check:"* && $s != planner ]]; then
+    export DF_CHECK_SCOPE="$H/$s.scope"
+  fi
   O=$H/opencode-$s.json
   case $s in planner) echo '{"permission":{"edit":"deny","bash":"deny","task":"deny"}}' ;; checker|builder) python3 "$D/checker_config.py" "$s" ;; esac > $O
   if [[ -z $ONLY ]]; then cd $W; HOME=$H OPENCODE_CONFIG=$O nohup opencode serve --hostname=127.0.0.1 --port=$p > $L/opencode-$s.log 2>&1 & echo $! >> $L/pids; fi

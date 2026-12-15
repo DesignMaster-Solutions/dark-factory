@@ -14,6 +14,11 @@ blocked() {
   echo "Check exit: 1"
   exit 1
 }
+# Only staged seats set this variable. The operator's independent rerun stays available.
+if [ -n "${DF_CHECK_SCOPE:-}" ]; then
+  [ -f "$DF_CHECK_SCOPE" ] && [ "$(cat "$DF_CHECK_SCOPE")" = final ] ||
+    blocked "integration is available only for the final item. Report the active item's check now."
+fi
 check_revision() {
   current=$(git -C "$repo" rev-parse --verify HEAD) || blocked "commit the product before checking"
   [ "$current" = "$revision" ] || blocked "revision changed during review, rerun on the new commit"
@@ -35,12 +40,22 @@ rc=0
 env -u DOCKER_HOST .venv/bin/python -m harness run --track "$track" --repo "$repo" \
   --stage "$stage" --mode isolated --out "$run/out" >"$run/check.log" 2>&1 || rc=$?
 check_revision
-tail -25 "$run/check.log"
+# Keep paths and later probe results out of the room. The full log stays with the operator.
+grep -E "^(highest contiguous stage:|claimed stage:)" "$run/check.log" || :
 if [ "$rc" -ne 0 ]; then
   # The seat cannot read sibling folders. Relay failures for the current stage
   # without disclosing the next stage's probe or asking the seat to leave its repo.
   if [ -f "$run/out/stage-$stage.log" ]; then
-    grep -E '^(FAILED |ERROR |[0-9]+ failed)' "$run/out/stage-$stage.log" | cut -c1-250 | tail -10
+    # The HTTP reason can distinguish a bad method from an absent endpoint.
+    # Retain the failure detail without advertising the kit as a workspace path.
+    awk '
+      /^resp = <Response \[/ { print substr($0, 1, 250) }
+      /^(FAILED |ERROR )/ {
+        sub(/^[A-Z]+ [^ ]+\.py[^ ]* - /, "FAILED ")
+        print substr($0, 1, 250)
+      }
+      /^[0-9]+ failed/ { print substr($0, 1, 250) }
+    ' "$run/out/stage-$stage.log" | tail -14
   fi
   echo "Check exit: $rc"
   exit "$rc"

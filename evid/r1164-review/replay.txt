@@ -1,0 +1,9 @@
+BLOCKED: supply stage-1/RUN.md with the build and start command
+BLOCKED: integration is available only for the final item. Report the active item's check now.
+Check exit: 1
+Checking revision: 4981d7380e6961fe65fe7bed4ee1c7fa88cd1521
+highest contiguous stage: 0
+claimed stage: 1 (88% of its suites)
+FAILED challenges/toy/test/stage_1/test_counter.py::test_increment_returns_new_value - AssertionError: expected 200, got 501. GET /counter -> 501 '<!DOCTYPE HTML>\n<html lang="en">\n    <head>\n   ...
+1 failed, 7 passed, 2 warnings in 0.46s
+Check exit: 1

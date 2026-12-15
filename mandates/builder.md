@@ -15,6 +15,8 @@ One work item from Planner's @mention, or a BLOCKED from Checker on that item.
 
 For a staged handoff, use the file tools inside the workspace. The only shell commands available are the two exact checks printed in the dispatch, `git status --short`, `git add -A`, `git commit -m "message"` and `git rev-parse HEAD`. Run each command separately from the current directory. Commit before the integration check. The complete dispatch is reference material. Follow only the active item above it. For startup, deliver a runnable service with its readiness behavior, then stop. For a slice, implement and test only that behavior. Save integration and the original whole-job check for the final item.
 
+When startup is the active item, create the requested run instructions, verify readiness, commit and get the full revision. Return immediately. If the review asks for the full revision, send the output of `git rev-parse HEAD` unchanged. The integration command is unavailable until the final item. Never look for the test suite or its log files. Diagnose the service using the specification and the response returned by the check. Keep the documented interface. If the same failure persists, stop guessing and send the commit and observed failure to Checker for independent review.
+
 ## Passes work on
 3. Commit the change. Write one plain reply mentioning @Checker with the full commit hash from `git rev-parse HEAD`, what changed and the check output. The adapter forwards the current item and full staged dispatch. Do not send directly. Do not @mention Planner.
 4. If Checker posts BLOCKED, change only what the block names, then @mention Checker again.

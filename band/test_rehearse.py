@@ -138,6 +138,63 @@ fi
         blocked(check())
         self.assertEqual((self.root / "calls").read_text().splitlines(), ["called"] * 3)
 
+    def test_readiness_requires_the_requested_run_instructions_before_building(self):
+        repo = self.practice_repo()
+        (repo / "stage-1/Dockerfile").write_text("FROM scratch\n")
+        probe = RUNNER.parent.parent / "gate/offline.sh"
+        for empty in (False, True):
+            if empty:
+                (repo / "stage-1/RUN.md").touch()
+            result = subprocess.run(["/bin/sh", str(probe), "stage-1", "1", "--ready", "8080", "/health"],
+                                    env=dict(os.environ, DF_JOB="Deliver RUN.md", PATH="/usr/bin:/bin"),
+                                    cwd=repo, capture_output=True, text=True, timeout=5)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("BLOCKED: supply stage-1/RUN.md", result.stdout)
+
+    def test_integration_is_available_only_on_final_assignment_for_staged_seats(self):
+        repo = self.practice_repo()
+        self.write_script(".venv/bin/python", """
+echo called >> "$FIXTURE/calls"
+echo "claimed stage: 1"
+""")
+        scope = self.root / "seat scope"
+        for item in (None, "startup", "final", "slice"):
+            if item:
+                scope.write_text(item)
+            result = subprocess.run(["sh", str(repo / "check.sh"), "1"], cwd=self.root,
+                                    env=dict(os.environ, FIXTURE=str(self.root), DF_TRACK="toy",
+                                             DF_KIT=str(self.root), DF_CHECK_SCOPE=str(scope)),
+                                    capture_output=True, text=True, timeout=5)
+            if item == "final":
+                self.assertEqual(result.returncode, 0)
+            else:
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("only for the final item", result.stdout)
+        self.assertEqual((self.root / "calls").read_text().splitlines(), ["called"])
+
+    def test_integration_relays_the_http_reason_without_sending_a_seat_after_test_paths(self):
+        repo = self.practice_repo()
+        self.write_script(".venv/bin/python", """
+for target do :; done
+mkdir "$target"
+cat > "$target/stage-1.log" <<'LOG'
+resp = <Response [501 Unsupported method ('{}GET')]>, expected = 200
+FAILED challenges/sample/test/test_service.py::test_state - AssertionError: expected 200, got 501
+1 failed, 7 passed
+LOG
+echo "resp = <Response [403 Later probe]>" > "$target/stage-2.log"
+echo "claimed stage: 1 (88% of its suites)"
+exit 1
+""")
+        result = subprocess.run(["sh", str(repo / "check.sh"), "1"], cwd=self.root,
+                                env=dict(os.environ, DF_TRACK="toy", DF_KIT=str(self.root)),
+                                capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("501 Unsupported method ('{}GET')", result.stdout)
+        self.assertIn("expected 200, got 501", result.stdout)
+        self.assertNotIn("test_service.py", result.stdout)
+        self.assertNotIn("Later probe", result.stdout)
+
     def test_check_uses_own_repository_and_keeps_harness_failure(self):
         repo = self.practice_repo()
         check = repo / "check.sh"
@@ -147,6 +204,8 @@ for target do :; done
 mkdir "$target"
 printf '%s\\n' 'FAILED increment: expected 200, got 501' > "$target/stage-1.log"
 printf '%s\\n' 'FAILED next-stage probe' > "$target/stage-2.log"
+echo "  stage 2: fail (log: $target/stage-2.log)"
+echo "report: $target/report.json"
 echo "claimed stage: $CLAIM"
 exit "$RC"
 ''')
@@ -161,6 +220,8 @@ exit "$RC"
                 if code:
                     self.assertIn("FAILED increment: expected 200, got 501", result.stdout)
                     self.assertIn("Check exit: 3", result.stdout)
+                self.assertNotIn("stage 2:", result.stdout)
+                self.assertNotIn(str(self.root), result.stdout)
                 self.assertNotIn("FAILED next-stage probe", result.stdout)
                 args = (self.root / "args").read_text().splitlines()
                 self.assertEqual(Path(args[args.index("--repo") + 1]), repo.resolve())

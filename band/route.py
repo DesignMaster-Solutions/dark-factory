@@ -266,6 +266,42 @@ async def whole_room(tools, room_id: str, max_pages: int = 100) -> dict:
     return {"data": data}
 
 
+def checked_reply(reply: str, request: str, item: str, outputs: dict[str, str]) -> str:
+    """Bind a decision to this reviewer's own command results, never quoted output."""
+    active = item.partition(REFERENCE)[0].strip()
+    dispatch = os.environ.get("DF_JOB", "")
+    probe = STARTUP.search(dispatch)
+    if not probe or active.startswith("Slice:"):
+        return reply
+    if not active.startswith((START, FINAL)):
+        return UNCLEAR_NOTE
+    command = probe.group(1) if active.startswith(START) else job_check(dispatch)
+    head = outputs.get("git rev-parse HEAD", "").strip()
+    actual = outputs.get(command, "").strip()
+    if not command or not actual or not re.fullmatch("[a-f0-9]{40}", head):
+        return reply if verdict(reply) == "BLOCKED" else UNCLEAR_NOTE
+    if head not in re.findall(r"\b[a-f0-9]{40}\b", request.partition(REVIEW)[0]):
+        return f"BLOCKED: post the full current commit for review. Checker found {head}."
+    if active.startswith(START):
+        port, path = command.split()[-2:]
+        expected = f"PASSED: built and ready on PORT={port}, GET {path} = 200"
+        ok = actual.splitlines()[-1] == expected and not re.search(r"^BLOCKED:", actual, re.M)
+        if ok:
+            actual = expected
+    else:
+        if not actual.startswith(f"Checking revision: {head}\n"):
+            return UNCLEAR_NOTE
+        ok = actual.endswith("\nCheck exit: 0") and not re.search(r"^Check exit: [1-9]", actual, re.M)
+    # A failed tool result can veto a pass. A green result cannot supply a verdict.
+    if not ok:
+        return f"BLOCKED: independent check failed on {head}.\n{actual}"
+    if verdict(reply) == "BLOCKED":
+        return reply
+    if not VERDICT.match(TAG.sub("", reply).strip()):
+        return UNCLEAR_NOTE
+    return f"PASSED on {head}\n{actual}"
+
+
 class RoutingOpencodeAdapter(OpencodeAdapter):
     def __init__(self, *a, seat: str, seat_ids: dict[str, str], only_room: str | None = None, **k):
         super().__init__(*a, **k)
@@ -292,6 +328,26 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         if self._seat == "builder" and msg.sender_id == self._ids["planner"]:
             msg = dataclasses.replace(msg, content=handoff_only(msg.content))
         self._calls[room_id] = (msg, tools, a, k)
+        scope = os.environ.get("DF_CHECK_SCOPE")
+        if scope and self._seat in ("builder", "checker"):
+            # The full reference names integration even during startup. Use only
+            # the active handoff, including the original item on a retry.
+            if self._seat == "checker":
+                request = await self._review_request(room_id, tools)
+                if msg.sender_id == self._ids["planner"] and REVIEW in request:
+                    # Room 8a0643ca: both retries ran the probe without reading HEAD.
+                    # Keep the bounded room prompt intact and replay the actual handoff.
+                    msg = dataclasses.replace(msg, content=(
+                        f"{request}\n\nReview retry. Run git rev-parse HEAD again now, then the active "
+                        "check above the reference. Start with PASSED or BLOCKED. One line only."
+                    ))
+                item = request.partition(REVIEW)[2]
+            elif msg.sender_id == self._ids["planner"]:
+                item = _item(msg.content)
+            else:
+                item = (msg.content or "").partition(REWORK)[2]
+            final = item.startswith(FINAL) and REFERENCE in item
+            Path(scope).write_text("final" if final else "limited")
         return await super().on_message(msg, tools, *a, room_id=room_id, **k)
 
     async def _nudge(self, room_id: str, prompt: str = NUDGE):
@@ -324,7 +380,21 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             return reply
         return f"{reply}{REVIEW}{_item(handoff_only(item))}"
 
-    async def _rework_item(self, room_id, tools):
+    async def _report_tool_result(self, room_state, tool_name, state, call_id):
+        # Keep the SDK's original event in BAND. Store only this turn's last result
+        # per check, even when an earlier attempt at the same command succeeded.
+        turn = room_state.turn
+        probe = STARTUP.search(os.environ.get("DF_JOB", ""))
+        if self._seat == "checker" and turn is not None and probe and tool_name == "bash":
+            cmd = (state.input or {}).get("command")
+            if cmd and cmd in ("git rev-parse HEAD", probe.group(1), job_check(os.environ["DF_JOB"])):
+                if not hasattr(turn, "review_outputs"):
+                    turn.review_outputs = {}
+                output = state.reported_output if state.status == "completed" else None
+                turn.review_outputs[cmd] = output if isinstance(output, str) else ""
+        await super()._report_tool_result(room_state, tool_name, state, call_id)
+
+    async def _review_request(self, room_id, tools):
         """Recover the active item, without copying an old verdict or build output."""
         call = self._calls.get(room_id)
         if not call:
@@ -338,8 +408,7 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
                             if m.get("message_type") == "text" and m["sender_id"] == self._ids["builder"]), "")
         else:
             return ""
-        item = (request or "").rpartition(REVIEW)[2]
-        return item if REFERENCE in item else ""
+        return request or ""
 
     async def _report_timeout(self, room_id, turn):
         await super()._report_timeout(room_id, turn)
@@ -421,7 +490,16 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
                 turn.text_parts = {"review": review}
         nxt = next_seat(text, self._seat)
         if self._seat == "checker" and not turn.tools.turn.replied:
-            item = await self._rework_item(room_id, turn.tools)
+            request = await self._review_request(room_id, turn.tools)
+            item = request.rpartition(REVIEW)[2]
+            if REFERENCE not in item:
+                item = ""
+            if item or STARTUP.search(os.environ.get("DF_JOB", "")):
+                text = checked_reply(text, request, item, getattr(turn, "review_outputs", {}))
+                turn.text_parts = {"review": text}
+                if text == UNCLEAR_NOTE:
+                    nxt = "planner"
+
             # The reviewer quoted its instructions under a roster in room 360c7aa8.
             # Neither the quoted example nor a name in that roster is a decision.
             decision = verdict(text)

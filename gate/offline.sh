@@ -31,6 +31,15 @@ $body" ] && { echo "$1; GET $url = 200, body $body"; exit 0; }
   echo "BLOCKED: GET $url wanted 200 and body $body, got:"; echo "$got" | tail -5; exit 1
 }
 [ -f "$dir/Dockerfile" ] || { echo "BLOCKED: no Dockerfile in $dir"; exit 1; }
+# When the staged dispatch asks for run instructions, readiness alone is incomplete.
+if [ "$url" = "--ready" ]; then
+  case ${DF_JOB:-} in
+    *RUN.md*) [ -s "$dir/RUN.md" ] || {
+      echo "BLOCKED: supply $dir/RUN.md with the build and start command"
+      exit 1
+    } ;;
+  esac
+fi
 # RUN steps get no network, so every dependency has to be in the build context
 if ! docker build --network none --no-cache -t "$tag" "$dir" >"$log" 2>&1; then
   echo "BLOCKED: build failed with no network"; tail -15 "$log"; exit 1
