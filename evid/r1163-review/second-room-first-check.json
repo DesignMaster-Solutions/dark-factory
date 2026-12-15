@@ -1,0 +1,45 @@
+{
+  "revision": "bcb36f815bc1e3e5fac2cbc96ce2ff8d25515865",
+  "track": "toy",
+  "stages": {
+    "1": "fail"
+  },
+  "highest_contiguous": 0,
+  "started_at": "2026-12-15T03:31:25.083662+00:00",
+  "finished_at": "2026-12-15T03:31:34.626791+00:00",
+  "schema_version": 2,
+  "run_id": "f6a14afcc8c244b3baa70872c370a3cf",
+  "mode": "isolated",
+  "provenance": "working-tree",
+  "state": "completed",
+  "pytest_args": [],
+  "suite_digest": "7730ea8f4c9786d060c9fd3644d4d25d93b8f2c233a99e2a2545000e00344204",
+  "suite_digests": {
+    "1": "7730ea8f4c9786d060c9fd3644d4d25d93b8f2c233a99e2a2545000e00344204"
+  },
+  "checks": {
+    "1": {
+      "collected": 8,
+      "passed": 3,
+      "failed": 5,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "xfailed": 0,
+      "leaks": 0,
+      "fabrications": 0,
+      "economy": null,
+      "files": {
+        "stage_1/test_counter.py": {
+          "passed": 3,
+          "total": 8
+        }
+      }
+    }
+  },
+  "implementation_stage": "1",
+  "overshoot": null,
+  "claimed_stage": null,
+  "share": 0.0,
+  "upgrade_sources": {}
+}

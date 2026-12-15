@@ -12,6 +12,7 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 
 ## What a judge can read today
 
+- [Which revision did the reviewer test?](evid/r1163-review/README.md) The same commit appeared beside both 2/8 and 7/8 in practice. I separated the two runs, added a check for uncommitted changes and replayed three failed reviews with the full assignment attached. [How the team handles a rejection](FACTORY.md#when-a-review-fails).
 - [Startup and independent review](evid/r1162-startup/README.md) shows why the archived service failed its public readiness check, what the new first assignment tests, and the difference between a working practice build and a verified handoff. [Reproduction steps](FACTORY.md#start-a-service-before-integrating-its-features).
 - [`evid/r1123-close-to-person/README.md`](evid/r1123-close-to-person/README.md) — after the last PASSED, the close is recorded for the person who posted the job. The 12 Dec probe ended that line with `@Planner`.
 - [`evid/r1072-ask-nudge/README.md`](evid/r1072-ask-nudge/README.md) — a Planner turn that asks the person instead of handing off is nudged, not posted; in a real room on the dedicated daemon the product then passed both trusted gates (room still open: Checker path guess).

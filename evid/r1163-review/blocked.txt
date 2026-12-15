@@ -1,0 +1,6 @@
+ M stage-1/Dockerfile
+ M stage-1/app.py
+ D stage-1/passwords.py
+?? stage-1/RUN.md
+BLOCKED: commit product changes and keep generated files outside the stage folders
+Check exit: 1

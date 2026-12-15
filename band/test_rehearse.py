@@ -80,12 +80,67 @@ printf 'PASSED fixture\\n'
             "http://127.0.0.1:8000/health ok",
         ])
 
-    def test_check_uses_own_repository_and_keeps_harness_failure(self):
+    def practice_repo(self):
         repo = self.root / "isolated result"
-        repo.mkdir()
-        check = repo / "check.sh"
-        shutil.copyfile(RUNNER.parent.parent / "gate/check.sh", check)
+        self.git_repo(repo)
+        (repo / "stage-1").mkdir()
+        (repo / "stage-1/app.py").write_text("# initial\n")
+        subprocess.run(["git", "-C", str(repo), "add", "stage-1"], check=True)
+        self.commit(repo)
+        shutil.copyfile(RUNNER.parent.parent / "gate/check.sh", repo / "check.sh")
         (self.root / ".venv/bin").mkdir(parents=True)
+        return repo
+
+    def commit(self, repo):
+        subprocess.run(["git", "-C", str(repo), "-c", "user.name=Fixture", "-c", "user.email=ci@example.test",
+                        "commit", "-qm", "fixture"], check=True)
+
+    def test_stage_gate_requires_a_stable_committed_product(self):
+        repo = self.practice_repo()
+        self.write_script(".venv/bin/python", """
+echo "called" >> "$FIXTURE/calls"
+echo "claimed stage: 1"
+if [ "$CHANGE" = edit ]; then echo changed >> "$PRODUCT/stage-1/app.py"; fi
+if [ "$CHANGE" = commit ]; then
+  git -C "$PRODUCT" -c user.name=Fixture -c user.email=ci@example.test commit --allow-empty -qm changed
+fi
+""")
+
+        def check(change=""):
+            return subprocess.run(["sh", str(repo / "check.sh"), "1"], cwd=self.root,
+                                  env=dict(os.environ, FIXTURE=str(self.root), PRODUCT=str(repo),
+                                           CHANGE=change, DF_TRACK="toy", DF_KIT=str(self.root)),
+                                  capture_output=True, text=True, timeout=5)
+
+        def blocked(result):
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Check exit: 1", result.stdout)
+            self.assertNotIn("Check exit: 0", result.stdout)
+
+        new = repo / "stage-1/RUN.md"
+        new.write_text("Run the service\n")
+        blocked(check())
+        subprocess.run(["git", "-C", str(repo), "add", "stage-1"], check=True)
+        blocked(check())
+        self.assertFalse((self.root / "calls").exists())
+        self.commit(repo)
+        revision = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+        clean = check()
+        self.assertEqual(clean.returncode, 0, clean.stdout)
+        self.assertIn(revision, clean.stdout)
+        (repo / ".git/info/exclude").write_text("local.cache\n")
+        ignored = repo / "stage-1/local.cache"
+        ignored.write_text("build input outside version control")
+        blocked(check())
+        ignored.unlink()
+        blocked(check("commit"))
+        blocked(check("edit"))
+        blocked(check())
+        self.assertEqual((self.root / "calls").read_text().splitlines(), ["called"] * 3)
+
+    def test_check_uses_own_repository_and_keeps_harness_failure(self):
+        repo = self.practice_repo()
+        check = repo / "check.sh"
         self.write_script(".venv/bin/python", '''
 printf '%s\\n' "$@" > "$FIXTURE/args"
 for target do :; done

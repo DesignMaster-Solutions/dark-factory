@@ -6,12 +6,35 @@ stage=${1:?stage}
 repo=$(CDPATH='' cd "$(dirname "$0")" && pwd -P)
 kit=${DF_KIT:?set DF_KIT to the absolute path of the event kit}
 track=${DF_TRACK:?set DF_TRACK to the track for this room}
+
+# The harness labels working-tree results with HEAD, even with pending edits.
+# Restrict the check to committed product folders. Runner files live at the root.
+blocked() {
+  echo "BLOCKED: $1"
+  echo "Check exit: 1"
+  exit 1
+}
+check_revision() {
+  current=$(git -C "$repo" rev-parse --verify HEAD) || blocked "commit the product before checking"
+  [ "$current" = "$revision" ] || blocked "revision changed during review, rerun on the new commit"
+  pending=$(git -C "$repo" status --porcelain --untracked-files=all --ignored -- 'stage-*') ||
+    blocked "cannot inspect the product folders"
+  if [ -n "$pending" ]; then
+    printf '%s\n' "$pending" | head -10
+    blocked "commit product changes and keep generated files outside the stage folders"
+  fi
+}
+[ "$(git -C "$repo" rev-parse --show-toplevel)" = "$repo" ] || blocked "expected the result repository root"
+revision=$(git -C "$repo" rev-parse --verify HEAD) || blocked "commit the product before checking"
+check_revision
+echo "Checking revision: $revision"
 mkdir -p "$repo/../checks"
 run=$(mktemp -d "$repo/../checks/s$stage-XXXXXX")
 cd "$kit"
 rc=0
 env -u DOCKER_HOST .venv/bin/python -m harness run --track "$track" --repo "$repo" \
   --stage "$stage" --mode isolated --out "$run/out" >"$run/check.log" 2>&1 || rc=$?
+check_revision
 tail -25 "$run/check.log"
 if [ "$rc" -ne 0 ]; then
   # The seat cannot read sibling folders. Relay failures for the current stage

@@ -74,6 +74,8 @@ def job_check(job: str) -> str | None:
 # command is never evidence that it was assigned or that Checker ran it.
 STARTUP = re.compile(r"^Startup check: *`([^`\n]+)` *$", re.M)
 REFERENCE = "\n\nComplete dispatch for reference (only the current item is due):\n"
+REVIEW = "\n\nReview this item independently:\n"
+REWORK = "\n\nCorrect the reported failure in this item only:\n"
 FINAL = "Final item:"
 START = "Startup only:"
 
@@ -229,7 +231,8 @@ NUDGES = 2
 TIMEOUT_NOTE = "No verdict yet: my turn hit its time limit before the check finished. @Planner"
 TAMPER_NOTE = "No verdict counts: offline.sh, the judge, was changed during my turn and was restored from the repo. @Planner"
 GATE = Path(__file__).resolve().parent.parent / "gate" / "offline.sh"
-ASK_AGAIN = tuple(n.split(" @")[0] for n in (TIMEOUT_NOTE, TAMPER_NOTE))  # a Planner turn started by these is VERDICT_ASK
+UNCLEAR_NOTE = "No explicit review verdict. Request a clear decision from Checker. @Planner"
+ASK_AGAIN = tuple(n.split(" @")[0] for n in (TIMEOUT_NOTE, TAMPER_NOTE, UNCLEAR_NOTE))  # a Planner turn started by these is VERDICT_ASK
 
 
 def restore_gate(directory: str) -> bool:
@@ -275,6 +278,10 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         # Planner works from the dispatched spec and room history. Only the adapter posts.
         if self._seat == "planner":
             return {"*": False}
+        # A direct BAND tool reply skips the staged handoff and its requirements.
+        # Local OpenCode tools still follow the seat's permissions.
+        if STARTUP.search(os.environ.get("DF_JOB", "")):
+            return {f"{self.config.mcp_server_name}_*": False}
         return super()._mcp_tool_visibility()
 
     async def on_message(self, msg, tools, *a, room_id: str, **k):
@@ -306,6 +313,8 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         call = self._calls.get(room_id)
         if call and call[0].sender_id == self._ids["planner"]:
             item = call[0].content
+        elif call and call[0].sender_id == self._ids["checker"] and REWORK in (call[0].content or ""):
+            item = call[0].content.rpartition(REWORK)[2]
         else:
             history = (await whole_room(tools, room_id))["data"]
             item = next((m["content"] for m in reversed(history)
@@ -313,7 +322,24 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
                          and handed_to_builder(m["content"], self._ids)), "")
         if REFERENCE not in item:
             return reply
-        return f"{reply}\n\nReview this item independently:\n{_item(handoff_only(item))}"
+        return f"{reply}{REVIEW}{_item(handoff_only(item))}"
+
+    async def _rework_item(self, room_id, tools):
+        """Recover the active item, without copying an old verdict or build output."""
+        call = self._calls.get(room_id)
+        if not call:
+            return ""
+        if call[0].sender_id == self._ids["builder"]:
+            request = call[0].content
+        elif call[0].sender_id == self._ids["planner"]:
+            # A request to repeat the verdict contains no requirements of its own.
+            history = (await whole_room(tools, room_id))["data"]
+            request = next((m["content"] for m in reversed(history)
+                            if m.get("message_type") == "text" and m["sender_id"] == self._ids["builder"]), "")
+        else:
+            return ""
+        item = (request or "").rpartition(REVIEW)[2]
+        return item if REFERENCE in item else ""
 
     async def _report_timeout(self, room_id, turn):
         await super()._report_timeout(room_id, turn)
@@ -394,6 +420,23 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             if review != text:
                 turn.text_parts = {"review": review}
         nxt = next_seat(text, self._seat)
+        if self._seat == "checker" and not turn.tools.turn.replied:
+            item = await self._rework_item(room_id, turn.tools)
+            # The reviewer quoted its instructions under a roster in room 360c7aa8.
+            # Neither the quoted example nor a name in that roster is a decision.
+            decision = verdict(text)
+            # Require a leading pass. A later block can still send a defect back for repair.
+            leading = VERDICT.match(TAG.sub("", text).strip())
+            if item and (not decision or (decision == "PASSED" and not leading)):
+                nxt = "planner"
+                turn.text_parts = {"unclear": UNCLEAR_NOTE}
+            elif item and decision == "PASSED":
+                nxt = "planner"
+            elif item:
+                nxt = "builder"
+                # Route before appending the task, which may itself contain handles.
+                failure = close_to_person(text.partition(REWORK)[0])
+                turn.text_parts = {"rework": failure + REWORK + item}
         if nxt:  # no seat named = the reply goes back to whoever spoke (the stock behaviour)
             turn.pending_mentions = [{"id": self._ids[nxt]}]
         elif closes(text):  # R999: an unaddressed "complete/PASSED" bounced back to the sender ~200 times
@@ -645,6 +688,7 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     OpencodeAdapter._report_timeout = stock_timeout
     tturn = type("T", (), {"tools": type("X", (), {"send_message": staticmethod(lambda c, mentions=None: asyncio.sleep(0, told.append((c, mentions))))})()})()
     chk = RoutingOpencodeAdapter.__new__(RoutingOpencodeAdapter)
+    chk._calls = {}
     chk._seat, chk._ids, chk.config = "checker", ids, type("C", (), {"directory": "/nonexistent"})()
     asyncio.run(chk._report_timeout("r", tturn))
     assert told[0] == "stock" and told[1] == (TIMEOUT_NOTE, [{"id": ids["planner"]}]), told

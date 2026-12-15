@@ -1,0 +1,19 @@
+FAIL: test_builder_can_resubmit_from_the_rejection_without_room_history (test_closing_report.StartupTests.test_builder_can_resubmit_from_the_rejection_without_room_history)
+Ran 25 tests in 0.035s
+FAILED (failures=1)
+FAIL: test_stage_gate_requires_a_stable_committed_product (test_rehearse.RehearseTests.test_stage_gate_requires_a_stable_committed_product)
+Ran 1 test in 0.415s
+FAILED (failures=1)
+FAIL: test_real_rejections_return_the_full_assignment_once (test_closing_report.StartupTests.test_real_rejections_return_the_full_assignment_once) (timestamp='17:10:24')
+FAIL: test_real_rejections_return_the_full_assignment_once (test_closing_report.StartupTests.test_real_rejections_return_the_full_assignment_once) (timestamp='17:15:46')
+FAIL: test_real_rejections_return_the_full_assignment_once (test_closing_report.StartupTests.test_real_rejections_return_the_full_assignment_once) (timestamp='17:20:53')
+FAIL: test_rejected_retry_uses_latest_builder_review_not_the_planner_nudge (test_closing_report.StartupTests.test_rejected_retry_uses_latest_builder_review_not_the_planner_nudge)
+FAIL: test_staged_seats_keep_local_tools_but_delegate_room_delivery (test_closing_report.StartupTests.test_staged_seats_keep_local_tools_but_delegate_room_delivery)
+Ran 24 tests in 0.045s
+FAILED (failures=5)
+FAIL: test_staged_builder_can_commit_but_cannot_search_the_host_shell (test_checker_config.CheckerConfigTests.test_staged_builder_can_commit_but_cannot_search_the_host_shell)
+Ran 4 tests in 0.186s
+FAILED (failures=1)
+FAIL: test_staged_reviewer_cannot_route_a_quoted_mandate_as_a_pass (test_closing_report.StartupTests.test_staged_reviewer_cannot_route_a_quoted_mandate_as_a_pass)
+Ran 1 test in 0.002s
+FAILED (failures=1)

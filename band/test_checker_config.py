@@ -11,8 +11,8 @@ JOB = f"@Planner Build the service.\nStartup check: `{PROBE}`\nCheck: `sh check.
 
 
 class CheckerConfigTests(unittest.TestCase):
-    def config(self, job):
-        return subprocess.run(["python3", str(SCRIPT)], env=dict(os.environ, DF_JOB=job),
+    def config(self, job, *args):
+        return subprocess.run(["python3", str(SCRIPT), *args], env=dict(os.environ, DF_JOB=job),
                               capture_output=True, text=True, timeout=5)
 
     def test_staged_reviewer_only_has_inspection_and_named_checks(self):
@@ -25,6 +25,20 @@ class CheckerConfigTests(unittest.TestCase):
         self.assertEqual(rules["bash"]["*"], "deny")
         self.assertEqual({k for k, v in rules["bash"].items() if v == "allow"},
                          {PROBE, "sh check.sh 1", "git rev-parse HEAD", "git status --short"})
+
+    def test_staged_builder_can_commit_but_cannot_search_the_host_shell(self):
+        result = self.config(JOB, "builder")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rules = json.loads(result.stdout)["permission"]
+        self.assertEqual(rules["external_directory"], "deny")
+        self.assertEqual(rules["task"], "deny")
+        self.assertNotEqual(rules.get("edit"), "deny")
+        allowed = rules["bash"]
+        self.assertEqual(allowed["*"], "deny")
+        self.assertEqual({k for k, v in allowed.items() if v == "allow"},
+                         {PROBE, "sh check.sh 1", "git rev-parse HEAD", "git status --short",
+                          "git add -A", "git commit -m *"})
+        self.assertEqual(json.loads(self.config("Ordinary job", "builder").stdout), {})
 
     def test_invalid_or_missing_probe_is_not_a_wildcard(self):
         for cmd in ["sh offline.sh . *", PROBE + " && echo wrong", PROBE + " > file", ""]:

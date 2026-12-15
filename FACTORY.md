@@ -41,6 +41,16 @@ Planner first assigns startup and the documented run procedure. Its adapter keep
 
 Checker reads the revision and runs the stated check independently. A separate client on an internal network tests readiness without relying on tools in the product image. An intermediate item names one behavior and how to verify it. A missing verdict or missing gate evidence gets two retries per item. A readiness pass can lead to integration, never directly to a closed job. Only the active final item with the requested result and a zero check exit can satisfy the final check. The rehearsal also requires a successful independent rerun of the official command. These checks add a container build and can stop a room that might otherwise make progress.
 
+### When a review fails
+
+The maintainer needs to know which revision ran. In an unscored rehearsal I got [two different results under the same revision](evid/r1163-review/README.md). The isolated harness measured a working tree and recorded its Git HEAD. The untouched scaffold passed 2 of 8 checks. Local edits passed 7 of 8 under that same ID. After Builder committed, my independent check of the new revision reproduced 7 of 8. I rejected the incomplete run.
+
+For a staged job Builder commits before integration. The wrapper records HEAD and checks the stage folders before and after the harness runs. A different HEAD or pending stage files at either boundary blocks the result. This costs two Git inspections and requires generated files to stay outside those folders. It cannot detect changes reverted between inspections.
+
+Checker returns the observed failure, current assignment and full requirements to Builder. Builder sends the revised work and that assignment back to Checker. This avoids depending on a prior session for instructions. If Checker quotes the example pass from its mandate instead of deciding, the adapter asks Planner to request a clear verdict. The adapter omits previous build logs when attaching the assignment. The extra prompt length buys a self-contained handoff. [Three replayed rejections](evid/r1163-review/README.md#the-return-trip) exercise this path.
+
+With the startup check in the dispatch, the adapter delivers room messages for all three seats. Builder uses the workspace file tools, the two named checks and four Git commands. Checker has the checks and two read-only Git commands. The [Builder](evid/r1163-review/builder.json) and [Checker](evid/r1163-review/checker.json) configurations deny other shell commands by default. These are agent permissions. Use only trusted workloads on this host.
+
 ### Rehearse on a fresh practice repository
 
 Use Docker, the [event kit](https://github.com/band-ai/starfield-buildathon-2026/tree/4c874963df9ac43f06327dd9367e254a2c697dd1) with its Python environment, and the three provisioned seats. Run from the factory root. Set `DF_WS` to a fresh, standalone git root with the toy scaffold committed under `stage-1/` and no sibling repositories. Keep the runtime configuration and gate scripts out of product commits. Set `DF_KIT` to the absolute kit path. Use an unused evidence directory.

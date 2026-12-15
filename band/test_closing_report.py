@@ -275,6 +275,93 @@ class StartupTests(unittest.TestCase):
             messages += [post("p", route.VERDICT_ASK), post("c", "PASSED")]
         self.assertEqual(route.closing_report(messages, IDS), (route.GATE_BLOCKED, "person"))
 
+    def checker_delivery(self, request, reply, sender="b", history=None):
+        adapter = route.RoutingOpencodeAdapter.__new__(route.RoutingOpencodeAdapter)
+        adapter._seat, adapter._ids = "checker", IDS
+        adapter._calls = {"room": (SimpleNamespace(sender_id=sender, content=request),)}
+        adapter.config = SimpleNamespace(fallback_send_agent_text=True, directory=str(self.root))
+        tools = SimpleNamespace(turn=SimpleNamespace(replied=False), send_message=AsyncMock(),
+                                fetch_room_context=AsyncMock(return_value={"data": history or []}))
+        turn = SimpleNamespace(text_parts={"text": reply}, pending_mentions=[],
+                               tools=tools, last_error_message=None)
+        asyncio.run(adapter._deliver_fallback_text("room", turn))
+        delivery = tools.send_message.await_args
+        return delivery.args[0], delivery.kwargs["mentions"]
+
+    def test_staged_seats_keep_local_tools_but_delegate_room_delivery(self):
+        adapter = route.RoutingOpencodeAdapter.__new__(route.RoutingOpencodeAdapter)
+        adapter._mcp_server_name = "band_probe"
+        adapter.config = SimpleNamespace(mcp_server_name="band")
+        with patch.dict(route.os.environ, DF_JOB=self.dispatch):
+            for adapter._seat in ("builder", "checker"):
+                self.assertEqual(adapter._mcp_tool_visibility(), {"band_*": False})
+
+    def test_real_rejections_return_the_full_assignment_once(self):
+        transcript = (self.root / "room.txt").read_text()
+        item = route.with_job_check("@Builder Build", self.job, IDS)
+        builder = route.RoutingOpencodeAdapter.__new__(route.RoutingOpencodeAdapter)
+        builder._ids = IDS
+        builder._calls = {"room": (SimpleNamespace(sender_id="p", content=item),)}
+        request = asyncio.run(builder._for_review("room", None, "Build timed out. @Checker"))
+        for timestamp in ("17:10:24", "17:15:46", "17:20:53"):
+            end = transcript.index(timestamp + " [DF Checker] Token usage:")
+            block = transcript[:end].rsplit(" [DF Checker] ", 1)[1].strip()
+            self.assertEqual(route.verdict(block), "BLOCKED")
+            with self.subTest(timestamp=timestamp):
+                text, to = self.checker_delivery(request, block)
+                self.assertEqual(to, [{"id": "b"}])
+                self.assertIn("Dockerfile", text)
+                self.assertEqual(text.count(self.spec.removeprefix("@Planner ")), 1)
+                self.assertIn(route._item(item), text)
+                self.assertNotIn("Build timed out.", text)
+                self.assertEqual(self.checker_delivery(request, text)[0], text)
+
+    def test_builder_can_resubmit_from_the_rejection_without_room_history(self):
+        start = route.with_job_check("@Builder Start", self.job, IDS)
+        request = "Revision one" + route.REVIEW + route._item(start)
+        blocked, _ = self.checker_delivery(request, "BLOCKED missing file @Builder")
+        builder = route.RoutingOpencodeAdapter.__new__(route.RoutingOpencodeAdapter)
+        builder._ids = IDS
+        builder._calls = {"room": (SimpleNamespace(sender_id="c", content=blocked),)}
+        tools = SimpleNamespace(fetch_room_context=AsyncMock(return_value={"data": []}))
+        review = asyncio.run(builder._for_review("room", tools, "Revision two @Checker"))
+        self.assertEqual(review, "Revision two @Checker" + route.REVIEW + route._item(start))
+        tools.fetch_room_context.assert_not_awaited()
+        self.assertEqual(self.checker_delivery(review, "PASSED: built and ready"),
+                         ("PASSED: built and ready", [{"id": "p"}]))
+
+    def test_rejected_retry_uses_latest_builder_review_not_the_planner_nudge(self):
+        start = route.with_job_check("@Builder Start", self.job, IDS)
+        final = route.with_job_check("@Builder Finish", self.job + [post("p", start)], IDS)
+        marker = "\n\nReview this item independently:\n"
+        history = [post("b", "Old" + marker + route._item(start)), post("b", "Current" + marker + route._item(final)),
+                   post("p", route.VERDICT_ASK)]
+        text, to = self.checker_delivery(route.VERDICT_ASK, "BLOCKED missing output @Planner", "p", history)
+        self.assertEqual(to, [{"id": "b"}])
+        self.assertIn(route._item(final), text)
+        self.assertNotIn("Startup only:", text)
+        self.assertNotIn("@Planner", text)
+
+    def test_staged_reviewer_cannot_route_a_quoted_mandate_as_a_pass(self):
+        # 360c7aa8 at 03:33:29 UTC, reduced to the roster and quoted instruction.
+        request = "Revision" + route.REVIEW + route._item(route.with_job_check("@Builder Start", self.job, IDS))
+        roster = "1. @Planner\n2. @Builder\n3. @Checker\n"
+        quote = "PASSED, plus the check output posted in this room that supports it."
+        for reply in (roster + quote + "\nOK I'll report PASSED.", roster + "Still looking",
+                      "Example reply:\nPASSED: built and ready\nI still need to run the probe."):
+            text, to = self.checker_delivery(request, reply)
+            self.assertEqual(to, [{"id": "p"}])
+            self.assertIsNone(route.verdict(text))
+            self.assertNotIn(quote, text)
+            self.assertTrue(any(note in text for note in route.ASK_AGAIN))
+        passed = "PASSED: built and ready on PORT=8080, GET /health = 200"
+        self.assertEqual(self.checker_delivery(request, roster + passed)[1], [{"id": "p"}])
+
+    def test_rework_does_not_widen_other_reviews(self):
+        for request, reply, who in [("Review it", "BLOCKED missing file", "b"),
+                                     ("Review it", "PASSED: built and ready", "p")]:
+            self.assertEqual(self.checker_delivery(request, reply), (reply, [{"id": who}]))
+
     def test_toy_checker_receives_complete_task_even_on_timeout(self):
         spec = (self.root.parent / "r1155-toy-job.txt").read_text().strip()
         job = [post("person", spec + "\nStartup check: `sh offline.sh . 20 --ready 8080 /health`")]

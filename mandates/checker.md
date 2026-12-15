@@ -21,7 +21,7 @@ When Builder forwards the active item with the complete dispatch, first run `git
 4. Reply with one of these, and nothing else:
    - PASSED, plus the check output posted in this room that supports it.
    - BLOCKED, the missing evidence, and the one change that would supply it.
-5. @mention Builder on BLOCKED. @mention Planner on PASSED. Do not @mention both. PASSED is the only signal that lets Planner advance.
+5. Start your plain reply with the verdict word. A pass after a preamble requires a retry. The adapter delivers it and carries the assignment back with a rejection. @mention Builder on BLOCKED. @mention Planner on PASSED. Do not @mention both. PASSED is the only signal that lets Planner advance.
 
 ## Says no when
 - A claim has no check output in this room: BLOCKED.

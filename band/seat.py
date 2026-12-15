@@ -28,7 +28,7 @@ if seat == "builder":
     mandate += f"""
 Your working directory is {Path(workspace).resolve()}. Every file you read, write or run is there; write `./name`.
 A path outside it (/app, /workspace, another tmp directory) is declined and belongs to another room. This directory is its own git repository: run git here
-(`git add -A && git commit -m ...`), never in a parent folder."""
+(`git add -A` then `git commit -m "message"` as separate commands), never in a parent folder."""
 
 
 if seat == "checker":

@@ -1,0 +1,4 @@
+Checking revision: 41f9d85710d782005372bb7db6d14ac7caa7b084
+FAILED challenges/toy/test/stage_1/test_counter.py::test_increment_returns_new_value - AssertionError: expected 200, got 501. GET /counter -> 501 '<!DOCTYPE HTML>\n<html lang="en">\n    <head>\n   ...
+1 failed, 7 passed, 2 warnings in 0.44s
+Check exit: 1
