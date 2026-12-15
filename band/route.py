@@ -230,7 +230,7 @@ ASKED = ("Your last turn asked the person and named no seat; nobody answers here
          "the first open item, its check and the job's literal values.")
 NUDGES = 2
 # Room 2a11cfc2: Builder retried one denied command 37 times. Permissions stay; the turn ends and goes to review.
-DENY_LIMIT = 3
+DENY_LIMIT = 5  # room 4fd22924: at 3, every turn ended on its opening `find` before any edit
 DENIED_NOTE = ("My build turn stopped after repeated denied commands; no success is claimed. Run the current item's "
                "check on the workspace as it stands and report PASSED or BLOCKED with the output. @Checker")
 TIMEOUT_NOTE = "No verdict yet: my turn hit its time limit before the check finished. @Planner"

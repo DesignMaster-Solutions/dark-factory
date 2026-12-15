@@ -18,3 +18,9 @@ In both rooms the denial stop fired and the work went to Checker instead of stal
 The denial note carried no revision. Checker's rule requires the full handed-off commit, so each review answered `post the full current commit` with the HEAD it found. Builder never resent it. Planner then asked twice for a verdict and stopped the job. The adapter now appends `Current commit: <HEAD>` to the denial note and to the time-limit note. It reads the revision only and never commits for Builder. The same regression checks the line.
 
 **Not ready for submission.** A further practice room has to close with this fix before the Exposure run.
+
+## A third room, with the revision in the note
+
+In `4fd22924` ([timeline](room3.txt)) the cycle kept turning: 15 Checker rejections went back to Builder within 25 minutes, each naming the 501. Builder opened almost every turn with the same `find` over the workspace. That command was denied 36 times, so the turn ended at the third denial before any edit. The runner's [check](final3.txt) still failed 7 of 8.
+
+I raised the limit to five and told Builder in [its mandate](../../mandates/df-builder.md) to list and read files with the workspace tools, and that repeated denials end its turn. The permissions did not change.
