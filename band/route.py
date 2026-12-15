@@ -106,6 +106,8 @@ def repeats_passed(text: str, msgs: list[dict], ids: dict[str, str]) -> bool:
 # R1034 room 3df5dd43: the Checker said "Let me verify the Dockerfile:" and stopped; nothing closed and nothing moved
 GATE_ASK = "Your PASSED has no gate output. Run the job's check (sh offline.sh ...) now and paste its PASSED: or BLOCKED: line."
 VERDICT_ASK = "Your last post has no verdict. Run the item's check now and start your reply with PASSED or BLOCKED, then the output."
+NO_VERDICT = "Job blocked. No Checker verdict after two requests. The item remains unverified."
+NO_HANDOFF = "Job blocked. Planner exhausted its retries without handing off an item or confirming a verdict."
 GATE_BLOCKED = "Job blocked. Required gate output is missing after two requests; no completion is claimed."
 
 
@@ -120,9 +122,20 @@ def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | N
     # R1016: with the Checker key posting the job, report and PASSED bounced 32 times (room 7700b50d)
     if any(m["sender_id"] == ids["planner"] and "Job closed. Checker verdicts" in m["content"] for m in texts):
         return None
-    asked = sum(VERDICT_ASK in m["content"] for m in texts if m["sender_id"] == ids["planner"])
-    if verdict(texts[-1]["content"]) is None and asked < 2:
-        return VERDICT_ASK, ids["checker"]
+    if verdict(texts[-1]["content"]) is None:
+        # Count retries for this item only. A new handoff starts a fresh budget.
+        asked = 0
+        for m in reversed(texts):
+            if m["sender_id"] != ids["planner"]:
+                continue
+            if handed_to_builder(m["content"], ids):
+                break
+            if NO_VERDICT in m["content"]:
+                return None
+            asked += VERDICT_ASK in m["content"]
+        if asked < 2:
+            return VERDICT_ASK, ids["checker"]
+        return NO_VERDICT, texts[0]["sender_id"]
     if verdict(texts[-1]["content"]) != "PASSED":
         return None
     # Radar 6 Dec (ATDD): the last item repeats the job's own check command. R1031 room 78c9d84a closed on an item that
@@ -202,6 +215,13 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         self._calls, self._nudged = {}, {}  # room -> last on_message call / nudges sent
         self._mute = int(os.environ.get("DF_MUTE_PLANNER", "0"))
 
+    def _mcp_tool_visibility(self) -> dict[str, bool]:
+        # Room 6e35370e: a direct band_send_message bypassed every text routing check.
+        # Planner works from the dispatched spec and room history. Only the adapter posts.
+        if self._seat == "planner":
+            return {"*": False}
+        return super()._mcp_tool_visibility()
+
     async def on_message(self, msg, tools, *a, room_id: str, **k):
         # R1015: on start the seats answered the backlog of 5 old test rooms (95 posts), and NIM answered 429
         if self._room and room_id != self._room:
@@ -276,6 +296,16 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             self._nudged[room_id] = self._nudged.get(room_id, 0) + 1
             self._nudge_task = asyncio.create_task(self._nudge(room_id, NUDGE if not text else ASKED))  # kept: a bare task can be collected mid-run
             return
+        if stuck and self._nudged.get(room_id, 0) >= NUDGES:
+            # The stock fallback would send a permission request back to the dispatcher.
+            ctx = ctx or await whole_room(turn.tools, room_id)
+            first = next((m for m in ctx["data"] if m.get("message_type") == "text" and m.get("content", "").strip()), None)
+            if first:
+                turn.text_parts = {"report": NO_HANDOFF}
+                turn.pending_mentions = [{"id": first["sender_id"]}]
+            else:
+                turn.text_parts, turn.pending_mentions = {}, []
+            return await super()._deliver_fallback_text(room_id, turn)
         nxt = next_seat(text, self._seat)
         if nxt:  # no seat named = the reply goes back to whoever spoke (the stock behaviour)
             turn.pending_mentions = [{"id": self._ids[nxt]}]
@@ -403,7 +433,11 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     echo = room[:4] + [{"message_type": "text", "sender_id": "c", "content": "@[[e25d]]info8/df-checker Tests passed: 2 passed in 0.00s"}]
     assert closing_report(echo, ids) == (VERDICT_ASK, "c")  # R1034: it does not close; the Checker is asked for the verdict
     echo += [{"message_type": "text", "sender_id": "p", "content": VERDICT_ASK}, echo[-1]] * 2
-    assert closing_report(echo, ids) is None  # asked twice already: no ask loop
+    assert closing_report(echo, ids) == (NO_VERDICT, echo[0]["sender_id"])  # no ask loop
+    echo += [{"message_type": "text", "sender_id": "p", "content": NO_VERDICT}, echo[-1]]
+    assert closing_report(echo, ids) is None
+    echo += [{"message_type": "text", "sender_id": "p", "content": "@Builder Next item"}, echo[-1]]
+    assert closing_report(echo, ids) == (VERDICT_ASK, "c")
     assert closing_report(room[:4] + [{"message_type": "text", "sender_id": "c", "content": "**PASSED** 2 passed"}], ids)
     assert closing_report(room[:2], ids) is None  # last word is the Planner own handoff: nothing to report
     # Radar 6 Dec: a job with a stated check closes only after a handoff that carried that exact command

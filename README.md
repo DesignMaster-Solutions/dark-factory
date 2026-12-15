@@ -1,10 +1,10 @@
 # Dark Factory
 
-The person who posts the job has to accept what comes back. A close that names the Planner never reaches them, so the factory now records that close for the person ([evidence](evid/r1123-close-to-person/README.md)).
+A maintainer who hands off a build should be able to leave the room. In the first Exposure rehearsal the Planner asked for write access instead of reporting a stalled check. I [replayed that request](evid/official-s1/README.md#planner-autonomy-test) and tested how the team handles it without an answer.
 
-Pre-kickoff design for the [Dark Factory Hackathon](https://starfieldlabs.ai/ai-hackathons/dark-factory-hackathon) (Starfield Labs and BAND, 14-21 Dec 2026).
+DesignMaster Solutions, Exposure track, [Dark Factory Hackathon](https://starfieldlabs.ai/ai-hackathons/dark-factory-hackathon) (Starfield Labs and BAND, 14-21 Dec 2026).
 
-The kickoff kit is out (task: the Exposure service, four stages). The run that gets submitted starts at kick-off in a fresh room. This repo has the factory, three generic seat mandates and toy rehearsal artifacts; none implements the competition task. The official `python -m harness check --track exposure` now reports only what the submitted run produces (`stage-1/` and `room.json`): [evidence](evid/r1154-official-check/README.md).
+**Not ready for submission.** The [first practice run](evid/official-s1/README.md) failed to start the service. The official [offline check](evid/r1154-official-check/README.md) flags the missing `stage-1/` and `room.json`. The [factory report](FACTORY.md#what-the-first-practice-run-cost) includes measured usage by seat. The submitted run requires a fresh room and result repository.
 
 ## Account
 
@@ -27,7 +27,7 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 
 ## What is not in this repo yet
 
-The submitted run, the BAND Desktop room export, the demo video of that room, and the service that has to start from a clean container with no outbound network (its gate, `gate/offline.sh`, is already here and tested). Band Desktop 0.6.3 is installed and the three seats are saved as one team; the export, the video and the service start when the task is published (about 12 Dec 2026) and the kick-off opens (14 Dec 2026, 17:00 UTC). Submissions close 21 Dec 2026, 17:00 UTC.
+The team still needs to produce a working stage 1 in a clean container, export the full BAND session, record usage for the submitted run and film the room, handoff and result. Submissions close 21 Dec 2026, 17:00 UTC.
 
 The PDF presentation the submission form asks for is drafted in [`presentation/dark-factory.pdf`](presentation/dark-factory.pdf) (6 slides: crew, routing, guardrails, rehearsal numbers). Its last slide is filled in with the official stages after kick-off; rebuild with the commands at the top of `presentation/build_deck.py`. The project description for the form is drafted in [`presentation/description.md`](presentation/description.md); its last paragraph is filled in from the submitted run.
 

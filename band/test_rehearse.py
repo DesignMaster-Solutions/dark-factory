@@ -104,6 +104,15 @@ printf 'PASSED fixture\\n'
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assert_cleaned_up(0)
 
+    def test_terminal_planner_block_stops_after_one_dump_without_claiming_success(self):
+        self.env["FIXTURE_CLOSURE"] = "18:03:29 [DF Planner] @[[human-id]] Job blocked. No Checker verdict after two requests."
+        result = self.run_rehearsal(maximum=1)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual((self.root / "uv-calls.txt").read_text().count("live.py dump"), 1)
+        self.assertIn("closed_rc=1", result.stdout)
+        self.assert_both_gates_ran()
+        self.assert_cleaned_up(1)
+
     def test_timeout_without_closure_fails_even_when_gates_pass(self):
         self.env["FIXTURE_CLOSED"] = "0"
         result = self.run_rehearsal(maximum=0)

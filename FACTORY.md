@@ -2,7 +2,7 @@
 
 Three coding-agent seats. They share one BAND room. A person posts a job. The seats plan it, build it, and check it. The person sees the verdicts and does not steer the steps in between.
 
-The task for this hackathon is not published yet. These mandates stay generic on purpose: another team, on a different job, could use them as they are. Task detail goes in the job that gets pasted into the room at kick-off, not in a mandate.
+Each dispatch includes the full specification for the current stage. Planner reads only the dispatch and room history, so a file path by itself is insufficient. The mandates stay generic across stages.
 
 ## Crew
 
@@ -14,7 +14,7 @@ The task for this hackathon is not published yet. These mandates stay generic on
 
 Each seat is its own participant. One process that switches persona does not count.
 
-Checker, measured 4 Dec 2026: as a one-word reply the local Qwen2.5-Coder-1.5B separated a bug the 0.5B missed, but as an OpenCode seat it never ran pytest and wrote a made-up passing log for buggy code. Checker seat for kick-off: `poolside/laguna-xs-2.1` on the NVIDIA API Catalog, which ran pytest and answered BLOCKED on the bug (6 s) and PASSED on the fix (4 s). Builder, measured the same day: `openai/gpt-oss-20b` on the Groq free tier, about one second for a passing item where the local 3B needed minutes, as a direct API call. As a BAND seat it fails: BAND runs a coding agent (OpenCode here), and every OpenCode request was 8,007 to 9,332 tokens against the free tier limit of 8,000 tokens per minute, so Groq free is out for the seat. Builder seat, measured the same evening: `poolside/laguna-xs-2.1` (33B total, 3B active per token, OpenMDW-1.1) on the NVIDIA API Catalog free endpoint, run by OpenCode. The same item as files plus a pytest file: 3 agent steps, 3 tests passed, 47 s end to end. Whether 3B active counts as "small" for the small-model track is asked of the organizers and not answered yet; if it does not, the fallback is a smaller model behind the same seat config. Planner seat, measured the same night on the same config: with the mandate as it was, it dropped cases from the stated check and, on a job with no check, invented a plan and sent Builder to work in 1 of 2 runs. The mandate now copies the check into every item and asks for a missing check before any plan: 5 of 5 runs kept every case and 3 of 3 asked and stopped. The handoff to Builder was missing in 2 of 5 runs; with list and handoff merged into one message it went to 6 of 6. Full loop, measured 5 Dec 2026 with `models/loop_probe.sh` (the three seats on one workspace, each reply routed to the seat named by its last @mention, standing in for the BAND room): 7 turns, about 35 s, Planner -> Builder -> Checker PASSED -> Planner -> Builder -> Checker PASSED -> Planner to the person, no stall, no skipped Checker; `python3 -m pytest -q` run afterwards outside the agents on the files they wrote: 8 passed. Room and files in `evid/r976-loop/`. Detail and the commands are in `models/README.md`. No API key lives in this repo.
+Checker, measured 4 Dec 2026: as a one-word reply the local Qwen2.5-Coder-1.5B separated a bug the 0.5B missed, but as an OpenCode seat it never ran pytest and wrote a made-up passing log for buggy code. Checker seat for kick-off: `poolside/laguna-xs-2.1` on the NVIDIA API Catalog, which ran pytest and answered BLOCKED on the bug (6 s) and PASSED on the fix (4 s). Builder, measured the same day: `openai/gpt-oss-20b` on the Groq free tier, about one second for a passing item where the local 3B needed minutes, as a direct API call. As a BAND seat it fails: BAND runs a coding agent (OpenCode here), and every OpenCode request was 8,007 to 9,332 tokens against the free tier limit of 8,000 tokens per minute, so Groq free is out for the seat. Builder seat, measured the same evening: `poolside/laguna-xs-2.1` (33B total, 3B active per token, OpenMDW-1.1) on the NVIDIA API Catalog free endpoint, run by OpenCode. The same item as files plus a pytest file: 3 agent steps, 3 tests passed, 47 s end to end. Whether 3B active counts as "small" for the small-model track is asked of the organizers and not answered yet; if it does not, the fallback is a smaller model behind the same seat config. Planner seat, measured the same night on the same config: with the mandate as it was, it dropped cases from the stated check and, on a job with no check, invented a plan and sent Builder to work in 1 of 2 runs. The 4 Dec mandate copied the check into every item and asked for a missing check before any plan (the current mandate instead records an assumption): 5 of 5 runs kept every case and 3 of 3 asked and stopped. The handoff to Builder was missing in 2 of 5 runs; with list and handoff merged into one message it went to 6 of 6. Full loop, measured 5 Dec 2026 with `models/loop_probe.sh` (the three seats on one workspace, each reply routed to the seat named by its last @mention, standing in for the BAND room): 7 turns, about 35 s, Planner -> Builder -> Checker PASSED -> Planner -> Builder -> Checker PASSED -> Planner to the person, no stall, no skipped Checker; `python3 -m pytest -q` run afterwards outside the agents on the files they wrote: 8 passed. Room and files in `evid/r976-loop/`. Detail and the commands are in `models/README.md`. No API key lives in this repo.
 
 ## Who talks to whom
 
@@ -22,9 +22,28 @@ Checker, measured 4 Dec 2026: as a one-word reply the local Qwen2.5-Coder-1.5B s
 - Planner @mentions Builder with one open item.
 - Builder @mentions Checker with the change and the check output. Builder does not @mention Planner.
 - Checker @mentions Builder on BLOCKED, and Planner on PASSED. Checker does not @mention both.
-- Planner @mentions the human only when the last item is PASSED, or when the job does not say how to check an item.
+- Planner reports the final verdicts or a terminal blocker to the dispatcher. If a check is missing, Planner records its assumption and proceeds.
 
 Mention-scoped delivery is the point. Checker never sees a side channel. Planner never advances on Builder's word.
+
+## What the first practice run cost
+
+On 14 Dec, the three OpenCode seats used `poolside/laguna-xs-2.1` on the NVIDIA API Catalog free endpoint
+(US$0 in model charges). The rehearsal reached the four-hour cutoff. The [room log](evid/official-s1/room.txt)
+contains 20 token usage events. Summing the reported input and output fields separately gives the following
+counts for that failed run. The eventual submission needs its own measurements.
+
+| Seat | Usage events | Input tokens | Output tokens |
+| --- | ---: | ---: | ---: |
+| Planner | 7 | 852,581 | 31,730 |
+| Builder | 4 | 140,037 | 33,282 |
+| Checker | 9 | 229,295 | 52,132 |
+
+Planner tried to investigate the service itself and used a direct message tool to request permission.
+I removed its model-facing tools and kept delivery in the adapter. After two unanswered requests for a
+verdict on one item, the adapter reports the missing verdict and stops the run. This bounds the retries
+at the cost of potentially stopping before a slow check succeeds. The [local replay](evid/official-s1/README.md#planner-autonomy-test)
+covers this failure. The effect on live token usage and stage completion remains unmeasured.
 
 ## One flow
 
@@ -47,4 +66,4 @@ The three seats run as their own BAND participants (`band/seats.sh`: one `openco
 
 ## Not done yet
 
-The room export, the video of that room, and the service itself. Band Desktop 0.6.3 is installed (11 Dec 2026): `band doctor` shows the daemon and the account, OpenCode 1.18.30 is the selected provider, and `band team list` shows Dark Factory with the three seats that `band/seats.sh` already runs. `band preflight` still fails the Claude Code plugin and the Copilot extensions; those are not the seat runtime, so they were left uninstalled. There is no local peer yet: the seats stay on the SDK until kick-off, and `band team add` waits for the task. Evidence: `evid/r1110-desktop/README.md`. The gate for that service is ready: `gate/offline.sh <dir>` builds the Dockerfile with `--network none`, runs it with `--network none`, and prints PASSED only when the HEALTHCHECK goes healthy (or, with none declared, the container is still up after the wait). Checker can paste that output as the check. `gate/test/run.sh` is its self-test: a stdlib HTTP service passes, a build that pip-installs a package is blocked. The event disqualifies a video without the room recording, a mandate that names the task, and a service that does not start.
+The room export, the video of that room, and the service itself. Band Desktop 0.6.3 is installed (11 Dec 2026): `band doctor` shows the daemon and the account, OpenCode 1.18.30 is the selected provider, and `band team list` shows Dark Factory with the three seats that `band/seats.sh` already runs. `band preflight` still fails the Claude Code plugin and the Copilot extensions; those are not the seat runtime, so they were left uninstalled. The rehearsal used the SDK and the three saved seat identities. Evidence: `evid/r1110-desktop/README.md`. The gate for that service is ready: `gate/offline.sh <dir>` builds the Dockerfile with `--network none`, runs it with `--network none`, and prints PASSED only when the HEALTHCHECK goes healthy (or, with none declared, the container is still up after the wait). Checker can paste that output as the check. `gate/test/run.sh` is its self-test: a stdlib HTTP service passes, a build that pip-installs a package is blocked. The event disqualifies a video without the room recording, a mandate that names the task, and a service that does not start.

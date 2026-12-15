@@ -60,6 +60,8 @@ closed=1
 while (( SECONDS < MAX )); do
   timeout 45 uv run python live.py dump "$ROOM" > "$R/room.next" 2> "$R/dump.err"
   mv "$R/room.next" "$R/room.txt"
+  # A terminal blocker is a failed run. Keep the final checks and cleanup below.
+  if grep -Eq '^[0-9:]+ \[DF Planner\] (@\[\[[^]]+\]\][^ ]* )?Job blocked\.' "$R/room.txt"; then break; fi
   if grep -Eq '(^|\[DF Planner\] )Job closed([.!]|$)' "$R/room.txt"; then closed=0; break; fi
   sleep 10
 done
