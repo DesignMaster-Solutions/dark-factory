@@ -539,6 +539,8 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             if REFERENCE not in item:
                 item = ""
             if item or STARTUP.search(os.environ.get("DF_JOB", "")):
+                # Room c94806e7: two green reviews became "no verdict" and the raw reply was lost.
+                log.info("checker reply before review rules: %r", text[:300])
                 text = checked_reply(text, request, item, getattr(turn, "review_outputs", {}))
                 turn.text_parts = {"review": text}
                 if text == UNCLEAR_NOTE:

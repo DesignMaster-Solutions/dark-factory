@@ -42,3 +42,9 @@ In `218fa264` ([timeline](room6.txt)) the startup review worked as intended. Che
 ## A seventh room: no stall in 30 minutes
 
 `9dd943b8` ([timeline](room7.txt)) ran its full 30 minutes without a `Job blocked`. Checker approved startup on `50a8e9d` and Planner assigned integration. Each later Builder turn, whether it ended on denials or on its time limit, reached Checker with its revision. Every review returned the measured failure to Builder. Builder never fixed the remaining 501, and the runner's [check](final7.txt) failed 7 of 8. The review loop held. What remains is the product work, and nobody may hint at it.
+
+## An eighth room: green evidence, no decision
+
+In `c94806e7` ([timeline](room8.txt)) Checker's last two turns each read `0859edc…` and ran the readiness probe, which passed on that revision. Builder's handoff carried the same full commit. Both replies still counted as no verdict and Planner stopped the job. The seat log keeps only the 75-character note that replaced the reply. My best guess is that the model ended without a text verdict. The adapter now logs the first 300 characters of each staged review reply before applying the rules. A measured pass still cannot stand in for Checker's decision.
+
+**Not ready for submission.** Next: one more practice room to read that log, then the Exposure run with a new room, repository and memory.
