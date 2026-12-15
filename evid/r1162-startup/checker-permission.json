@@ -1,0 +1,12 @@
+{
+  "edit": "deny",
+  "task": "deny",
+  "bash": {
+    "*": "deny",
+    "git rev-parse HEAD": "allow",
+    "git status --short": "allow",
+    "sh offline.sh stage-1 60 --ready 8080 /health": "allow",
+    "sh check.sh 1": "allow"
+  },
+  "external_directory": "deny"
+}

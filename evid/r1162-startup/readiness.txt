@@ -1,0 +1,5 @@
+HTTP 401
+BLOCKED: startup probe on PORT=8080, GET /health did not return 200
+archived service rc=1
+PASSED: built and ready on PORT=8080, GET /health = 200
+event scaffold rc=0

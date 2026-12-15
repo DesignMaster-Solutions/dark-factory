@@ -21,7 +21,7 @@ for s in planner builder checker; do
   # permissions, then asked the person to run pytest. No subagent either.
   # R1030: room 5f027082, the Checker edited app.py twice (port 80 to 8888) while judging it: it runs checks, never edits
   O=$H/opencode-$s.json
-  case $s in planner) echo '{"permission":{"edit":"deny","bash":"deny","task":"deny"}}' ;; checker) echo '{"permission":{"edit":"deny","task":"deny"}}' ;; *) echo '{}' ;; esac > $O
+  case $s in planner) echo '{"permission":{"edit":"deny","bash":"deny","task":"deny"}}' ;; checker) python3 "$D/checker_config.py" ;; *) echo '{}' ;; esac > $O
   if [[ -z $ONLY ]]; then cd $W; HOME=$H OPENCODE_CONFIG=$O nohup opencode serve --hostname=127.0.0.1 --port=$p > $L/opencode-$s.log 2>&1 & echo $! >> $L/pids; fi
   until curl -s -m 2 -o /dev/null http://127.0.0.1:$p/ || (( SECONDS > 60 )); do sleep 1; done  # seat needs its server up
   cd $D; nohup uv run python seat.py $s $p $W $C > $L/seat-$s.log 2>&1 & echo $! >> $L/pids

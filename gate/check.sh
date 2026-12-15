@@ -1,0 +1,29 @@
+#!/bin/sh
+# Copy to the result repository root. The official isolated runner bind-mounts the
+# kit and output folder from the host. Leave seat builds on their own daemon.
+set -eu
+stage=${1:?stage}
+repo=$(CDPATH='' cd "$(dirname "$0")" && pwd -P)
+kit=${DF_KIT:?set DF_KIT to the absolute path of the event kit}
+track=${DF_TRACK:?set DF_TRACK to the track for this room}
+mkdir -p "$repo/../checks"
+run=$(mktemp -d "$repo/../checks/s$stage-XXXXXX")
+cd "$kit"
+rc=0
+env -u DOCKER_HOST .venv/bin/python -m harness run --track "$track" --repo "$repo" \
+  --stage "$stage" --mode isolated --out "$run/out" >"$run/check.log" 2>&1 || rc=$?
+tail -25 "$run/check.log"
+if [ "$rc" -ne 0 ]; then
+  # The seat cannot read sibling folders. Relay failures for the current stage
+  # without disclosing the next stage's probe or asking the seat to leave its repo.
+  if [ -f "$run/out/stage-$stage.log" ]; then
+    grep -E '^(FAILED |ERROR |[0-9]+ failed)' "$run/out/stage-$stage.log" | cut -c1-250 | tail -10
+  fi
+  echo "Check exit: $rc"
+  exit "$rc"
+fi
+if ! grep -Eq "^claimed stage: $stage([[:space:]]|$)" "$run/check.log"; then
+  echo "Check exit: 1"
+  exit 1
+fi
+echo "Check exit: 0"

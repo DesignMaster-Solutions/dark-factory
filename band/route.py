@@ -70,10 +70,39 @@ def job_check(job: str) -> str | None:
     return m.group(1).strip() if m else None
 
 
-def with_job_check(text: str, msgs: list[dict]) -> str:
+# Opt in at dispatch. The complete requirements travel with every item, but a quoted
+# command is never evidence that it was assigned or that Checker ran it.
+STARTUP = re.compile(r"^Startup check: *`([^`\n]+)` *$", re.M)
+REFERENCE = "\n\nComplete dispatch for reference (only the current item is due):\n"
+FINAL = "Final item:"
+START = "Startup only:"
+
+
+def staged_item(text: str, job: str, probe: str, started: bool) -> str:
+    body = text.split(REFERENCE)[0]
+    active = handoff_only(body)
+    plan = body.removesuffix(active)
+    instruction = _item(active)
+    if not started:
+        instruction = (f"{START} build and start the service with its documented run instructions. "
+                       f"Implement only the readiness behavior. Commit it. Check: `{probe}`")
+    elif not (instruction.startswith("Slice:") and "Verify:" in instruction):
+        instruction = instruction.removeprefix(FINAL).strip()
+        instruction = (f"{FINAL} {instruction}\nComplete all remaining requirements. "
+                       f"Check: `{job_check(job)}`. Paste the actual result and check exit lines.")
+    return (f"{plan}@Builder {instruction}{REFERENCE}{_item(job)}"
+            f"\n\nEnd of reference. Current item only: {instruction}")
+
+
+def with_job_check(text: str, msgs: list[dict], ids: dict | None = None) -> str:
     """Planner mandate step 2: every item carries the job's check word for word. Builder sees only this line."""
     first = next((m["content"] for m in msgs if m.get("message_type") == "text" and m.get("content", "").strip()), "")
     cmd = job_check(first)
+    startup = STARTUP.search(first)
+    if startup and cmd:
+        started = any(m.get("message_type") == "text" and m.get("sender_id") == ids["planner"]
+                      and REFERENCE in m["content"] for m in msgs) if ids else False
+        return staged_item(text, first, startup.group(1), started)
     text = f"{text}\nCheck: `{cmd}`" if cmd and cmd not in handoff_only(text) else text  # R1073: Builder/Checker see only the handoff
     # R1042: Builder sees only the @Builder line, so a value the Planner listed above it (body ok) never reached it
     job = re.sub(r"^(@\S+\s*)+", "", TAG.sub("", first).strip())
@@ -91,7 +120,7 @@ def _item(s: str) -> str:
 
 def repeats_passed(text: str, msgs: list[dict], ids: dict[str, str]) -> bool:
     """R1036 room fa68f716: the same item, already PASSED, handed to Builder again (95 times)."""
-    norm = lambda s: _item(with_job_check(s, msgs))  # R1042: rooms hold handoffs with and without the appended lines
+    norm = lambda s: _item(handoff_only(s) if REFERENCE in s else with_job_check(s, msgs, ids))  # R1042: rooms hold handoffs with and without the appended lines
     item, seen = norm(text), False
     for m in msgs:
         if m.get("message_type") != "text":
@@ -122,18 +151,25 @@ def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | N
     # R1016: with the Checker key posting the job, report and PASSED bounced 32 times (room 7700b50d)
     if any(m["sender_id"] == ids["planner"] and "Job closed. Checker verdicts" in m["content"] for m in texts):
         return None
-    if verdict(texts[-1]["content"]) is None:
-        # Count retries for this item only. A new handoff starts a fresh budget.
-        asked = 0
-        for m in reversed(texts):
-            if m["sender_id"] != ids["planner"]:
-                continue
+    # Each new item gets its own budget for missing evidence.
+    retries = []
+    for m in reversed(texts):
+        if m["sender_id"] == ids["planner"]:
             if handed_to_builder(m["content"], ids):
                 break
-            if NO_VERDICT in m["content"]:
-                return None
-            asked += VERDICT_ASK in m["content"]
-        if asked < 2:
+            retries.append(_item(m["content"]))
+
+    def missing_evidence():
+        if GATE_BLOCKED in retries:
+            return None
+        if retries.count(VERDICT_ASK) < 2:
+            return VERDICT_ASK, ids["checker"]
+        return GATE_BLOCKED, texts[0]["sender_id"]
+
+    if verdict(texts[-1]["content"]) is None:
+        if NO_VERDICT in retries:
+            return None
+        if retries.count(VERDICT_ASK) < 2:
             return VERDICT_ASK, ids["checker"]
         return NO_VERDICT, texts[0]["sender_id"]
     if verdict(texts[-1]["content"]) != "PASSED":
@@ -142,10 +178,29 @@ def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | N
     # never named `sh offline.sh .`; until some Planner handoff to Builder carries it, that command is the final item.
     cmd = job_check(texts[0]["content"])
     handoffs = [m["content"] for m in texts if m["sender_id"] == ids["planner"] and handed_to_builder(m["content"], ids)]
+    startup = STARTUP.search(texts[0]["content"])
+    if startup and cmd:
+        active = _item(handoff_only(handoffs[-1].split(REFERENCE)[0])) if handoffs else ""
+        output = TAG.sub("", texts[-1]["content"]).replace("*", "").replace("`", "")
+        if re.search(r"^\s*Check exit:\s*[1-9]\d*\b", output, re.M):
+            return missing_evidence()
+        if active.startswith(START) and "--ready" in startup.group(1):
+            if "PASSED: built and ready" not in output:
+                return missing_evidence()
+        if not active.startswith(FINAL) or cmd not in active:
+            return staged_item("", texts[0]["content"], startup.group(1), bool(handoffs)), ids["builder"]
+        if cmd.startswith("sh check.sh ") and not re.search(r"^\s*Check exit: 0\s*$", output, re.M):
+            return missing_evidence()
+        expected = re.search(r"Check:\s*`[^`]+` prints `([^`]+)`", texts[0]["content"])
+        if expected:
+            # A bare verdict, an echoed command or a prefix such as 1 in 10 cannot close.
+            pattern = rf"^\s*(?:PASSED:?\s+)?{re.escape(expected.group(1))}(?=\s|$)"
+            if not re.search(pattern, output, re.M):
+                return missing_evidence()
     if cmd and not any(cmd in h for h in handoffs):
         return f"Final item: the job's own check, unchanged. Check: `{cmd}`", ids["builder"]
     # R1042: with the gate as the check, a PASSED counts only with the gate's own line ("PASSED: built ...")
-    gate_asked = sum(GATE_ASK in m["content"] for m in texts if m["sender_id"] == ids["planner"])
+    gate_asked = retries.count(GATE_ASK)
     if cmd and "offline.sh" in cmd and "PASSED: built" not in texts[-1]["content"].replace("*", ""):  # R1155: **PASSED**: is the gate line in bold
         if gate_asked < 2:
             return GATE_ASK, ids["checker"]
@@ -245,6 +300,21 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         except Exception as e:  # a background task fails silently otherwise
             log.exception("nudge failed room=%s: %s", room_id, e)
 
+    async def _for_review(self, room_id, tools, reply: str) -> str:
+        # BAND shows Checker only messages addressed to it. Copy the current Planner
+        # item, including the original spec, on a normal turn and on a timeout.
+        call = self._calls.get(room_id)
+        if call and call[0].sender_id == self._ids["planner"]:
+            item = call[0].content
+        else:
+            history = (await whole_room(tools, room_id))["data"]
+            item = next((m["content"] for m in reversed(history)
+                         if m.get("message_type") == "text" and m["sender_id"] == self._ids["planner"]
+                         and handed_to_builder(m["content"], self._ids)), "")
+        if REFERENCE not in item:
+            return reply
+        return f"{reply}\n\nReview this item independently:\n{_item(handoff_only(item))}"
+
     async def _report_timeout(self, room_id, turn):
         await super()._report_timeout(room_id, turn)
         if self._seat == "checker":
@@ -254,11 +324,10 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             # R1057: a passing product was left without a handoff after a Builder timeout.
             # The Checker owns the verdict, even when the workspace is incomplete.
             restore_gate(self.config.directory)
-            await turn.tools.send_message(
-                "My build turn hit its time limit; no success is claimed. Run the current item's check "
-                "on the workspace as it stands and report PASSED or BLOCKED with the output. @Checker",
-                mentions=[{"id": self._ids["checker"]}],
-            )
+            note = ("My build turn hit its time limit; no success is claimed. Run the current item's check "
+                    "on the workspace as it stands and report PASSED or BLOCKED with the output. @Checker")
+            await turn.tools.send_message(await self._for_review(room_id, turn.tools, note),
+                                          mentions=[{"id": self._ids["checker"]}])
 
     async def _deliver_fallback_text(self, room_id, turn):
         if self._seat == "planner" and getattr(self, "_mute", 0) and not turn.tools.turn.replied:
@@ -275,7 +344,13 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         ctx = None
         if self._seat == "planner" and not turn.tools.turn.replied and text and last_seat(text, "planner") == "builder":
             ctx = await whole_room(turn.tools, room_id)
-            text = with_job_check(text, ctx["data"])  # first: the room keeps handoffs with these lines appended
+            # A proposed next item does not override a missing check on the current one.
+            report = closing_report(ctx["data"], self._ids)
+            if report and report[0] in (VERDICT_ASK, NO_VERDICT, GATE_BLOCKED, GATE_ASK):
+                turn.text_parts = {"report": report[0]}
+                turn.pending_mentions = [{"id": report[1]}]
+                return await super()._deliver_fallback_text(room_id, turn)
+            text = with_job_check(text, ctx["data"], self._ids)  # first: the room keeps handoffs with these lines appended
             turn.text_parts = {"handoff": text}
             if repeats_passed(text, ctx["data"], self._ids):
                 text = ""  # an item already PASSED is not work: go to the final item or the close
@@ -300,12 +375,24 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             # The stock fallback would send a permission request back to the dispatcher.
             ctx = ctx or await whole_room(turn.tools, room_id)
             first = next((m for m in ctx["data"] if m.get("message_type") == "text" and m.get("content", "").strip()), None)
+            # Practice 98b50644: the Planner exhausted both retries before item one.
+            # Dispatch only the predeclared startup step, never invent a solution or verdict.
+            if (first and STARTUP.search(first["content"]) and job_check(first["content"])
+                    and all(m is first or m.get("message_type") != "text"
+                            or not m.get("content", "").strip() for m in ctx["data"])):
+                turn.text_parts = {"handoff": with_job_check("", ctx["data"], self._ids)}
+                turn.pending_mentions = [{"id": self._ids["builder"]}]
+                return await super()._deliver_fallback_text(room_id, turn)
             if first:
                 turn.text_parts = {"report": NO_HANDOFF}
                 turn.pending_mentions = [{"id": first["sender_id"]}]
             else:
                 turn.text_parts, turn.pending_mentions = {}, []
             return await super()._deliver_fallback_text(room_id, turn)
+        if self._seat == "builder" and not turn.tools.turn.replied:
+            review = await self._for_review(room_id, turn.tools, text)
+            if review != text:
+                turn.text_parts = {"review": review}
         nxt = next_seat(text, self._seat)
         if nxt:  # no seat named = the reply goes back to whoever spoke (the stock behaviour)
             turn.pending_mentions = [{"id": self._ids[nxt]}]
@@ -567,6 +654,7 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     told.clear()
     builder = RoutingOpencodeAdapter.__new__(RoutingOpencodeAdapter)
     builder._seat, builder._ids, builder.config = "builder", ids, chk.config
+    builder._calls = {"r": (type("Msg", (), {"sender_id": ids["planner"], "content": "@Builder Build"})(),)}
     asyncio.run(builder._report_timeout("r", tturn))
     assert len(told) == 2 and told[1][1] == [{"id": ids["checker"]}], told
     assert verdict(told[1][0]) is None and "Run the current item" in told[1][0], told

@@ -80,6 +80,38 @@ printf 'PASSED fixture\\n'
             "http://127.0.0.1:8000/health ok",
         ])
 
+    def test_check_uses_own_repository_and_keeps_harness_failure(self):
+        repo = self.root / "isolated result"
+        repo.mkdir()
+        check = repo / "check.sh"
+        shutil.copyfile(RUNNER.parent.parent / "gate/check.sh", check)
+        (self.root / ".venv/bin").mkdir(parents=True)
+        self.write_script(".venv/bin/python", '''
+printf '%s\\n' "$@" > "$FIXTURE/args"
+for target do :; done
+mkdir "$target"
+printf '%s\\n' 'FAILED increment: expected 200, got 501' > "$target/stage-1.log"
+printf '%s\\n' 'FAILED next-stage probe' > "$target/stage-2.log"
+echo "claimed stage: $CLAIM"
+exit "$RC"
+''')
+        for stage, code, expected in [("1", 0, 0), ("none", 0, 1), ("10", 0, 1), ("1", 3, 3)]:
+            with self.subTest(claim=stage, code=code):
+                result = subprocess.run(["sh", str(check), "1"], cwd=self.root,
+                                        env=dict(os.environ, FIXTURE=str(self.root), DF_TRACK="toy",
+                                                 DF_KIT=str(self.root), CLAIM=stage, RC=str(code)),
+                                        capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, expected, result.stderr)
+                self.assertIn(f"Check exit: {expected}", result.stdout)
+                if code:
+                    self.assertIn("FAILED increment: expected 200, got 501", result.stdout)
+                    self.assertIn("Check exit: 3", result.stdout)
+                self.assertNotIn("FAILED next-stage probe", result.stdout)
+                args = (self.root / "args").read_text().splitlines()
+                self.assertEqual(Path(args[args.index("--repo") + 1]), repo.resolve())
+                self.assertEqual(args[args.index("--mode") + 1], "isolated")
+        self.assertEqual(len(list((self.root / "checks").glob("*/check.log"))), 4)
+
     def test_closed_room_and_both_gates_pass(self):
         result = self.run_rehearsal()
         self.assertEqual(result.returncode, 0, result.stderr)

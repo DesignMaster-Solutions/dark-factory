@@ -7,7 +7,7 @@ import re
 import sys
 
 # "@Builder", "@DF Builder", "@info8/df-builder", and the run-together "@Alan De Bortoloinfo8/df-builder" seen live
-MENTION = re.compile(r"(?:info8/df-|@\s*DF\s*|@)(planner|builder|checker)\b", re.I)
+MENTION = re.compile(r"(?:info8/df-|@\s*DF\s*|@\[\[[0-9a-f-]+\]\]|@)(planner|builder|checker)(?:\1)?\b", re.I)
 # R1021: live rooms name the seat "DF Planner"; with "[Planner]" only, no live replay was ever cut
 HEAD = re.compile(r"^\[(?:DF )?(Planner)\]:? ?")
 

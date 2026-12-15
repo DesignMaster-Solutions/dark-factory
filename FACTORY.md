@@ -26,6 +26,35 @@ Checker, measured 4 Dec 2026: as a one-word reply the local Qwen2.5-Coder-1.5B s
 
 Mention-scoped delivery is the point. Checker never sees a side channel. Planner never advances on Builder's word.
 
+## Start a service before integrating its features
+
+In [the first Exposure room](evid/official-s1/README.md), I waited for a full implementation before discovering the service could not serve its public readiness request. [Replaying the archived image](evid/r1162-startup/README.md) exposed the reason. It replied 401. The same probe got 200 from the event scaffold.
+
+For a service dispatch, add two lines after the full current specification. For example, the unscored practice job ends with
+
+~~~text
+Startup check: `sh offline.sh stage-1 60 --ready 8080 /health`
+Check: `sh check.sh 1` prints `claimed stage: 1`.
+~~~
+
+Planner first assigns startup and the documented run procedure. Its adapter keeps the numbered plan in the room and attaches the complete request to each assignment. Builder passes the current item and request on to Checker, including on a timeout. The active item appears again below the reference to keep the scope visible. This limits the assignment. It cannot guarantee that a model will limit its edits.
+
+Checker reads the revision and runs the stated check independently. A separate client on an internal network tests readiness without relying on tools in the product image. An intermediate item names one behavior and how to verify it. A missing verdict or missing gate evidence gets two retries per item. A readiness pass can lead to integration, never directly to a closed job. Only the active final item with the requested result and a zero check exit can satisfy the final check. The rehearsal also requires a successful independent rerun of the official command. These checks add a container build and can stop a room that might otherwise make progress.
+
+### Rehearse on a fresh practice repository
+
+Use Docker, the [event kit](https://github.com/band-ai/starfield-buildathon-2026/tree/4c874963df9ac43f06327dd9367e254a2c697dd1) with its Python environment, and the three provisioned seats. Run from the factory root. Set `DF_WS` to a fresh, standalone git root with the toy scaffold committed under `stage-1/` and no sibling repositories. Keep the runtime configuration and gate scripts out of product commits. Set `DF_KIT` to the absolute kit path. Use an unused evidence directory.
+
+~~~sh
+export DF_TRACK=toy DF_KIT DF_WS
+cp gate/check.sh "$DF_WS/check.sh"
+export DF_JOB="$(sh evid/r1162-startup/dispatch.sh)"
+export DF_FINAL='cmp ../gate/check.sh "$DF_WS/check.sh" && sh "$DF_WS/check.sh" 1'
+zsh band/rehearse.sh /tmp/new-toy-run 600
+~~~
+
+The readiness probe uses the rehearsal daemon. The official isolated harness bind-mounts its kit and output directory on the host daemon, so the wrapper clears the daemon override for that command only. It resolves the repository from its own location and keeps separate reports in a sibling `checks/` folder. The host runs trusted practice artifacts here. This arrangement is not a sandbox for untrusted projects.
+
 ## What the first practice run cost
 
 On 14 Dec, the three OpenCode seats used `poolside/laguna-xs-2.1` on the NVIDIA API Catalog free endpoint

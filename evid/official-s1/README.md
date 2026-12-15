@@ -25,7 +25,7 @@ Factory defects to fix before the next fresh run:
 2. Checker turns time out (300 s) while the model loops, not because the harness is slow (1-2 min).
 3. Builder runs git outside the workspace; the job/repo root must be the only git target. **Fixed R1160:** `rehearse.sh` refuses a DF_WS that is not its own repo or that sits beside another repo (toy-result/ drew the Builder to band-work/); the seat note says git runs only in its directory.
 4. Planner asked the person for permission mid-run. [Adapter fix and local replay](#planner-autonomy-test) below. Live validation remains open.
-5. A 3B-active model wrote a 54 KB single file that does not start: items must be smaller than "stage 1".
+5. A 3B-active model wrote a 54 KB single file that does not start: items must be smaller than "stage 1". The [startup replay](../r1162-startup/README.md) identified the 401 and tests a separate readiness assignment.
 
 Fixed after the run (R1159, 14 Dec): defects 1 and 2 had a common cause in our routing glue, not only in the model.
 `route.py` read the room context once (`page=1, page_size=100`). BAND serves that context oldest first, so in this

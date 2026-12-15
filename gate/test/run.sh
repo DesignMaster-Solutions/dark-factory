@@ -7,4 +7,8 @@ out=$(./offline.sh test/hcorder 5); echo "$out" | grep -q "options must come bef
 P=http://127.0.0.1:8000/health
 ./offline.sh test/ok 30 $P ok | grep -q "body ok" || { echo "self-test FAIL: ok probe not passed"; exit 1; }
 out=$(./offline.sh test/json 30 $P ok); echo "$out" | grep -q "BLOCKED: GET $P" || { echo "self-test FAIL: json body passed"; echo "$out"; exit 1; }
+./offline.sh test/ok 8 --ready 8000 /health || { echo "self-test FAIL: readiness"; exit 1; }
+for probe in '8000 /missing' '8080 /health'; do
+  if ./offline.sh test/ok 3 --ready $probe; then echo "self-test FAIL: accepted $probe"; exit 1; fi
+done
 echo "gate self-test ok"
