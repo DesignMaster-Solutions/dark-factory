@@ -584,6 +584,9 @@ class StartupTests(unittest.TestCase):
         self.assertTrue(call.args[0].startswith(route.DENIED_NOTE))
         self.assertIn(spec.removeprefix("@Planner "), call.args[0])
         self.assertNotIn("parent repo", call.args[0])
+        # Room 553573ac: without the revision Checker could only answer "post the full current commit".
+        head = route.subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.root, capture_output=True, text=True).stdout.strip()
+        self.assertIn(f"Current commit: {head}", call.args[0].partition(route.REVIEW)[0])
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ import dataclasses
 import logging
 import os
 import re
+import subprocess
 from pathlib import Path
 
 from band.adapters import OpencodeAdapter
@@ -439,13 +440,24 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             # The Checker owns the verdict, even when the workspace is incomplete.
             restore_gate(self.config.directory)
             note = ("My build turn hit its time limit; no success is claimed. Run the current item's check "
-                    "on the workspace as it stands and report PASSED or BLOCKED with the output. @Checker")
+                    "on the workspace as it stands and report PASSED or BLOCKED with the output. @Checker"
+                    + self._current_commit())
             await turn.tools.send_message(await self._for_review(room_id, turn.tools, note),
                                           mentions=[{"id": self._ids["checker"]}])
 
+    def _current_commit(self) -> str:
+        # Room 553573ac: a stopped turn posted no revision, so every review asked for it again.
+        # Reading HEAD reports a fact; it never commits on the seat's behalf.
+        try:
+            head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.config.directory,
+                                  capture_output=True, text=True, timeout=10).stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            head = ""  # the note still goes to review, without a revision
+        return f"\nCurrent commit: {head}" if re.fullmatch("[a-f0-9]{40}", head) else ""
+
     async def _deliver_fallback_text(self, room_id, turn):
         if self._seat == "builder" and getattr(turn, "denied", 0) >= DENY_LIMIT and not turn.tools.turn.replied:
-            turn.text_parts = {"denied": DENIED_NOTE}
+            turn.text_parts = {"denied": DENIED_NOTE + self._current_commit()}
         if self._seat == "planner" and getattr(self, "_mute", 0) and not turn.tools.turn.replied:
             self._mute -= 1  # R1043: DF_MUTE_PLANNER=N drops the first N Planner texts, to see the nudge in a live room
             turn.text_parts = {}

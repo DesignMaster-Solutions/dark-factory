@@ -1,0 +1,4 @@
+Checking revision: 9a50bd53b9649cb83281dc1a635e0327707c5ed1
+highest contiguous stage: 1
+claimed stage: 1 (100% of its suites)
+Check exit: 0
