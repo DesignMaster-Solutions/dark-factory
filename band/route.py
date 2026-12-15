@@ -282,6 +282,9 @@ def checked_reply(reply: str, request: str, item: str, outputs: dict[str, str]) 
         return reply if verdict(reply) == "BLOCKED" else UNCLEAR_NOTE
     if head not in re.findall(r"\b[a-f0-9]{40}\b", request.partition(REVIEW)[0]):
         return f"BLOCKED: post the full current commit for review. Checker found {head}."
+    if not actual.startswith(f"Checking revision: {head}\n"):
+        # A dirty checkout blocks either check before it can report a tested revision.
+        return actual if actual.startswith("BLOCKED:") else UNCLEAR_NOTE
     if active.startswith(START):
         port, path = command.split()[-2:]
         expected = f"PASSED: built and ready on PORT={port}, GET {path} = 200"
@@ -289,8 +292,6 @@ def checked_reply(reply: str, request: str, item: str, outputs: dict[str, str]) 
         if ok:
             actual = expected
     else:
-        if not actual.startswith(f"Checking revision: {head}\n"):
-            return UNCLEAR_NOTE
         ok = actual.endswith("\nCheck exit: 0") and not re.search(r"^Check exit: [1-9]", actual, re.M)
     # A failed tool result can veto a pass. A green result cannot supply a verdict.
     if not ok:
@@ -387,6 +388,14 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         probe = STARTUP.search(os.environ.get("DF_JOB", ""))
         if self._seat == "checker" and turn is not None and probe and tool_name == "bash":
             cmd = (state.input or {}).get("command")
+            # OpenCode may prepend a change to the exact configured workspace.
+            # Match only the literal simple path. Never parse arbitrary shell text.
+            directory = self.config.directory
+            if cmd and re.fullmatch(r"/[\w./-]+", directory):
+                cmd = cmd.removeprefix(f"cd {directory} && ")
+            if cmd == "git status --short && git rev-parse HEAD":
+                # checked_reply requires the output to be exactly one full revision.
+                cmd = "git rev-parse HEAD"
             if cmd and cmd in ("git rev-parse HEAD", probe.group(1), job_check(os.environ["DF_JOB"])):
                 if not hasattr(turn, "review_outputs"):
                     turn.review_outputs = {}

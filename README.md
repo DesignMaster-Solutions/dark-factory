@@ -12,6 +12,7 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 
 ## What a judge can read today
 
+- [Could someone else start this commit?](evid/r1165-readiness/README.md) A missing file in Git passed the local readiness probe. I reproduced the failure in Docker and [changed how Checker verifies the handoff](FACTORY.md#can-another-maintainer-start-this-revision).
 - [What did Checker run?](evid/r1164-review/README.md) I traced a rejected handoff to a shortened commit ID and reproduced an approval that had no command behind it. [Review policy and costs](FACTORY.md#what-counts-as-an-independent-check).
 - [Which revision did the reviewer test?](evid/r1163-review/README.md) The same commit appeared beside both 2/8 and 7/8 in practice. I separated the two runs, added a check for uncommitted changes and replayed three failed reviews with the full assignment attached. [How the team handles a rejection](FACTORY.md#when-a-review-fails).
 - [Startup and independent review](evid/r1162-startup/README.md) shows why the archived service failed its public readiness check, what the new first assignment tests, and the difference between a working practice build and a verified handoff. [Reproduction steps](FACTORY.md#start-a-service-before-integrating-its-features).
@@ -26,7 +27,7 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 - `FACTORY.md` — the crew, who talks to whom, one flow, and what breaks if the room is removed.
 - [`evid/r1058-live/README.md`](evid/r1058-live/README.md) — corrected rehearsal exit status, isolated runner tests and live evidence; preparation only, with submission blockers stated.
 - [`evid/r1057-rate/README.md`](evid/r1057-rate/README.md) — rehearsal failure and tested Builder-timeout handoff; not the submitted run or a measured success rate.
-- `mandates/planner.md`, `mandates/builder.md`, `mandates/checker.md` — standing instructions in the four sections the organisers' mandate tutorial checks (Owns, Picks up work, Passes work on, Says no when). They do not name a task, an endpoint, a field, or an error code: `python3 gate/check_mandate.py mandates/*.md` prints `checked 3 files, 0 findings` and exits 0. Before 12 Dec 2026 the same check found 19 (no sections, and file names left over from a rehearsal job); evidence in `evid/r1121-mandate-sections/`.
+- [DF Planner](mandates/df-planner.md), [DF Builder](mandates/df-builder.md), [DF Checker](mandates/df-checker.md) — standing instructions in the four sections the organisers' mandate tutorial checks (Owns, Picks up work, Passes work on, Says no when). They do not name a task, an endpoint, a field, or an error code: `python3 gate/check_mandate.py mandates/*.md` prints `checked 3 files, 0 findings` and exits 0. Before 12 Dec 2026 the same check found 19 (no sections, and file names left over from a rehearsal job); evidence in `evid/r1121-mandate-sections/`.
 
 ## What is not in this repo yet
 

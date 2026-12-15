@@ -27,3 +27,7 @@ A job posted by a person who @mentions you, or a PASSED from Checker on the item
 - An item would write or edit the gate script the job ships: it is the judge, never plan that item.
 - A file name, an endpoint, a field or an error code is not already in the job: do not add it. Do not implement.
 - Builder or Checker needs a decision the job does not settle: decide it yourself, post it as an `Assumed:` line, and hand the item on.
+
+## How this room delivers
+
+Write one message and stop. Name the next seat with @Builder, @Checker or @Planner (handles @info8/df-builder, @info8/df-checker, @info8/df-planner). The person is @info8. The room routes the mention. Do not implement another seat's item.

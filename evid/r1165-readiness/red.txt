@@ -1,0 +1,14 @@
+FAIL: test_checker_must_run_active_command_on_the_handed_off_commit (test_closing_report.StartupTests.test_checker_must_run_active_command_on_the_handed_off_commit)
+AssertionError: Tuples differ: (None, 'p') != ('BLOCKED', 'b')
+Ran 1 test in 0.011s
+FAILED (failures=1)
+FAIL: test_startup_must_report_the_same_commit_as_the_reviewer (test_closing_report.StartupTests.test_startup_must_report_the_same_commit_as_the_reviewer)
+AssertionError: 'PASSED on aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa[62 chars] 200' != 'No explicit review verdict. Request a cle[30 chars]nner'
+FAIL: test_readiness_review_checks_the_commit_before_and_after_docker (test_rehearse.RehearseTests.test_readiness_review_checks_the_commit_before_and_after_docker)
+AssertionError: 0 != 1 : PASSED: built and ready on PORT=8080, GET /health = 200
+Ran 2 tests in 0.124s
+FAILED (failures=2)
+FAIL: test_checker_must_run_active_command_on_the_handed_off_commit (test_closing_report.StartupTests.test_checker_must_run_active_command_on_the_handed_off_commit)
+AssertionError: Tuples differ: (None, 'p') != ('BLOCKED', 'b')
+Ran 1 test in 0.006s
+FAILED (failures=1)

@@ -22,7 +22,7 @@ for s in planner builder checker; do
   # R1030: room 5f027082, the Checker edited app.py twice (port 80 to 8888) while judging it: it runs checks, never edits
   # Separate files outside the result tree. Both the seat and its shell inherit this path.
   if [[ ${DF_JOB:-} == *"Startup check:"* && $s != planner ]]; then
-    export DF_CHECK_SCOPE="$H/$s.scope"
+    export DF_SEAT="$s" DF_CHECK_SCOPE="$H/$s.scope"
   fi
   O=$H/opencode-$s.json
   case $s in planner) echo '{"permission":{"edit":"deny","bash":"deny","task":"deny"}}' ;; checker|builder) python3 "$D/checker_config.py" "$s" ;; esac > $O

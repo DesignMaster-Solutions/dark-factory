@@ -17,7 +17,8 @@ seat=Planner; t=0
 while (( t < MAX )); do
   t=$((t+1)); s0=$SECONDS
   m=${(L)seat}
-  P="$(cat $D/mandates/$m.md)
+  instructions=$(cat "$D/mandates/df-$m.md") || exit 1
+  P="${instructions//\{\{workspace\}\}/$W}
 
 You are the $seat seat. Below is the shared room, oldest first. Reply with your next room message only.
 

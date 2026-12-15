@@ -16,6 +16,18 @@ Each seat is its own participant. One process that switches persona does not cou
 
 Checker, measured 4 Dec 2026: as a one-word reply the local Qwen2.5-Coder-1.5B separated a bug the 0.5B missed, but as an OpenCode seat it never ran pytest and wrote a made-up passing log for buggy code. Checker seat for kick-off: `poolside/laguna-xs-2.1` on the NVIDIA API Catalog, which ran pytest and answered BLOCKED on the bug (6 s) and PASSED on the fix (4 s). Builder, measured the same day: `openai/gpt-oss-20b` on the Groq free tier, about one second for a passing item where the local 3B needed minutes, as a direct API call. As a BAND seat it fails: BAND runs a coding agent (OpenCode here), and every OpenCode request was 8,007 to 9,332 tokens against the free tier limit of 8,000 tokens per minute, so Groq free is out for the seat. Builder seat, measured the same evening: `poolside/laguna-xs-2.1` (33B total, 3B active per token, OpenMDW-1.1) on the NVIDIA API Catalog free endpoint, run by OpenCode. The same item as files plus a pytest file: 3 agent steps, 3 tests passed, 47 s end to end. Whether 3B active counts as "small" for the small-model track is asked of the organizers and not answered yet; if it does not, the fallback is a smaller model behind the same seat config. Planner seat, measured the same night on the same config: with the mandate as it was, it dropped cases from the stated check and, on a job with no check, invented a plan and sent Builder to work in 1 of 2 runs. The 4 Dec mandate copied the check into every item and asked for a missing check before any plan (the current mandate instead records an assumption): 5 of 5 runs kept every case and 3 of 3 asked and stopped. The handoff to Builder was missing in 2 of 5 runs; with list and handoff merged into one message it went to 6 of 6. Full loop, measured 5 Dec 2026 with `models/loop_probe.sh` (the three seats on one workspace, each reply routed to the seat named by its last @mention, standing in for the BAND room): 7 turns, about 35 s, Planner -> Builder -> Checker PASSED -> Planner -> Builder -> Checker PASSED -> Planner to the person, no stall, no skipped Checker; `python3 -m pytest -q` run afterwards outside the agents on the files they wrote: 8 passed. Room and files in `evid/r976-loop/`. Detail and the commands are in `models/README.md`. No API key lives in this repo.
 
+### Matching the room to the published files
+
+I used the display names from [BAND's participant records](evid/official-s1/leave.txt) to run the event kit's file comparison in isolation. [All three names failed before the rename and all three matched afterwards](evid/r1165-readiness/README.md#which-instructions-did-the-seats-receive). The full check skips this comparison until a room download exists.
+
+| BAND display name | File loaded by the launcher |
+| --- | --- |
+| DF Planner | [df-planner.md](mandates/df-planner.md) |
+| DF Builder | [df-builder.md](mandates/df-builder.md) |
+| DF Checker | [df-checker.md](mandates/df-checker.md) |
+
+The [launcher](band/seat.py) reads the corresponding file as its custom instructions. For Builder and Checker it replaces `{{workspace}}` with the absolute result directory. The routing adapter handles retries and delivery. Keep the same display names when reproducing this setup. If they change, match the filenames and launcher to the new names before dispatch.
+
 ## Who talks to whom
 
 - The human @mentions Planner with the job, once.
@@ -59,6 +71,14 @@ For staged jobs, `band/seats.sh` gives each seat that can run checks a separate 
 
 A startup or final approval requires three things in one Checker turn. Checker must read the full revision Builder sent, run the assigned command and give an explicit verdict. The adapter takes the output from Checker's own OpenCode tool results. A failed check can block the work even when the reply says it passed. Success cannot replace the reviewer's decision. A new turn has to repeat the commands. This adds work on a retry and depends on execution reporting in the pinned BAND SDK. Intermediate slices retain their own review process. The [implementation notes](docs/decisoes/staged-review.md) list the assumptions and regression tests.
 
+### Can another maintainer start this revision?
+
+I [reproduced an approval](evid/r1165-readiness/README.md) on a checkout whose run instructions existed only on my machine. With the same HEAD and the same files on disk, Checker now blocks that handoff. Builder can still probe its draft. Once I committed only the instructions, Checker printed the new revision and measured HTTP 200.
+
+Start staged seats with [seats.sh](band/seats.sh) and put both check scripts in the result root. The launcher assigns each worker its role through `DF_SEAT`. Checker calls the same Git check before the readiness build and after a successful probe as it does for integration. This adds two inspections of the stage folders. The adapter compares the probe revision with Checker's own Git read and Builder's full handoff in the same review. A working-tree failure goes back to Builder with the assignment. A probe with no revision cannot supply a pass.
+
+In the [second practice room](evid/r1165-readiness/README.md#what-changed-in-a-second-room), a green probe without Checker's own Git read triggered a retry. The second probe and the independent Git read matched the full commit in the handoff. Nine seconds elapsed between the first probe result and the approval. Integration still failed with 7 of 8 toy tests passing on each of two revisions.
+
 ### Rehearse on a fresh practice repository
 
 Use Docker, the [event kit](https://github.com/band-ai/starfield-buildathon-2026/tree/4c874963df9ac43f06327dd9367e254a2c697dd1) with its Python environment, and the three provisioned seats. Run from the factory root. Set `DF_WS` to a fresh, standalone git root with the toy scaffold committed under `stage-1/` and no sibling repositories. Keep the runtime configuration and gate scripts out of product commits. Set `DF_KIT` to the absolute kit path. Use an unused evidence directory.
@@ -91,6 +111,8 @@ I removed its model-facing tools and kept delivery in the adapter. After two una
 verdict on one item, the adapter reports the missing verdict and stops the run. This bounds the retries
 at the cost of potentially stopping before a slow check succeeds. The [local replay](evid/official-s1/README.md#planner-autonomy-test)
 covers this failure. The effect on live token usage and stage completion remains unmeasured.
+
+In two further unscored toy rehearsals on 15 Dec, I used the same free endpoint and model for the three OpenCode seats. The eight usage events in the [first capture](evid/r1165-readiness/first.txt) sum to 51,114 input and 3,740 output tokens. The eight in the [second capture](evid/r1165-readiness/second.txt) sum to 49,637 input and 3,043 output tokens. The second Builder turn was still open at cutoff. These are reported counts only. They cannot measure savings or estimate the cost of a scored run.
 
 ## One flow
 

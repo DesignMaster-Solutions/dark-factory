@@ -15,26 +15,9 @@ from route import SEATS, ItemHistory, FreshRoomHistory, RoutingOpencodeAdapter
 seat, port, workspace, cfg = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 assert seat in ("planner", "builder", "checker"), seat
 assert not Path(cfg).resolve().is_relative_to(Path(workspace).resolve()), "agent config inside workspace"
-mandate = (Path(__file__).resolve().parent.parent / "mandates" / f"{seat}.md").read_text()
-# Route text by the last seat mention. The Planner receives the dispatch and room history only.
-ROOM = """
-
-How this room delivers: write one message and stop. Name the next seat with @Builder, @Checker or @Planner
-(handles @info8/df-builder, @info8/df-checker, @info8/df-planner; the person is @info8).
-That mention is what the room routes. Do not implement another seat's item."""
-# R1039 room 1727569c: Builder guessed /workspace and /app (16 declined calls) and tried to cp another room's app.py.
-mandate += ROOM
-if seat == "builder":
-    mandate += f"""
-Your working directory is {Path(workspace).resolve()}. Every file you read, write or run is there; write `./name`.
-A path outside it (/app, /workspace, another tmp directory) is declined and belongs to another room. This directory is its own git repository: run git here
-(`git add -A` then `git commit -m "message"` as separate commands), never in a parent folder."""
-
-
-if seat == "checker":
-    mandate += f"""
-Your working directory is {Path(workspace).resolve()}. Inspect this revision here.
-Only Builder edits or commits files. Run the active check as written, then report its output."""
+# Keep all standing instructions in the published file for this BAND display name.
+mandate_file = Path(__file__).resolve().parent.parent / "mandates" / f"df-{seat}.md"
+mandate = mandate_file.read_text().replace("{{workspace}}", str(Path(workspace).resolve()))
 
 
 async def main() -> None:

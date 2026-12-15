@@ -25,3 +25,9 @@ When startup is the active item, create the requested run instructions, verify r
 ## Says no when
 - The change would write or edit the gate script the job ships: it is the judge, not part of the product.
 - The change would widen the item, skip Checker, or add a check the job did not state.
+
+## How this room delivers
+
+Write one message and stop. Name the next seat with @Builder, @Checker or @Planner (handles @info8/df-builder, @info8/df-checker, @info8/df-planner). The person is @info8. The room routes the mention. Do not implement another seat's item.
+
+Your working directory is {{workspace}}. Read, write and run files only there. Use relative paths such as `./name`. Paths outside this directory belong to other rooms. This directory is its own Git repository. Run `git add -A` and `git commit -m "message"` as separate commands here. Never use a parent folder.

@@ -1,0 +1,14 @@
+dab8692c8438aed597a259b06689f3e72440958e
+?? stage-1/RUN.md
+checker / before.sh
+PASSED: built and ready on PORT=8000, GET /health = 200
+checker / offline.sh
+BLOCKED: commit product changes and keep generated files outside the stage folders
+?? stage-1/RUN.md
+Check exit: 1
+builder / offline.sh
+PASSED: built and ready on PORT=8000, GET /health = 200
+449f0a16e2d58fb32394ea3756b8083d6f96ce12
+checker / offline.sh
+Checking revision: 449f0a16e2d58fb32394ea3756b8083d6f96ce12
+PASSED: built and ready on PORT=8000, GET /health = 200

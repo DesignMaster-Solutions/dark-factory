@@ -1,0 +1,3 @@
+Recorded participant names: ['DF Builder', 'DF Checker', 'DF Planner']
+Files: ['builder.md', 'checker.md', 'planner.md']
+Only the official seat-to-file check, substituting the recorded names for load_room: ['gate 1: no mandate file for DF Builder, DF Checker, DF Planner; name each one after the seat it belongs to, e.g. mandates/dfbuilder.md']

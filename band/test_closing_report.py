@@ -396,17 +396,30 @@ class StartupTests(unittest.TestCase):
                     self.assertTrue(scope.is_file())
                     self.assertEqual(scope.read_text(), expected, body[:30])
 
+    def test_startup_must_report_the_same_commit_as_the_reviewer(self):
+        revision = "a" * 40
+        item = route._item(route.with_job_check("@Builder Start", self.job, IDS))
+        ready = "PASSED: built and ready on PORT=8080, GET /health = 200"
+        with patch.dict(route.os.environ, DF_JOB=self.dispatch):
+            for prefix in ("", "Checking revision: " + "b" * 40 + "\n"):
+                outputs = {"git rev-parse HEAD": revision, self.probe: prefix + ready}
+                self.assertEqual(route.checked_reply("PASSED", revision, item, outputs), route.UNCLEAR_NOTE)
+            outputs[self.probe] = "BLOCKED: commit product changes\nCheck exit: 1"
+            failure = route.checked_reply("PASSED", revision, item, outputs)
+            self.assertEqual(route.verdict(failure), "BLOCKED")
+            self.assertIn("commit product changes", failure)
+
     def test_startup_compares_the_reported_endpoint_and_allows_cold_image_logs(self):
         revision = "a" * 40
         item = route._item(route.with_job_check("@Builder Start", self.job, IDS))
         ready = "PASSED: built and ready on PORT=8080, GET /health = 200"
-        outputs = {"git rev-parse HEAD": revision, self.probe: "Pulling fs layer\n" + ready}
+        outputs = {"git rev-parse HEAD": revision, self.probe: f"Checking revision: {revision}\nPulling fs layer\n" + ready}
         with patch.dict(route.os.environ, DF_JOB=self.dispatch):
             self.assertEqual(route.checked_reply("PASSED", revision, item, outputs),
                              f"PASSED on {revision}\n{ready}")
             for wrong in (ready.replace("8080", "8000"), ready.replace("/health", "/"),
                           ready + "\nBLOCKED: unexpected restart"):
-                outputs[self.probe] = wrong
+                outputs[self.probe] = f"Checking revision: {revision}\n" + wrong
                 self.assertEqual(route.verdict(route.checked_reply("PASSED", revision, item, outputs)), "BLOCKED")
 
     def test_invented_final_pass_does_not_reach_planner_as_an_approval(self):
@@ -472,13 +485,34 @@ class StartupTests(unittest.TestCase):
             stale, to = await review(final, [head, (integration, success)], "PASSED", "f" * 40)
             self.assertEqual((route.verdict(stale), to), ("BLOCKED", "b"))
             self.assertIn("post the full current commit", stale)
+            # Room 6734f4ef used a redundant cd and combined two read-only Git calls.
+            prefix = f"cd {self.root} && "
+            probe = (prefix + self.probe, f"Checking revision: {revision}\n{ready}")
+            inspect = (prefix + "git status --short && git rev-parse HEAD", revision)
+            text, to = await review(start, [probe, inspect], "PASSED", revision[:7])
+            self.assertEqual((route.verdict(text), to), ("BLOCKED", "b"))
+            self.assertIn("post the full current commit", text)
+            text, to = await review(start, [probe, inspect], "PASSED")
+            self.assertEqual((route.verdict(text), to), ("PASSED", "p"))
+            for suspect in ["cd /another && ", prefix + "echo x && "]:
+                text, to = await review(start, [head, (suspect + self.probe, probe[1])], "PASSED")
+                self.assertEqual((route.verdict(text), to), (None, "p"))
+            text, to = await review(start, [probe, (inspect[0], " M stage-1/app.py\n" + revision)], "PASSED")
+            self.assertEqual((route.verdict(text), to), (None, "p"))
+            # The shared revision guard may reject a dirty folder before either build starts.
+            dirty = "BLOCKED: commit product changes\n?? stage-1/RUN.md\nCheck exit: 1"
+            for assignment, cmd in [(start, self.probe), (final, integration)]:
+                text, to = await review(assignment, [head, (cmd, dirty)], "PASSED")
+                self.assertEqual((route.verdict(text), to), ("BLOCKED", "b"))
+                self.assertIn(dirty, text)
+                self.assertEqual(text.count(route.REFERENCE), 1)
             blocked, to = await review(final, [head, (integration, real)], claimed)
             self.assertEqual((route.verdict(blocked), to), ("BLOCKED", "b"))
             self.assertIn("expected 200, got 501", blocked)
             self.assertEqual(blocked.count(route.REFERENCE), 1)
             self.assertNotIn("Check exit: 0", blocked)
             # The same integration failure is out of scope at startup.
-            text, to = await review(start, [head, (self.probe, ready), (integration, real)], "PASSED")
+            text, to = await review(start, [head, (self.probe, f"Checking revision: {revision}\n" + ready), (integration, real)], "PASSED")
             self.assertEqual((route.verdict(text), to), ("PASSED", "p"))
             self.assertIn(ready, text)
             self.assertNotIn("501", text)

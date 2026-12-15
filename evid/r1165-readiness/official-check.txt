@@ -1,0 +1,3 @@
+stage-1/ is missing; every entry needs one complete stage 1
+room.json is missing; open the room in the Band console (Band Desktop: the room's ⋮ menu, Open in Band), choose ⋮, Download, Download full session, and save the file unchanged as room.json at the repository root
+2 problem(s)

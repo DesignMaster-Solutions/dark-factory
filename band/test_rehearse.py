@@ -138,6 +138,48 @@ fi
         blocked(check())
         self.assertEqual((self.root / "calls").read_text().splitlines(), ["called"] * 3)
 
+    def test_readiness_review_checks_the_commit_before_and_after_docker(self):
+        repo = self.practice_repo()
+        (repo / "stage-1/Dockerfile").write_text("FROM scratch\n")
+        (repo / "stage-1/RUN.md").write_text("Run the service\n")
+        probe = RUNNER.parent.parent / "gate/offline.sh"
+        (self.root / "bin/mktemp").unlink()  # The readiness probe needs a real temporary log.
+        self.write_script("bin/docker", """
+if [ "$1" = build ]; then
+    echo build >> "$FIXTURE/builds"
+    if [ "$CHANGE" = edit ]; then echo changed >> stage-1/app.py; fi
+    if [ "$CHANGE" = commit ]; then
+        git -c user.name=Fixture -c user.email=ci@example.test commit --allow-empty -qm changed
+    fi
+fi
+exit 0
+""")
+
+        def check(seat="checker", change=""):
+            return subprocess.run(["sh", str(probe), "stage-1", "1", "--ready", "8080", "/health"],
+                                  env=dict(self.env, DF_SEAT=seat, DF_JOB="Deliver RUN.md", CHANGE=change),
+                                  cwd=repo, capture_output=True, text=True, timeout=5)
+
+        def blocked(result):
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("BLOCKED:", result.stdout)
+            self.assertNotIn("PASSED:", result.stdout)
+
+        blocked(check())
+        subprocess.run(["git", "-C", str(repo), "add", "stage-1"], check=True)
+        blocked(check())
+        self.assertFalse((self.root / "builds").exists())
+        self.assertIn("PASSED:", check("builder").stdout)
+        self.commit(repo)
+        revision = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+        clean = check()
+        self.assertEqual(clean.returncode, 0, clean.stdout + clean.stderr)
+        self.assertIn(f"Checking revision: {revision}\nPASSED:", clean.stdout)
+        blocked(check(change="commit"))
+        blocked(check(change="edit"))
+        blocked(check())
+        self.assertEqual((self.root / "builds").read_text().splitlines(), ["build"] * 4)
+
     def test_readiness_requires_the_requested_run_instructions_before_building(self):
         repo = self.practice_repo()
         (repo / "stage-1/Dockerfile").write_text("FROM scratch\n")

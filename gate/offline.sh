@@ -31,6 +31,13 @@ $body" ] && { echo "$1; GET $url = 200, body $body"; exit 0; }
   echo "BLOCKED: GET $url wanted 200 and body $body, got:"; echo "$got" | tail -5; exit 1
 }
 [ -f "$dir/Dockerfile" ] || { echo "BLOCKED: no Dockerfile in $dir"; exit 1; }
+# Builder can probe before committing. Checker can approve only a stable revision.
+review=''
+if [ "$url" = "--ready" ] && [ "${DF_SEAT:-}" = checker ]; then
+  review=$(git rev-parse --verify HEAD) || { echo "BLOCKED: commit the product before checking"; exit 1; }
+  sh ./check.sh --verify "$review" || exit 1
+  echo "Checking revision: $review"
+fi
 # When the staged dispatch asks for run instructions, readiness alone is incomplete.
 if [ "$url" = "--ready" ]; then
   case ${DF_JOB:-} in
@@ -74,6 +81,7 @@ while time.monotonic() < deadline:
 sys.exit(reason)
 PY
   then
+    if [ -n "$review" ]; then sh ./check.sh --verify "$review" || exit 1; fi
     echo "PASSED: built and ready on PORT=$port, GET $path = 200"
     exit 0
   fi

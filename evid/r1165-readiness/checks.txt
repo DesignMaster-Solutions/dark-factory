@@ -1,0 +1,11 @@
+test_checker_must_run_active_command_on_the_handed_off_commit (test_closing_report.StartupTests.test_checker_must_run_active_command_on_the_handed_off_commit) ... ok
+test_startup_must_report_the_same_commit_as_the_reviewer (test_closing_report.StartupTests.test_startup_must_report_the_same_commit_as_the_reviewer) ... ok
+test_filenames_match_recorded_band_participants (test_mandates.MandateTests.test_filenames_match_recorded_band_participants) ... ok
+test_seat_loads_published_instructions_with_only_workspace_expansion (test_mandates.MandateTests.test_seat_loads_published_instructions_with_only_workspace_expansion) ... ok
+test_readiness_review_checks_the_commit_before_and_after_docker (test_rehearse.RehearseTests.test_readiness_review_checks_the_commit_before_and_after_docker) ... ok
+Ran 59 tests in 6.341s
+OK
+route ok
+scope ok
+checked 3 files, 0 findings
+gate self-test ok

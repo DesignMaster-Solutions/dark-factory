@@ -4,8 +4,6 @@
 set -eu
 stage=${1:?stage}
 repo=$(CDPATH='' cd "$(dirname "$0")" && pwd -P)
-kit=${DF_KIT:?set DF_KIT to the absolute path of the event kit}
-track=${DF_TRACK:?set DF_TRACK to the track for this room}
 
 # The harness labels working-tree results with HEAD, even with pending edits.
 # Restrict the check to committed product folders. Runner files live at the root.
@@ -14,23 +12,32 @@ blocked() {
   echo "Check exit: 1"
   exit 1
 }
-# Only staged seats set this variable. The operator's independent rerun stays available.
-if [ -n "${DF_CHECK_SCOPE:-}" ]; then
-  [ -f "$DF_CHECK_SCOPE" ] && [ "$(cat "$DF_CHECK_SCOPE")" = final ] ||
-    blocked "integration is available only for the final item. Report the active item's check now."
-fi
+# Both readiness and integration use these revision checks.
 check_revision() {
   current=$(git -C "$repo" rev-parse --verify HEAD) || blocked "commit the product before checking"
   [ "$current" = "$revision" ] || blocked "revision changed during review, rerun on the new commit"
   pending=$(git -C "$repo" status --porcelain --untracked-files=all --ignored -- 'stage-*') ||
     blocked "cannot inspect the product folders"
   if [ -n "$pending" ]; then
-    printf '%s\n' "$pending" | head -10
-    blocked "commit product changes and keep generated files outside the stage folders"
+    blocked "commit product changes and keep generated files outside the stage folders
+$(printf '%s\n' "$pending" | head -10)"
   fi
 }
 [ "$(git -C "$repo" rev-parse --show-toplevel)" = "$repo" ] || blocked "expected the result repository root"
+# The readiness reviewer reuses the same boundaries without starting integration.
+if [ "$stage" = --verify ]; then
+  revision=${2:?expected revision}
+  check_revision
+  exit 0
+fi
+if [ -n "${DF_CHECK_SCOPE:-}" ]; then
+  [ -f "$DF_CHECK_SCOPE" ] && [ "$(cat "$DF_CHECK_SCOPE")" = final ] ||
+    blocked "integration is available only for the final item. Report the active item's check now."
+fi
+kit=${DF_KIT:?set DF_KIT to the absolute path of the event kit}
+track=${DF_TRACK:?set DF_TRACK to the track for this room}
 revision=$(git -C "$repo" rev-parse --verify HEAD) || blocked "commit the product before checking"
+
 check_revision
 echo "Checking revision: $revision"
 mkdir -p "$repo/../checks"
