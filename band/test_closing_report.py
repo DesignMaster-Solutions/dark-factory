@@ -422,6 +422,23 @@ class StartupTests(unittest.TestCase):
                 outputs[self.probe] = f"Checking revision: {revision}\n" + wrong
                 self.assertEqual(route.verdict(route.checked_reply("PASSED", revision, item, outputs)), "BLOCKED")
 
+    def test_measured_pass_closing_a_preamble_is_the_decision(self):
+        # Room 4b1716ea 19:13:45 UTC: the probe passed on the handed-off commit and the raw reply ended
+        # on the pass line after one sentence. It cost a verdict request; in c94806e7 two such replies blocked the job.
+        revision = "a" * 40
+        item = route._item(route.with_job_check("@Builder Start", self.job, IDS))
+        ready = "PASSED: built and ready on PORT=8080, GET /health = 200"
+        outputs = {"git rev-parse HEAD": revision, self.probe: f"Checking revision: {revision}\n" + ready}
+        with patch.dict(route.os.environ, DF_JOB=self.dispatch):
+            said = "The builder has already completed this item. Let me verify by running the check:\n" + ready
+            self.assertEqual(route.checked_reply(said, revision, item, outputs), f"PASSED on {revision}\n{ready}")
+            # Only the probe's own pass line, closing the reply, decides after a preamble.
+            for unclear in ("Example reply:\nPASSED: built and ready\nI still need to run the probe.",
+                            "Example:\nPASSED", "Example:\nPASSED: built and ready"):
+                self.assertEqual(route.checked_reply(unclear, revision, item, outputs), route.UNCLEAR_NOTE, unclear)
+            blocked = "Looks fine:\nBLOCKED: missing RUN.md\n" + ready
+            self.assertEqual(route.verdict(route.checked_reply(blocked, revision, item, outputs)), "BLOCKED")
+
     def test_invented_final_pass_does_not_reach_planner_as_an_approval(self):
         start = route.with_job_check("@Builder Start", self.job, IDS)
         final = route.with_job_check("@Builder Finish", self.job + [post("p", start)], IDS)

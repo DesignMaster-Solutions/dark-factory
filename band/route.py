@@ -307,7 +307,11 @@ def checked_reply(reply: str, request: str, item: str, outputs: dict[str, str]) 
         return f"BLOCKED: independent check failed on {head}.\n{actual}"
     if verdict(reply) == "BLOCKED":
         return reply
-    if not VERDICT.match(TAG.sub("", reply).strip()):
+    # Room 4b1716ea: one sentence, then the probe's own pass line. That closing line decides;
+    # a bare or quoted PASSED after a preamble still does not.
+    lines = [line.strip() for line in TAG.sub("", reply).strip().splitlines() if line.strip()]
+    closing = bool(lines) and lines[-1].startswith("PASSED") and lines[-1] in actual.splitlines()
+    if not VERDICT.match(TAG.sub("", reply).strip()) and not closing:
         return UNCLEAR_NOTE
     return f"PASSED on {head}\n{actual}"
 
