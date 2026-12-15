@@ -477,7 +477,12 @@ class StartupTests(unittest.TestCase):
             passed, to = await review(final, [head, (integration, success)], "PASSED")
             self.assertEqual(to, "p")
             self.assertIn(success, passed)
-            for evidence in [[], [head, (self.probe, ready)], [(integration, success)],
+            # The gate's own revision line stands in for a separate Git read in the same turn.
+            text, to = await review(final, [(integration, success)], "PASSED")
+            self.assertEqual((route.verdict(text), to), ("PASSED", "p"))
+            text, to = await review(final, [(integration, success)], "PASSED", "f" * 40)
+            self.assertEqual((route.verdict(text), to), ("BLOCKED", "b"))
+            for evidence in [[], [head, (self.probe, ready)], [(integration, "PASSED\nclaimed stage: 1\nCheck exit: 0")],
                              [head, (integration, success.replace(revision, "f" * 40))],
                              [head, (integration, success), (integration, "")]]:
                 text, to = await review(final, evidence, claimed)

@@ -283,6 +283,10 @@ def checked_reply(reply: str, request: str, item: str, outputs: dict[str, str]) 
     command = probe.group(1) if active.startswith(START) else job_check(dispatch)
     head = outputs.get("git rev-parse HEAD", "").strip()
     actual = outputs.get(command, "").strip()
+    if not head:
+        # Room e5b2e5ed: the probe and the Git read landed in different turns. Both gates read and
+        # verify HEAD themselves in the reviewer's own call, so their first line is that read.
+        head = (re.match(r"Checking revision: ([a-f0-9]{40})\n", actual) or [None, ""])[1]
     if not command or not actual or not re.fullmatch("[a-f0-9]{40}", head):
         return reply if verdict(reply) == "BLOCKED" else UNCLEAR_NOTE
     if head not in re.findall(r"\b[a-f0-9]{40}\b", request.partition(REVIEW)[0]):

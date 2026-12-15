@@ -30,3 +30,7 @@ I raised the limit to five and told Builder in [its mandate](../../mandates/df-b
 In `6ca933bc` ([timeline](room4.txt)) Builder's first handoff left out the full revision. Checker asked for it twice, once in reply to each of Planner's verdict requests, and Planner stopped the job after two minutes of review. The runner's [independent check](final4.txt) on `f9ae930` passed 8 of 8 with exit 0. That is the startup commit, so nobody approved work that already met the specification.
 
 The adapter now appends `Current commit: <HEAD>` to every Builder handoff that lacks the full current revision. Checker still has to read HEAD and run the active check in its own turn.
+
+## A fifth room: two reads in two turns
+
+In `e5b2e5ed` ([timeline](room5.txt)) Checker ran the readiness probe in its first turn and `git rev-parse HEAD` alone in each retry. The adapter required both in one turn, so all three replies counted as no verdict and the job stopped within two minutes. The probe's own first line, `Checking revision: 1521ec5…`, came from the gate reading and verifying HEAD inside Checker's call. The adapter now accepts that line as the revision read. A wrong handed-off revision still blocks, and a quoted pass without the gate's line still counts as no verdict.
