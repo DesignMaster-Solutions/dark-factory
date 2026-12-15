@@ -38,3 +38,7 @@ In `e5b2e5ed` ([timeline](room5.txt)) Checker ran the readiness probe in its fir
 ## A sixth room: the reviewer looped too
 
 In `218fa264` ([timeline](room6.txt)) the startup review worked as intended. Checker blocked a reset bug, Builder fixed it, and Checker approved `e935cff` with its own probe. Planner then assigned integration. Checker measured 7 of 8 on `6a86fb1`, then tried `git diff`, `git log`, `ls` and `find` until its turn timed out, three times in a row. It never posted the block, so Planner stopped the job. The denial limit now applies to Checker as well. When it ends a review turn, the adapter turns the measured gate failure into a block for Builder. Without a measured result the reply still counts as no verdict. [Checker's mandate](../../mandates/df-checker.md) now says the same about file tools.
+
+## A seventh room: no stall in 30 minutes
+
+`9dd943b8` ([timeline](room7.txt)) ran its full 30 minutes without a `Job blocked`. Checker approved startup on `50a8e9d` and Planner assigned integration. Each later Builder turn, whether it ended on denials or on its time limit, reached Checker with its revision. Every review returned the measured failure to Builder. Builder never fixed the remaining 501, and the runner's [check](final7.txt) failed 7 of 8. The review loop held. What remains is the product work, and nobody may hint at it.
