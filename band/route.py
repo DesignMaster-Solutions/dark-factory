@@ -309,7 +309,9 @@ def checked_reply(reply: str, request: str, item: str, outputs: dict[str, str]) 
         return reply
     # Room 4b1716ea: one sentence, then the probe's own pass line. That closing line decides;
     # a bare or quoted PASSED after a preamble still does not.
-    lines = [line.strip() for line in TAG.sub("", reply).strip().splitlines() if line.strip()]
+    # Exposure run 2 (75a0fbf0): the pass line sat in a ``` fence, followed by a plain-text @handle.
+    lines = [line.strip().replace("*", "") for line in TAG.sub("", reply).strip().splitlines()
+             if line.strip() and not re.fullmatch(r"`{3}\w*|(@\S+\s*)+", line.strip())]
     closing = bool(lines) and lines[-1].startswith("PASSED") and lines[-1] in actual.splitlines()
     if not VERDICT.match(TAG.sub("", reply).strip()) and not closing:
         return UNCLEAR_NOTE
@@ -491,7 +493,9 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             turn.text_parts = {"handoff": text}
             if repeats_passed(text, ctx["data"], self._ids):
                 text = ""  # an item already PASSED is not work: go to the final item or the close
-        if self._seat == "planner" and not turn.tools.turn.replied and (not text or closes(text)) and not last_seat(text, "planner"):
+        # Exposure run 2 (75a0fbf0): a Planner that named no seat after a PASSED ended the job blocked; the next
+        # staged item or the close comes from the dispatch and the verdicts, so a stranded text gets them too.
+        if self._seat == "planner" and not turn.tools.turn.replied and (not text or closes(text) or strands(text, False)) and not last_seat(text, "planner"):
             ctx = ctx or await whole_room(turn.tools, room_id)
             report = closing_report(ctx["data"], self._ids)
             if report:

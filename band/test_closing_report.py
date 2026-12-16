@@ -436,8 +436,32 @@ class StartupTests(unittest.TestCase):
             for unclear in ("Example reply:\nPASSED: built and ready\nI still need to run the probe.",
                             "Example:\nPASSED", "Example:\nPASSED: built and ready"):
                 self.assertEqual(route.checked_reply(unclear, revision, item, outputs), route.UNCLEAR_NOTE, unclear)
+            # Exposure run 2, room 75a0fbf0 19:52:13 UTC: bold verdict, the pass line in a fence, then a plain handle.
+            fenced = ("Let me check what was committed and run the check again:\n**PASSED**\n\n```\n" + ready
+                      + "\n```\n\n@info8/df-plannerinfo8/df-planner")
+            self.assertEqual(route.checked_reply(fenced, revision, item, outputs), f"PASSED on {revision}\n{ready}")
             blocked = "Looks fine:\nBLOCKED: missing RUN.md\n" + ready
             self.assertEqual(route.verdict(route.checked_reply(blocked, revision, item, outputs)), "BLOCKED")
+
+    def test_stranded_planner_after_startup_pass_hands_off_the_final_item(self):
+        # Exposure run 2, room 75a0fbf0 19:52:27 UTC: the startup item PASSED on the handed-off commit, the Planner
+        # named no seat with its nudges spent, and the room ended "Job blocked" instead of moving to the final item.
+        start = route.with_job_check("@Builder Start", self.job, IDS)
+        ready = "PASSED: built and ready on PORT=8080, GET /health = 200"
+        messages = self.job + [post("p", start), post("c", f"PASSED on {'a' * 40}\n{ready}")]
+        adapter = route.RoutingOpencodeAdapter.__new__(route.RoutingOpencodeAdapter)
+        adapter._seat, adapter._ids, adapter._calls = "planner", IDS, {}
+        adapter._nudged = {"fixture": route.NUDGES}
+        adapter.config = SimpleNamespace(fallback_send_agent_text=True)
+        tools = SimpleNamespace(turn=SimpleNamespace(replied=False), send_message=AsyncMock(),
+                                fetch_room_context=AsyncMock(return_value={"data": messages}))
+        turn = SimpleNamespace(text_parts={"text": "Startup is verified; the remaining stages come next."},
+                               pending_mentions=[], tools=tools, last_error_message=None)
+        asyncio.run(adapter._deliver_fallback_text("fixture", turn))
+        delivery = tools.send_message.await_args
+        self.assertEqual(delivery.kwargs["mentions"], [{"id": "b"}])
+        self.assertIn(route.FINAL, delivery.args[0])
+        self.assertNotIn("remaining stages come next", delivery.args[0])
 
     def test_invented_final_pass_does_not_reach_planner_as_an_approval(self):
         start = route.with_job_check("@Builder Start", self.job, IDS)
