@@ -396,6 +396,31 @@ class StartupTests(unittest.TestCase):
                     self.assertTrue(scope.is_file())
                     self.assertEqual(scope.read_text(), expected, body[:30])
 
+    def test_reviewer_prompt_ends_with_the_one_check_of_the_active_item(self):
+        from dataclasses import dataclass
+
+        @dataclass
+        class Message:
+            sender_id: str
+            content: str
+
+        # Exposure run 7 (room c4d3262f): on the final item the Checker ran the reference's last line, the startup
+        # probe, three times instead of the job check, and the job closed with no verdict after 6 minutes.
+        start = route.with_job_check("@Builder Start", self.job, IDS)
+        final = route.with_job_check("@Builder Finish", self.job + [post("p", start)], IDS)
+        final_cmd = route.job_check(self.dispatch)
+        request = "Review" + route.REVIEW + route._item(final)
+        adapter = route.RoutingOpencodeAdapter.__new__(route.RoutingOpencodeAdapter)
+        adapter._seat, adapter._ids, adapter._room, adapter._calls = "checker", IDS, "room", {}
+        tools = SimpleNamespace(fetch_room_context=AsyncMock(return_value={"data": [post("b", request)]}))
+        with patch.object(route.OpencodeAdapter, "on_message", new_callable=AsyncMock) as send, \
+                patch.dict(route.os.environ, DF_CHECK_SCOPE="/dev/null", DF_JOB=self.dispatch):
+            for sender, body, cmd in [("b", request, final_cmd), ("p", route.VERDICT_ASK, final_cmd),
+                                      ("b", "startup" + route.REVIEW + route._item(start), self.probe)]:
+                asyncio.run(adapter.on_message(Message(sender, body), tools, room_id="room"))
+                prompt = send.await_args.args[0].content
+                self.assertTrue(prompt.rstrip().endswith(f"`{cmd}`."), prompt[-200:])
+
     def test_startup_must_report_the_same_commit_as_the_reviewer(self):
         revision = "a" * 40
         item = route._item(route.with_job_check("@Builder Start", self.job, IDS))

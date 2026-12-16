@@ -1,0 +1,5 @@
+2026-12-16 06:15:16 [INFO] df.route: checker reply before review rules: '@info8/df-planner\n\n**PASSED**: built and ready on PORT=8080, GET /health = 200\n\n**Commit**: `52e50ba98f763269077461c9f94253a0a55999ff`'
+2026-12-16 06:15:28 [INFO] df.route: checker reply before review rules: 'PASSED: `52e50ba98f763269077461c9f94253a0a55999ff`'
+2026-12-16 06:17:50 [INFO] df.route: checker reply before review rules: "I see you've made extensive changes to implement the full Exposure API. Let me check the current state and verify:\nPASSED: `78b5928c4cf505ab8167dbe64408537ebe194d83`"
+2026-12-16 06:18:06 [INFO] df.route: checker reply before review rules: 'PASSED: `78b5928c4cf505ab8167dbe64408537ebe194d83`'
+2026-12-16 06:18:17 [INFO] df.route: checker reply before review rules: 'PASSED: `78b5928c4cf505ab8167dbe64408537ebe194d83`'

@@ -1,0 +1,26 @@
+Checking revision: 78b5928c4cf505ab8167dbe64408537ebe194d83
+highest contiguous stage: 0
+claimed stage: none (a suite passed under 50% of its checks)
+httpcore.RemoteProtocolError: Server disconnected without sending a response.
+httpx.RemoteProtocolError: Server disconnected without sending a response.
+httpcore.RemoteProtocolError: Server disconnected without sending a response.
+httpx.RemoteProtocolError: Server disconnected without sending a response.
+httpcore.RemoteProtocolError: Server disconnected without sending a response.
+httpx.RemoteProtocolError: Server disconnected without sending a response.
+httpcore.RemoteProtocolError: Server disconnected without sending a response.
+httpx.RemoteProtocolError: Server disconnected without sending a response.
+httpcore.RemoteProtocolError: Server disconnected without sending a response.
+httpx.RemoteProtocolError: Server disconnected without sending a response.
+httpcore.RemoteProtocolError: Server disconnected without sending a response.
+httpx.RemoteProtocolError: Server disconnected without sending a response.
+httpcore.RemoteProtocolError: Server disconnected without sending a response.
+httpx.RemoteProtocolError: Server disconnected without sending a response.
+FAILED httpx.RemoteProtocolError: Server disconnected without sending a response.
+FAILED httpx.RemoteProtocolError: Server disconnected without sending a response.
+FAILED httpx.RemoteProtocolError: Server disconnected without sending a response.
+FAILED httpx.RemoteProtocolError: Server disconnected without sending a response.
+FAILED httpx.RemoteProtocolError: Server disconnected without sending a response.
+FAILED httpx.RemoteProtocolError: Server disconnected without sending a response.
+FAILED httpx.RemoteProtocolError: Server disconnected without sending a response.
+7 failed, 1 passed, 2 warnings in 1.34s
+Check exit: 1

@@ -276,6 +276,18 @@ async def whole_room(tools, room_id: str, max_pages: int = 100) -> dict:
     return {"data": data}
 
 
+def active_check(item: str) -> str | None:
+    """The one command a staged review runs: the startup probe or, on the final item, the job's check."""
+    active = item.partition(REFERENCE)[0].strip()
+    dispatch = os.environ.get("DF_JOB", "")
+    probe = STARTUP.search(dispatch)
+    if not probe:
+        return None
+    if active.startswith(START):
+        return probe.group(1)
+    return job_check(dispatch) if active.startswith(FINAL) else None
+
+
 def checked_reply(reply: str, request: str, item: str, outputs: dict[str, str]) -> str:
     """Bind a decision to this reviewer's own command results, never quoted output."""
     active = item.partition(REFERENCE)[0].strip()
@@ -285,7 +297,7 @@ def checked_reply(reply: str, request: str, item: str, outputs: dict[str, str]) 
         return reply
     if not active.startswith((START, FINAL)):
         return UNCLEAR_NOTE
-    command = probe.group(1) if active.startswith(START) else job_check(dispatch)
+    command = active_check(item)
     head = outputs.get("git rev-parse HEAD", "").strip()
     actual = outputs.get(command, "").strip()
     if not head:
@@ -371,10 +383,16 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
                     # Room 8a0643ca: both retries ran the probe without reading HEAD.
                     # Keep the bounded room prompt intact and replay the actual handoff.
                     msg = dataclasses.replace(msg, content=(
-                        f"{request}\n\nReview retry. Run git rev-parse HEAD again now, then the active "
-                        "check above the reference. Start with PASSED or BLOCKED. One line only."
+                        f"{request}\n\nReview retry. Run git rev-parse HEAD again now, then the "
+                        "check named below. Start with PASSED or BLOCKED. One line only."
                     ))
                 item = request.partition(REVIEW)[2]
+                # Exposure run 7 (c4d3262f): the reference ends with the startup check, and on the final item the
+                # Checker ran that line three times. The prompt's last line names the one command that counts.
+                cmd = active_check(item)
+                if cmd:
+                    msg = dataclasses.replace(msg, content=f"{msg.content}\n\nYour check for this item, and only "
+                                                           f"this one: `{cmd}`.")
             elif msg.sender_id == self._ids["planner"]:
                 item = _item(msg.content)
             else:
