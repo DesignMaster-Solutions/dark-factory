@@ -1,0 +1,10 @@
+Checking revision: 2e339e3134bd22abcd2fd067d21c07f66110a1b9
+highest contiguous stage: 0
+claimed stage: 1 on the shipped checks
+resp = <Response [422 Unprocessable Entity]>, expected = 200
+FAILED assert 0 == 1
+FAILED assert (0 == 1)
+FAILED AssertionError: expected 200, got 422. POST /tokens -> 422 '{"error": {"code": "validation_failed", "me...
+FAILED world_1.WorldError: day 3: exposures differ (2 listed, 4 open); listed but not open []; open but not listed [{...
+4 failed, 4 passed, 2 warnings in 1.53s
+Check exit: 1

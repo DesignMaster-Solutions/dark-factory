@@ -475,6 +475,18 @@ class StartupTests(unittest.TestCase):
         self.assertEqual(route.closing_report(self.job + [post("p", final), post("c", text)], IDS),
                          (route.VERDICT_ASK, "c"))
 
+    def test_final_blocked_heading_is_a_failure_verdict(self):
+        # Exposure run 3, room 7f6b6c9e 01:07:55 UTC: the Checker opened with "**FINAL BLOCKED**" and the
+        # gate's failing output. Read as no verdict twice, it ended the job blocked while the build was still failing.
+        start = route.with_job_check("@Builder Start", self.job, IDS)
+        final = route._item(route.with_job_check("@Builder Finish", self.job + [post("p", start)], IDS))
+        said = ("**FINAL BLOCKED**: The implementation still fails with 2 remaining errors:\n\n```\n"
+                "claimed stage: 1 on the shipped checks\nCheck exit: 1\n```")
+        with patch.dict(route.os.environ, DF_JOB=self.dispatch):
+            self.assertEqual(route.checked_reply(said, "a" * 40, final, {}), said)
+        self.assertEqual(route.verdict(said), "BLOCKED")
+        self.assertIsNone(route.verdict("FINAL PASSED? not yet"))  # shortcut: only BLOCKED takes the heading
+
     def test_staged_review_cannot_pass_after_losing_the_task(self):
         with patch.dict(route.os.environ, DF_JOB=self.dispatch):
             for request in ("timeout without assignment", "commit" + route.REVIEW + "Final item: missing reference"):

@@ -55,7 +55,7 @@ def closes(text: str) -> bool:
 
 
 TAG = re.compile(r"@\[\[[0-9a-f-]+\]\]\S*\s*")  # a BAND mention as it reaches the room text
-VERDICT = re.compile(r"^\W*(PASSED|BLOCKED)\b", re.M)  # R1035: or the first line that starts with it  # Checker mandate step 4: the reply starts with the verdict word
+VERDICT = re.compile(r"^\W*(?:FINAL\W+(?=BLOCKED))?(PASSED|BLOCKED)\b", re.M)  # R1035: or the first line that starts with it  # Checker mandate step 4: the reply starts with the verdict word
 
 
 def verdict(content: str) -> str | None:

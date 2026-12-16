@@ -57,12 +57,14 @@ if [ "$rc" -ne 0 ]; then
     # Retain the failure detail without advertising the kit as a workspace path.
     awk '
       /^resp = <Response \[/ { print substr($0, 1, 250) }
+      # The summary line cuts the message; the E line has the whole assertion (Exposure run 3).
+      /^E +[A-Za-z_.0-9]*(Error|assert)/ { sub(/^E +/, ""); print substr($0, 1, 600) }
       /^(FAILED |ERROR )/ {
         sub(/^[A-Z]+ [^ ]+\.py[^ ]* - /, "FAILED ")
         print substr($0, 1, 250)
       }
       /^[0-9]+ failed/ { print substr($0, 1, 250) }
-    ' "$run/out/stage-$stage.log" | tail -14
+    ' "$run/out/stage-$stage.log" | tail -24
   fi
   echo "Check exit: $rc"
   exit "$rc"

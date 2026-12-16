@@ -138,6 +138,28 @@ fi
         blocked(check())
         self.assertEqual((self.root / "calls").read_text().splitlines(), ["called"] * 3)
 
+    def test_stage_gate_relays_the_full_assertion_message(self):
+        # Exposure run 3, room 7f6b6c9e: the summary cut the 422 body at "me..." and the Builder gave up,
+        # saying it could not debug without the failure. The pytest E line carries the whole message.
+        repo = self.practice_repo()
+        self.write_script(".venv/bin/python", """
+while [ "$1" != --out ]; do shift; done
+mkdir -p "$2"
+cat > "$2/stage-1.log" <<'LOG'
+E       AssertionError: expected 200, got 422. POST /tokens -> 422 '{"error": {"code": "validation_failed", "message": "token missing"}}'
+FAILED challenges/x/test_sample.py::test_token - AssertionError: expected 200, got 422. POST /tokens -> 422 '{"error": {"me...
+1 failed, 3 passed in 1.00s
+LOG
+echo "claimed stage: none"
+exit 1
+""")
+        result = subprocess.run(["sh", str(repo / "check.sh"), "1"], cwd=self.root,
+                                env=dict(os.environ, DF_TRACK="toy", DF_KIT=str(self.root)),
+                                capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('"message": "token missing"', result.stdout)
+        self.assertTrue(result.stdout.endswith("Check exit: 1\n"), result.stdout)
+
     def test_readiness_review_checks_the_commit_before_and_after_docker(self):
         repo = self.practice_repo()
         (repo / "stage-1/Dockerfile").write_text("FROM scratch\n")
