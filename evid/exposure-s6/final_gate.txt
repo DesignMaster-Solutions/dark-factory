@@ -1,0 +1,12 @@
+Checking revision: c0f567bc39d49e72ebd846e0a1479f7e0b3cc968
+highest contiguous stage: 0
+claimed stage: 1 on the shipped checks
+assert (0 == 1)
+resp = <Response [404 Not Found]>, expected = 200
+AssertionError: expected 200, got 404. POST /tokens -> 404 '{"error": {"code": "not_found", "message": "not_found"}}'
+world_1.WorldError: day 4: 0 of 1 slots used while [{'deployment_id': 'd3', 'package': 'libq', 'version': '2.1.0'}] would close A2
+FAILED assert (0 == 1)
+FAILED AssertionError: expected 200, got 404. POST /tokens -> 404 '{"error": {"code": "not_found", "message": ...
+FAILED world_1.WorldError: day 4: 0 of 1 slots used while [{'deployment_id': 'd3', 'package': 'libq', 'version': '2.1...
+3 failed, 5 passed, 2 warnings in 1.71s
+Check exit: 1

@@ -24,8 +24,14 @@ async def main() -> None:
     configure_logging(extra_loggers={"df.route": "INFO"})  # root stays WARNING; the nudge lines are INFO
     import re
     ids = {s: re.search(rf"df_{s}:\s*\n\s*agent_id: \"([^\"]+)\"", Path(cfg).read_text()).group(1) for s in SEATS}
+    peer_rest = None
+    if seat == "planner":  # route._whole_room: the Planner's own context misses the Checker's BLOCKED to Builder
+        from band.config.settings import DEFAULT_REST_URL
+        from band.platform.link import AsyncRestClient
+        from new_room import vault
+        peer_rest = AsyncRestClient(api_key=vault("band:df-checker"), base_url=DEFAULT_REST_URL)
     adapter = RoutingOpencodeAdapter(
-        seat=seat, seat_ids=ids, only_room=os.environ.get("DF_ROOM"), history_converter=ItemHistory() if seat != "planner" else FreshRoomHistory(), config=OpencodeAdapterConfig(
+        seat=seat, seat_ids=ids, only_room=os.environ.get("DF_ROOM"), peer_rest=peer_rest, history_converter=ItemHistory() if seat != "planner" else FreshRoomHistory(), config=OpencodeAdapterConfig(
         base_url=f"http://127.0.0.1:{port}",
         directory=workspace,
         provider_id="nim",

@@ -488,6 +488,26 @@ class StartupTests(unittest.TestCase):
         room += [post("p", route.VERDICT_ASK), unclear, post("p", route.VERDICT_ASK), unclear]
         self.assertEqual(route.closing_report(room, IDS)[0], route.NO_VERDICT)  # two asks in a row still end it
 
+    def test_planner_reads_the_checker_view_before_counting_verdict_requests(self):
+        # Exposure run 6, room de0dece5: BAND gives a key only the posts it sent or was named in. Asks at 07:56 and
+        # 07:57 UTC, then BLOCKED verdicts to Builder the Planner never saw, and one unclear reply at 08:21 ended the job.
+        unclear = post("c", "No explicit review verdict. Request a clear decision from Checker. @[[p]]Planner")
+        room = self.job + [post("p", "@[[b]] Final item: build it"), unclear, post("p", route.VERDICT_ASK), unclear,
+                           post("p", route.VERDICT_ASK), post("c", "@[[b]] BLOCKED: independent check failed on " + "a" * 40),
+                           post("b", "Fixed, @[[c]]"), unclear]
+        room = [dict(m, id=str(n), inserted_at=f"2026-12-16T08:{n:02d}:00Z") for n, m in enumerate(room)]
+        planner_view = [m for m in room if m["sender_id"] in ("p", "person") or "[[p]]" in m["content"]]
+        checker_view = [m for m in room if m["sender_id"] in ("c", "p") or "[[c]]" in m["content"]]
+        self.assertEqual(route.closing_report(planner_view, IDS)[0], route.NO_VERDICT)  # the blind spot itself
+        adapter = route.RoutingOpencodeAdapter.__new__(route.RoutingOpencodeAdapter)
+        adapter._seat, adapter._peer_rest = "planner", object()
+        tools = SimpleNamespace(fetch_room_context=AsyncMock(return_value={"data": planner_view}))
+        peer = SimpleNamespace(fetch_room_context=AsyncMock(return_value={"data": checker_view}))
+        with patch.object(route, "AgentTools", lambda room_id, rest: peer, create=True):
+            ctx = asyncio.run(adapter._whole_room(tools, "fixture"))
+        self.assertEqual([m["id"] for m in ctx["data"]], [m["id"] for m in room])
+        self.assertEqual(route.closing_report(ctx["data"], IDS), (route.VERDICT_ASK, "c"))
+
     def test_final_blocked_heading_is_a_failure_verdict(self):
         # Exposure run 3, room 7f6b6c9e 01:07:55 UTC: the Checker opened with "**FINAL BLOCKED**" and the
         # gate's failing output. Read as no verdict twice, it ended the job blocked while the build was still failing.

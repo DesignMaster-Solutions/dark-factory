@@ -10,6 +10,7 @@ import subprocess
 from pathlib import Path
 
 from band.adapters import OpencodeAdapter
+from band.runtime.tools.agent import AgentTools
 from band.converters.opencode import OpencodeHistoryConverter
 from band.core.exceptions import InputNotAccepted
 
@@ -323,11 +324,23 @@ def checked_reply(reply: str, request: str, item: str, outputs: dict[str, str]) 
 
 
 class RoutingOpencodeAdapter(OpencodeAdapter):
-    def __init__(self, *a, seat: str, seat_ids: dict[str, str], only_room: str | None = None, **k):
+    def __init__(self, *a, seat: str, seat_ids: dict[str, str], only_room: str | None = None, peer_rest=None, **k):
         super().__init__(*a, **k)
         self._seat, self._ids, self._room = seat, seat_ids, only_room
+        self._peer_rest = peer_rest  # Planner only: the Checker key's REST client, read-only, for _whole_room
         self._calls, self._nudged = {}, {}  # room -> last on_message call / nudges sent
         self._mute = int(os.environ.get("DF_MUTE_PLANNER", "0"))
+
+    async def _whole_room(self, tools, room_id: str) -> dict:
+        ctx = await whole_room(tools, room_id)
+        rest = getattr(self, "_peer_rest", None)
+        if self._seat != "planner" or rest is None:
+            return ctx
+        # Exposure run 6 (room de0dece5): BAND gives a key only the posts it sent or was named in, so the Checker's
+        # BLOCKED to Builder never reached the Planner and two old asks ended the job. Merge the Checker's view.
+        peer = await whole_room(AgentTools(room_id, rest), room_id)
+        merged = {m["id"]: m for m in ctx["data"] + peer["data"]}
+        return {"data": sorted(merged.values(), key=lambda m: str(m["inserted_at"]))}
 
     def _mcp_tool_visibility(self) -> dict[str, bool]:
         # Room 6e35370e: a direct band_send_message bypassed every text routing check.
@@ -486,7 +499,7 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         # R1015: the Planner did close (13 tokens, no seat named), but the R999 guard below dropped that text
         ctx = None
         if self._seat == "planner" and not turn.tools.turn.replied and text and last_seat(text, "planner") == "builder":
-            ctx = await whole_room(turn.tools, room_id)
+            ctx = await self._whole_room(turn.tools, room_id)
             # A proposed next item does not override a missing check on the current one.
             report = closing_report(ctx["data"], self._ids)
             if report and report[0] in (VERDICT_ASK, NO_VERDICT, GATE_BLOCKED, GATE_ASK):
@@ -500,7 +513,7 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
         # Exposure run 2 (75a0fbf0): a Planner that named no seat after a PASSED ended the job blocked; the next
         # staged item or the close comes from the dispatch and the verdicts, so a stranded text gets them too.
         if self._seat == "planner" and not turn.tools.turn.replied and (not text or closes(text) or strands(text, False)) and not last_seat(text, "planner"):
-            ctx = ctx or await whole_room(turn.tools, room_id)
+            ctx = ctx or await self._whole_room(turn.tools, room_id)
             report = closing_report(ctx["data"], self._ids)
             if report:
                 # the final item goes to Builder alone: the Planner's "all done" text would read as part of the item
@@ -518,7 +531,7 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             return
         if stuck and self._nudged.get(room_id, 0) >= NUDGES:
             # The stock fallback would send a permission request back to the dispatcher.
-            ctx = ctx or await whole_room(turn.tools, room_id)
+            ctx = ctx or await self._whole_room(turn.tools, room_id)
             first = next((m for m in ctx["data"] if m.get("message_type") == "text" and m.get("content", "").strip()), None)
             # Practice 98b50644: the Planner exhausted both retries before item one.
             # Dispatch only the predeclared startup step, never invent a solution or verdict.
