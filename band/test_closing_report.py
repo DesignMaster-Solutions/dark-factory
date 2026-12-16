@@ -673,6 +673,42 @@ class StartupTests(unittest.TestCase):
         self.assertEqual(route.verdict(sent.args[0]), "BLOCKED")
         self.assertIn("Check exit: 1", sent.args[0])
 
+    def test_reviewer_rerunning_the_check_returns_the_measured_failure(self):
+        # Exposure run 8 (8c6426f7): Checker ran `sh check.sh 1` 12+ times per turn on the same failing
+        # revision, never replied, and three timeouts ended the job. The repeat stops the turn instead.
+        revision = "1b972c9c919effb10d8d8f29e19c4252c08ce5be"
+        start = route.with_job_check("@Builder Start", self.job, IDS)
+        final = route.with_job_check("@Builder Finish", self.job + [post("p", start)], IDS)
+        failed = f"Checking revision: {revision}\nhighest contiguous stage: 0\nCheck exit: 1"
+        adapter = route.RoutingOpencodeAdapter.__new__(route.RoutingOpencodeAdapter)
+        adapter._seat, adapter._ids = "checker", IDS
+        adapter.config = SimpleNamespace(fallback_send_agent_text=True, directory=str(self.root))
+        adapter._abort_turn = AsyncMock()
+        adapter._calls = {"room": (SimpleNamespace(sender_id="b", content=revision + route.REVIEW + route._item(final)),)}
+        tools = SimpleNamespace(turn=SimpleNamespace(replied=False), send_message=AsyncMock(), send_event=AsyncMock())
+        turn = SimpleNamespace(text_parts={}, pending_mentions=[], tools=tools, last_error_message=None)
+        room_state = SimpleNamespace(turn=turn, tools=tools)
+
+        async def replay():
+            green = SimpleNamespace(input={"command": "sh check.sh 1"}, reported_output=failed[:-1] + "0", status="completed")
+            for i in range(route.RERUN_LIMIT):  # a green check is never cut short: the reviewer writes its own PASSED
+                await adapter._report_tool_result(room_state, "bash", green, f"g{i}")
+            ran = SimpleNamespace(input={"command": "sh check.sh 1"}, reported_output=failed, status="completed")
+            for i in range(route.RERUN_LIMIT - 1):
+                await adapter._report_tool_result(room_state, "bash", ran, f"r{i}")
+            adapter._abort_turn.assert_not_awaited()
+            await adapter._report_tool_result(room_state, "bash", ran, "last")
+            adapter._abort_turn.assert_awaited_once()
+            await adapter._deliver_fallback_text("room", turn)
+
+        with patch.dict(route.os.environ, DF_JOB=self.dispatch):
+            with patch.object(route.OpencodeAdapter, "_report_tool_result", new_callable=AsyncMock):
+                asyncio.run(replay())
+        sent = tools.send_message.await_args
+        self.assertEqual(sent.kwargs["mentions"], [{"id": "b"}])
+        self.assertEqual(route.verdict(sent.args[0]), "BLOCKED")
+        self.assertIn("Check exit: 1", sent.args[0])
+
     def test_rework_does_not_widen_other_reviews(self):
         for request, reply, who in [("Review it", "BLOCKED missing file", "b"),
                                      ("Review it", "PASSED: built and ready", "p")]:

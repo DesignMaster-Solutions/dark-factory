@@ -238,6 +238,8 @@ NUDGES = 2
 DENY_LIMIT = 5  # room 4fd22924: at 3, every turn ended on its opening `find` before any edit
 DENIED_NOTE = ("My build turn stopped after repeated denied commands; no success is claimed. Run the current item's "
                "check on the workspace as it stands and report PASSED or BLOCKED with the output. @Checker")
+# Exposure run 8 (8c6426f7): Checker reran the failing job check 12+ times a turn without replying, three timeouts.
+RERUN_LIMIT = 3
 TIMEOUT_NOTE = "No verdict yet: my turn hit its time limit before the check finished. @Planner"
 TAMPER_NOTE = "No verdict counts: offline.sh, the judge, was changed during my turn and was restored from the repo. @Planner"
 GATE = Path(__file__).resolve().parent.parent / "gate" / "offline.sh"
@@ -451,6 +453,12 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
                     turn.review_outputs = {}
                 output = state.reported_output if state.status == "completed" else None
                 turn.review_outputs[cmd] = output if isinstance(output, str) else ""
+                # only a failing run counts: a green check still needs the reviewer's own PASSED
+                if cmd != "git rev-parse HEAD" and not turn.review_outputs[cmd].rstrip().endswith(("Check exit: 0", "= 200")):
+                    turn.reruns = getattr(turn, "reruns", 0) + 1
+                    if turn.reruns == RERUN_LIMIT:  # the reply comes from the measured output (checked_reply)
+                        log.warning("checker turn stopped after %d runs of the check", RERUN_LIMIT)
+                        await self._abort_turn(turn, "rerun")
         # Room 218fa264: Checker also looped on denials after measuring the failure, until three timeouts.
         if self._seat in ("builder", "checker") and turn is not None and tool_name == "bash" and state.status == "error":
             # A denial is reported as a tool error; a failing command still completes with its exit code.

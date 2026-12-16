@@ -1,0 +1,22 @@
+Checking revision: 1b972c9c919effb10d8d8f29e19c4252c08ce5be
+highest contiguous stage: 0
+claimed stage: none (a suite passed under 50% of its checks)
+resp = <Response [501 Not Implemented]>, expected = 201
+AssertionError: expected 201, got 501. POST /advisories -> 501 '{"error": {"code": "not_implemented", "message": "not_implemented"}}'
+resp = <Response [501 Not Implemented]>, expected = 201
+AssertionError: expected 201, got 501. POST /advisories -> 501 '{"error": {"code": "not_implemented", "message": "not_implemented"}}'
+resp = <Response [501 Not Implemented]>, expected = 201
+AssertionError: expected 201, got 501. POST /advisories -> 501 '{"error": {"code": "not_implemented", "message": "not_implemented"}}'
+resp = <Response [404 Not Found]>, expected = 200
+AssertionError: expected 200, got 404. POST /deployments/d1/changes -> 404 '{"error": {"code": "not_found", "message": "not_found"}}'
+resp = <Response [422 Unprocessable Entity]>, expected = 200
+AssertionError: expected 200, got 422. POST /tokens -> 422 '{"error": {"code": "validation_failed", "message": "validation_failed"}}'
+world_1.WorldError: day 0: POST /deployments/d1/scans {'day': 0, 'packages': [{'package': 'libz', 'version': '1.0.0'}]} answered 404: {'error': {'code': 'not_found', 'message': 'not_found'}}
+FAILED AssertionError: expected 201, got 501. POST /advisories -> 501 '{"error": {"code": "not_implemented", "messag...
+FAILED AssertionError: expected 201, got 501. POST /advisories -> 501 '{"error": {"code": "not_implement...
+FAILED AssertionError: expected 201, got 501. POST /advisories -> 501 '{"error": {"code": "not_implemented", "message": "...
+FAILED AssertionError: expected 200, got 404. POST /deployments/d1/changes -> 404 '{"error": {"co...
+FAILED AssertionError: expected 200, got 422. POST /tokens -> 422 '{"error": {"code": "validation_failed", "me...
+FAILED world_1.WorldError: day 0: POST /deployments/d1/scans {'day': 0, 'packages': [{'package': 'libz', 'version': '...
+6 failed, 2 passed, 2 warnings in 1.19s
+Check exit: 1
