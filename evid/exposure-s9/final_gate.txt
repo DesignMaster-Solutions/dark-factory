@@ -1,0 +1,3 @@
+BLOCKED: commit product changes and keep generated files outside the stage folders
+ M stage-1/app.py
+Check exit: 1

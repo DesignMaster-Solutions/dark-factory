@@ -1,7 +1,9 @@
 """Verify the files a reviewer gets against BAND's recorded display names and live prompts."""
 import ast
+import json
 import re
 import runpy
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -48,8 +50,24 @@ class MandateTests(unittest.TestCase):
                     self.assertTrue(file.is_file(), file.name)
                     self.assertEqual(actual, file.read_text().replace("{{workspace}}", str(workspace)))
                     self.assertIn("How this room delivers", actual)
+                    # The published Model: line is what runs: edit it and the seat follows.
+                    self.assertIn(f"\nModel: {start.call_args.kwargs['adapter'].config.model_id}\n", actual)
                     if role != "planner":
                         self.assertIn(str(workspace), actual)
+
+
+    def test_seat_runs_the_model_its_mandate_names(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "band").symlink_to(ROOT / "band")
+            (root / "mandates").mkdir()
+            for file in (ROOT / "mandates").glob("*.md"):
+                text = re.sub("^Model: .*$", "Model: vendor/other", file.read_text(), flags=re.M)
+                (root / "mandates" / file.name).write_text(text)
+            out = subprocess.run([sys.executable, str(ROOT / "band/models_config.py"), str(root / "mandates")],
+                                 capture_output=True, text=True, timeout=10)
+            self.assertEqual(out.returncode, 0, out.stderr)
+            self.assertEqual(list(json.loads(out.stdout)["provider"]["nim"]["models"]), ["vendor/other"])
 
 
 if __name__ == "__main__":

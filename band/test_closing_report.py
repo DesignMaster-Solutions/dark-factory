@@ -709,6 +709,18 @@ class StartupTests(unittest.TestCase):
         self.assertEqual(route.verdict(sent.args[0]), "BLOCKED")
         self.assertIn("Check exit: 1", sent.args[0])
 
+    def test_dirty_checkout_goes_back_to_builder_without_a_git_read(self):
+        # Exposure run 9 (1ce7b13d): Builder timed out with an uncommitted edit. The gate blocked before printing a
+        # revision and Checker never ran git rev-parse HEAD, so three reviews read as "no verdict" and ended the job.
+        start = route.with_job_check("@Builder Start", self.job, IDS)
+        final = route._item(route.with_job_check("@Builder Finish", self.job + [post("p", start)], IDS))
+        dirty = "BLOCKED: commit product changes and keep generated files outside the stage folders\n M stage-1/app.py\nCheck exit: 1"
+        with patch.dict(route.os.environ, DF_JOB=self.dispatch):
+            reply = route.checked_reply("", "a" * 40 + route.REVIEW + final, final, {"sh check.sh 1": dirty})
+            self.assertEqual(reply, dirty)
+            # no command behind it: still unclear
+            self.assertEqual(route.checked_reply("", "a" * 40, final, {}), route.UNCLEAR_NOTE)
+
     def test_rework_does_not_widen_other_reviews(self):
         for request, reply, who in [("Review it", "BLOCKED missing file", "b"),
                                      ("Review it", "PASSED: built and ready", "p")]:

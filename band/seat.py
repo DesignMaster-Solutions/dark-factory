@@ -10,6 +10,7 @@ from pathlib import Path
 from band import Agent, configure_logging
 from band.adapters import OpencodeAdapterConfig
 
+from models_config import model
 from route import SEATS, ItemHistory, FreshRoomHistory, RoutingOpencodeAdapter
 
 seat, port, workspace, cfg = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
@@ -35,7 +36,7 @@ async def main() -> None:
         base_url=f"http://127.0.0.1:{port}",
         directory=workspace,
         provider_id="nim",
-        model_id="poolside/laguna-xs-2.1",
+        model_id=model(mandate),
         custom_section=mandate,
         approval_mode="auto_decline",  # OpenCode only asks to leave the workspace; measured 5 Dec a seat asking 4x, never grant it
         question_mode="auto_reject",

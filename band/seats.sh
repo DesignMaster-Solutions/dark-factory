@@ -10,9 +10,7 @@ C=$(mktemp -d)/agent_config.yaml; : > $C; chmod 600 $C
 for s in planner builder checker; do
   printf 'df_%s:\n  agent_id: "%s"\n  api_key: "%s"\n' $s "$(cld vault get band:df-$s --field username)" "$(cld vault get band:df-$s)" >> $C
 done
-[[ -f $W/opencode.json ]] || cat > $W/opencode.json <<'J'
-{"$schema":"https://opencode.ai/config.json","provider":{"nim":{"npm":"@ai-sdk/openai-compatible","name":"NVIDIA NIM","options":{"baseURL":"https://integrate.api.nvidia.com/v1","apiKey":"{env:NVIDIA_API_KEY}"},"models":{"poolside/laguna-xs-2.1":{"name":"Laguna XS 2.1"}}}}}
-J
+[[ -f $W/opencode.json ]] || python3 "$D/models_config.py" "$D/../mandates" > "$W/opencode.json"
 p=4096
 for s in planner builder checker; do
   # R999: the Planner wrote the product itself, fresh session or not. Its server gets no edit and no shell

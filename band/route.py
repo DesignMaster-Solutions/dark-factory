@@ -306,6 +306,8 @@ def checked_reply(reply: str, request: str, item: str, outputs: dict[str, str]) 
         # Room e5b2e5ed: the probe and the Git read landed in different turns. Both gates read and
         # verify HEAD themselves in the reviewer's own call, so their first line is that read.
         head = (re.match(r"Checking revision: ([a-f0-9]{40})\n", actual) or [None, ""])[1]
+    if not head and actual.startswith("BLOCKED:"):
+        return actual  # Exposure run 9 (1ce7b13d): a dirty checkout blocks before the gate prints any revision
     if not command or not actual or not re.fullmatch("[a-f0-9]{40}", head):
         return reply if verdict(reply) == "BLOCKED" else UNCLEAR_NOTE
     if head not in re.findall(r"\b[a-f0-9]{40}\b", request.partition(REVIEW)[0]):
