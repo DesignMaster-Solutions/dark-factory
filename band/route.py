@@ -156,7 +156,11 @@ def closing_report(msgs: list[dict], ids: dict[str, str]) -> tuple[str, str] | N
         return None
     # Each new item gets its own budget for missing evidence.
     retries = []
-    for m in reversed(texts):
+    for m in reversed(texts[:-1]):
+        # Exposure run 5 (e91bcc42): a BLOCKED answers the earlier asks; only asks since then count.
+        # A bare PASSED does not reset: it may lack the gate output (GATE_ASK budget).
+        if m["sender_id"] == ids["checker"] and verdict(m["content"]) == "BLOCKED":
+            break
         if m["sender_id"] == ids["planner"]:
             if handed_to_builder(m["content"], ids):
                 break

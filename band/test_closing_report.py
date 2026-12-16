@@ -475,6 +475,19 @@ class StartupTests(unittest.TestCase):
         self.assertEqual(route.closing_report(self.job + [post("p", final), post("c", text)], IDS),
                          (route.VERDICT_ASK, "c"))
 
+    def test_verdict_requests_count_only_since_the_last_verdict(self):
+        # Exposure run 5, room e91bcc42: asks at 02:52 and 03:10 UTC, four BLOCKED verdicts between them,
+        # then one more unclear reply ended the job blocked with 2 h 20 min of the limit left.
+        unclear = post("c", "Let me look at the kit first.")
+        room = self.job + [post("p", "@[[b]] Final item: build it"), unclear, post("p", route.VERDICT_ASK),
+                           post("c", "BLOCKED: independent check failed on " + "a" * 40), post("b", "Fixed, @[[c]]"),
+                           unclear, post("p", route.VERDICT_ASK),
+                           post("c", "BLOCKED: independent check failed on " + "b" * 40), post("b", "Fixed, @[[c]]"),
+                           unclear]
+        self.assertEqual(route.closing_report(room, IDS), (route.VERDICT_ASK, "c"))
+        room += [post("p", route.VERDICT_ASK), unclear, post("p", route.VERDICT_ASK), unclear]
+        self.assertEqual(route.closing_report(room, IDS)[0], route.NO_VERDICT)  # two asks in a row still end it
+
     def test_final_blocked_heading_is_a_failure_verdict(self):
         # Exposure run 3, room 7f6b6c9e 01:07:55 UTC: the Checker opened with "**FINAL BLOCKED**" and the
         # gate's failing output. Read as no verdict twice, it ended the job blocked while the build was still failing.
