@@ -35,7 +35,10 @@ case "$3" in
   new_room.py) printf 'room fixture-room\\n' ;;
   live.py)
     case "$4" in
-      dump) [ "$FIXTURE_CLOSED" = 1 ] && printf '%s\\n' "${FIXTURE_CLOSURE:-Job closed}" ;;
+      dump)
+        echo x >> "$FIXTURE/dumps"
+        [ "$(wc -l < "$FIXTURE/dumps")" -le "${FIXTURE_DUMP_FAIL:-0}" ] && exit 124
+        [ "$FIXTURE_CLOSED" = 1 ] && printf '%s\\n' "${FIXTURE_CLOSURE:-Job closed}" ;;
       kickoff) printf 'ok\\n' ;;
       leave) printf '%s\\n' "${FIXTURE_LEAVE:-ok}" ;;
       *) exit 99 ;;
@@ -324,6 +327,14 @@ exit "$RC"
         self.assertIn("closed_rc=1", result.stdout)
         self.assert_both_gates_ran()
         self.assert_cleaned_up(1)
+
+    def test_a_slow_dump_does_not_end_the_room(self):
+        # Exposure run 4 (c3674bac): one dump hit its 45 s timeout at 23:27 and set -e ended the run after 11 min.
+        self.env["FIXTURE_DUMP_FAIL"] = "2"
+        result = self.run_rehearsal(maximum=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.root / "uv-calls.txt").read_text().count("live.py dump"), 3)
+        self.assert_cleaned_up(0)
 
     def test_timeout_without_closure_fails_even_when_gates_pass(self):
         self.env["FIXTURE_CLOSED"] = "0"

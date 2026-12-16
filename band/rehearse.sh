@@ -57,9 +57,17 @@ sleep 20
 DF_JOB=${DF_JOB:-'@Planner Build an HTTP service in this directory, from a Dockerfile on python:3.12-slim using only the Python standard library, listening on port 8000. GET /health answers 200 with body ok. GET /add?a=2&b=3 answers 200 with body 5 (the sum of a and b as an integer). Check: `sh offline.sh . 30 "http://127.0.0.1:8000/add?a=2&b=3" 5` prints PASSED.'} timeout 60 uv run python live.py kickoff "$ROOM" > "$R/kickoff.txt" 2>&1
 SECONDS=0
 closed=1
+dump_fails=0
 while (( SECONDS < MAX )); do
-  timeout 45 uv run python live.py dump "$ROOM" > "$R/room.next" 2> "$R/dump.err"
-  mv "$R/room.next" "$R/room.txt"
+  # Exposure run 4 (c3674bac): one dump over 45 s ended the room through set -e. A failed read keeps the
+  # last timeline and retries; six in a row (about 5 min) end the watch and go to the final checks.
+  if timeout 45 uv run python live.py dump "$ROOM" > "$R/room.next" 2> "$R/dump.err"; then
+    mv "$R/room.next" "$R/room.txt"; dump_fails=0
+  else
+    print -r -- "dump rc=$? at $(date +%T)" >> "$R/dump-fails.txt"
+    (( ++dump_fails < 6 )) || break
+    sleep 10; continue
+  fi
   # A terminal blocker is a failed run. Keep the final checks and cleanup below.
   if grep -Eq '^[0-9:]+ \[DF Planner\] (@\[\[[^]]+\]\][^ ]* )?Job blocked\.' "$R/room.txt"; then break; fi
   if grep -Eq '(^|\[DF Planner\] )Job closed([.!]|$)' "$R/room.txt"; then closed=0; break; fi
