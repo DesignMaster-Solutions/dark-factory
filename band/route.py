@@ -79,6 +79,9 @@ REFERENCE = "\n\nComplete dispatch for reference (only the current item is due):
 REVIEW = "\n\nReview this item independently:\n"
 REWORK = "\n\nCorrect the reported failure in this item only:\n"
 FINAL = "Final item:"
+COPY = re.compile(r"^Start from: *`(cp -R stage-\d+ stage-\d+)` *$", re.M)  # a later stage extends the folder before it
+TRY = ("When it is green, try up to five rules of the reference that its output does not show, on a trial container. "
+       "A response that contradicts the text is BLOCKED: quote the rule, the request and the response.")
 START = "Startup only:"
 
 
@@ -88,7 +91,9 @@ def staged_item(text: str, job: str, probe: str, started: bool) -> str:
     plan = body.removesuffix(active)
     instruction = _item(active)
     if not started:
-        instruction = (f"{START} build and start the service with its documented run instructions. "
+        copy = COPY.search(job)
+        first = f"if the new folder does not exist yet, run `{copy.group(1)}` once, then " if copy else ""
+        instruction = (f"{START} {first}build and start the service with its documented run instructions. "
                        f"Implement only the readiness behavior. Commit it. Check: `{probe}`")
     elif not (instruction.startswith("Slice:") and "Verify:" in instruction):
         instruction = instruction.removeprefix(FINAL).strip()
@@ -395,8 +400,9 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
                 # Checker ran that line three times. The prompt's last line names the one command that counts.
                 cmd = active_check(item)
                 if cmd:
-                    msg = dataclasses.replace(msg, content=f"{msg.content}\n\nYour check for this item, and only "
-                                                           f"this one: `{cmd}`.")
+                    msg = dataclasses.replace(msg, content=(
+                        f"{msg.content}\n\n{TRY if item.startswith(FINAL) else ''}\nGive the check a timeout of "
+                        f"600000. Your check for this item, and only this one: `{cmd}`."))
             elif msg.sender_id == self._ids["planner"]:
                 item = _item(msg.content)
             else:

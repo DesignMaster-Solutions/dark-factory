@@ -79,6 +79,19 @@ Start staged seats with [seats.sh](band/seats.sh) and put both check scripts in 
 
 In the [second practice room](evid/r1165-readiness/README.md#what-changed-in-a-second-room), a green probe without Checker's own Git read triggered a retry. The second probe and the independent Git read matched the full commit in the handoff. Nine seconds elapsed between the first probe result and the approval. Integration still failed with 7 of 8 toy tests passing on each of two revisions.
 
+### A green sample is not a stage
+
+[Exposure run 10](evid/exposure-s10/README.md) closed in 17 minutes with two passes, and the service broke a rule in the first days of all three quarters I then played against it. The integration check now plays those quarters itself ([quarters.py](gate/quarters.py)): three per stage, a restart in the middle, the kit's audit, the move from the previous stage's export, and a ceiling on the loss relative to the specification's starting policy. A track without a simulator skips this step. The Checker can also start its own container on the final item and try rules the check does not show. The cost is a longer check and reviews that can reject work the sample accepts.
+
+### Run all stages
+
+~~~sh
+DF_KIT=<event kit> DF_TRACK=exposure zsh band/new_run.sh <new-directory>
+sh evid/watch-run.sh <new-directory>   # 0 = finished, 1 = running, 2 = ended without a stage
+~~~
+
+One fresh room per stage, the same result repository, no input in between. [dispatch.sh](band/dispatch.sh) builds each message from the kit: that stage's specification and the ones before it, never a later one. The next stage opens only after the runner's own check of the current one passes, and the check blocks any change to an earlier folder. `DF_STAGES`, `DF_MAX_LOSS` and `DF_SEEDS` change the stages, the accepted loss and the quarters played.
+
 ### Rehearse on a fresh practice repository
 
 Use Docker, the [event kit](https://github.com/band-ai/starfield-buildathon-2026/tree/4c874963df9ac43f06327dd9367e254a2c697dd1) with its Python environment, and the three provisioned seats. Run from the factory root. Set `DF_WS` to a fresh, standalone git root with the toy scaffold committed under `stage-1/` and no sibling repositories. Keep the runtime configuration and gate scripts out of product commits. Set `DF_KIT` to the absolute kit path. Use an unused evidence directory.

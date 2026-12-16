@@ -1,0 +1,4 @@
+Checking revision: c4521049af5b0894df928de5b371e4293104d358
+highest contiguous stage: 1
+claimed stage: 1 on the shipped checks
+Check exit: 0

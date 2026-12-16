@@ -141,6 +141,33 @@ fi
         blocked(check())
         self.assertEqual((self.root / "calls").read_text().splitlines(), ["called"] * 3)
 
+    def test_stage_gate_plays_quarters_and_keeps_earlier_stages_final(self):
+        # Exposure run 10 (9a40491f): claimed stage 1 on the sample and broke a rule on day 1 to 3 of every quarter.
+        repo = self.practice_repo()
+        self.write_script(".venv/bin/python", """
+case $1 in -m) echo "claimed stage: 2";; *) echo "QUARTER 1 $QUARTER"; [ "$QUARTER" = fine ];; esac
+""")
+        (self.root / "challenges/toy/test").mkdir(parents=True)
+        (self.root / "challenges/toy/test/world_2.py").write_text("")
+        base = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+
+        def check(quarter):
+            return subprocess.run(["sh", str(repo / "check.sh"), "2"], cwd=self.root, capture_output=True, text=True,
+                                  timeout=5, env=dict(os.environ, DF_TRACK="toy", DF_KIT=str(self.root),
+                                                      DF_QUARTERS="quarters.py", DF_BASE=base, QUARTER=quarter))
+        good, bad = check("fine"), check("BROKEN")
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        self.assertTrue(good.stdout.endswith("QUARTER 1 fine\nCheck exit: 0\n"), good.stdout)
+        self.assertEqual(bad.returncode, 1)
+        self.assertTrue(bad.stdout.endswith("QUARTER 1 BROKEN\nCheck exit: 1\n"), bad.stdout)
+        (repo / "stage-1/app.py").write_text("# changed after stage 2 opened\n")
+        subprocess.run(["git", "-C", str(repo), "commit", "-qam", "x"], check=True, env=dict(
+            os.environ, GIT_AUTHOR_NAME="F", GIT_AUTHOR_EMAIL="f@example.test", GIT_COMMITTER_NAME="F",
+            GIT_COMMITTER_EMAIL="f@example.test"))
+        late = check("fine")
+        self.assertEqual(late.returncode, 1)
+        self.assertIn("stage-1/ changed after this stage opened", late.stdout)
+
     def test_stage_gate_relays_the_full_assertion_message(self):
         # Exposure run 3, room 7f6b6c9e: the summary cut the 422 body at "me..." and the Builder gave up,
         # saying it could not debug without the failure. The pytest E line carries the whole message.

@@ -39,6 +39,15 @@ track=${DF_TRACK:?set DF_TRACK to the track for this room}
 revision=$(git -C "$repo" rev-parse --verify HEAD) || blocked "commit the product before checking"
 
 check_revision
+# An earlier stage is final once the next specification is open. The runner names the commit that opened this one.
+if [ -n "${DF_BASE:-}" ]; then
+  i=1
+  while [ "$i" -lt "$stage" ]; do
+    git -C "$repo" diff --quiet "$DF_BASE" HEAD -- "stage-$i" ||
+      blocked "stage-$i/ changed after this stage opened. Restore it with: git checkout $DF_BASE -- stage-$i"
+    i=$((i + 1))
+  done
+fi
 echo "Checking revision: $revision"
 mkdir -p "$repo/../checks"
 run=$(mktemp -d "$repo/../checks/s$stage-XXXXXX")
@@ -73,4 +82,11 @@ if ! grep -Eq "^claimed stage: $stage([[:space:]]|$)" "$run/check.log"; then
   echo "Check exit: 1"
   exit 1
 fi
-echo "Check exit: 0"
+# The shipped checks are a small sample. Whole quarters find what they never ask.
+if [ -f "$kit/challenges/$track/test/world_$stage.py" ]; then
+  env -u DOCKER_HOST .venv/bin/python "${DF_QUARTERS:?set DF_QUARTERS to gate/quarters.py}" "$kit" "$track" "$stage" "$repo" \
+    2>>"$run/check.log" || rc=$?
+  check_revision
+fi
+echo "Check exit: $rc"
+exit "$rc"

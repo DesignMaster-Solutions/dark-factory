@@ -12,6 +12,7 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 
 ## What a judge can read today
 
+- [The check was green and the service was wrong.](evid/exposure-s10/README.md) The first run to claim stage 1 broke a rule in every simulated quarter. The check now plays whole quarters, and Checker tries rules of its own.
 - [Could someone else start this commit?](evid/r1165-readiness/README.md) A missing file in Git passed the local readiness probe. I reproduced the failure in Docker and [changed how Checker verifies the handoff](FACTORY.md#can-another-maintainer-start-this-revision).
 - [What did Checker run?](evid/r1164-review/README.md) I traced a rejected handoff to a shortened commit ID and reproduced an approval that had no command behind it. [Review policy and costs](FACTORY.md#what-counts-as-an-independent-check).
 - [Which revision did the reviewer test?](evid/r1163-review/README.md) The same commit appeared beside both 2/8 and 7/8 in practice. I separated the two runs, added a check for uncommitted changes and replayed three failed reviews with the full assignment attached. [How the team handles a rejection](FACTORY.md#when-a-review-fails).
