@@ -40,7 +40,7 @@ if [[ -n ${DF_WS:-} ]]; then
     [[ ${s:h} == ${DF_WS:A} ]] || { print -r -- "job folder $DF_WS sits beside another repository ${s:h}" >> "$R/meta.txt"; exit 1; }
   done
 fi
-docker run -d --privileged --name "$DIND" -p 127.0.0.1::2375 -e DOCKER_TLS_CERTDIR= docker:dind > "$R/dind.txt" 2>&1
+docker run -d --privileged --name "$DIND" -p 127.0.0.1::2375 -p 127.0.0.1:18080:18080 -e DOCKER_TLS_CERTDIR= docker:dind > "$R/dind.txt" 2>&1
 export DOCKER_HOST=tcp://$(docker port "$DIND" 2375/tcp | head -1)
 up=1
 for i in {1..90}; do docker info > /dev/null 2>&1 && { up=0; break; }; sleep 1; done

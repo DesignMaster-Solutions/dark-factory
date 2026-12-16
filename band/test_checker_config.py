@@ -37,7 +37,12 @@ class CheckerConfigTests(unittest.TestCase):
         self.assertEqual(allowed["*"], "deny")
         self.assertEqual({k for k, v in allowed.items() if v == "allow"},
                          {PROBE, "sh check.sh 1", "git rev-parse HEAD", "git status --short",
-                          "git add -A", "git commit -m *"})
+                          "git add -A", "git commit -m *",
+                          "docker build *", "docker run -d *", "docker rm *", "docker logs *", "docker restart *",
+                          "curl *localhost:18080*", "curl *127.0.0.1:18080*", "sleep ?", "python3 -m json.tool"})
+        # last match wins: a request to the trial port may not also read a host file or leave the machine
+        self.assertEqual(list(allowed)[-3:], ["curl *file:*", "curl *https:*", "docker *--host*"])
+        self.assertTrue(all(allowed[k] == "deny" for k in list(allowed)[-3:]))
         self.assertEqual(json.loads(self.config("Ordinary job", "builder").stdout), {})
 
     def test_invalid_or_missing_probe_is_not_a_wildcard(self):

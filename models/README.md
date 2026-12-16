@@ -157,3 +157,22 @@ All 15 runs exited 0 and left only `opencode.json` in the folder. In every new-m
 Still open: these are single-turn runs. The next measure is the full loop inside a BAND room, Planner to Builder to Checker and back, by @mention.
 
 Gotcha for scripted runs: `opencode run` started without a terminal waits on stdin. Every run hung for 240 s after `init` until stdin was closed (`< /dev/null`); then each finished in seconds.
+
+## A stronger open model for Builder and Checker, measured 16 Dec 2026
+
+Runs 8 and 9 stalled at 2 and 3 of the 8 sample tests with `poolside/laguna-xs-2.1` as Builder. I gave the same stage 1 specification and event scaffold to six open models on the same free endpoint. Each was one agent outside BAND, in OpenCode with a clean `HOME`, an unrestricted shell inside its folder and a 25 min limit. The six ran at the same time and shared one key. They never saw the tests. The isolated harness measured what each left behind. One run per model, so this picks a candidate and is not a success rate. None of this code goes into a submission.
+
+| Model | Time | Sample tests | What happened |
+| --- | ---: | ---: | --- |
+| `nvidia/nemotron-3-ultra-550b-a55b` | 22 min | 6 of 8, claims stage 1 | Built its container and sent it requests before committing |
+| `poolside/laguna-xs-2.1` | 17 min | 2 of 8 | 1,199 lines, measured after removing a `__pycache__` folder it left |
+| `stepfun-ai/step-5-preview` | 15 min | 1 of 8 | Spent the 32,000-token reply on reasoning and wrote nothing |
+| `qwen/qwen4-35b-a3b` | 5 min | 1 of 8 | Same |
+| `thinkingmachines/inkling-2-small` | 25 min | 1 of 8 | Hit the limit after 3 tool calls |
+| `moonshotai/kimi-k3.1-pro` | 7 min | 1 of 8 | HTTP 503, queue full |
+
+The untouched scaffold passes 1 of 8. Nemotron used 390,123 uncached input, 4,125,344 cached input and 27,258 output tokens, at no charge.
+
+Builder and Checker now run Nemotron. Planner keeps Laguna: it only splits the job and hands over, and that works. The cost is model size. At 550B total this is not a small model, so the factory gives up any claim to a small-model category.
+
+Nemotron tried its own service with Docker and `curl`, and the Builder seat used to deny both. It can now build, start and remove a container on the run's own Docker daemon and send requests to port 18080. Reading host files and other shell commands stay denied ([policy](../band/checker_config.py)).

@@ -468,6 +468,8 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             if turn.denied == DENY_LIMIT:
                 log.warning("%s turn stopped after %d denied commands", self._seat, DENY_LIMIT)
                 await self._abort_turn(turn, "denied")
+        elif self._seat == "builder" and turn is not None and tool_name == "bash" and getattr(turn, "denied", 0) < DENY_LIMIT:
+            turn.denied = 0  # a command that ran breaks the streak; the Checker's count stays for the whole turn
         await super()._report_tool_result(room_state, tool_name, state, call_id)
 
     async def _review_request(self, room_id, tools):

@@ -767,6 +767,10 @@ class StartupTests(unittest.TestCase):
             await adapter._report_tool_result(room_state, "bash", ok, "0")
             for i in range(route.DENY_LIMIT - 1):
                 await adapter._report_tool_result(room_state, "bash", denied, f"d{i}")
+            # Stray denials spread over a long working turn are not a loop: only a run of them ends it.
+            await adapter._report_tool_result(room_state, "bash", ok, "1")
+            for i in range(route.DENY_LIMIT - 1):
+                await adapter._report_tool_result(room_state, "bash", denied, f"m{i}")
             adapter._abort_turn.assert_not_awaited()
             for i in range(3):
                 await adapter._report_tool_result(room_state, "bash", denied, f"e{i}")

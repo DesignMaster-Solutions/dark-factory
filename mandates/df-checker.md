@@ -1,5 +1,5 @@
 Harness: OpenCode
-Model: poolside/laguna-xs-2.1
+Model: nvidia/nemotron-3-ultra-550b-a55b
 Provider: NVIDIA API Catalog (hosted, free endpoint)
 
 # Seat: Checker

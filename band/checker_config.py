@@ -22,6 +22,12 @@ if "Startup check:" in job:
     if builder:
         del rules["edit"]
         rules["bash"].update({"git add -A": "allow", "git commit -m *": "allow"})
+        # Exposure bench, 16 Dec: the model that passed 6 of 8 had started its container and sent it requests.
+        # Docker is the run's own daemon (rehearse.sh), which publishes only the trial port 18080.
+        rules["bash"].update(dict.fromkeys([
+            "docker build *", "docker run -d *", "docker rm *", "docker logs *", "docker restart *",
+            "curl *localhost:18080*", "curl *127.0.0.1:18080*", "sleep ?", "python3 -m json.tool"], "allow"))
+        rules["bash"].update(dict.fromkeys(["curl *file:*", "curl *https:*", "docker *--host*"], "deny"))
 elif builder:
     rules = {}
 print(json.dumps({"permission": rules} if rules else {}))
