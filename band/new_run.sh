@@ -6,7 +6,7 @@
 set -eu
 D=${0:A:h}
 if [[ ${DF_LOOP:-} != 1 ]]; then
-  X=${1:A}; MAX=${2:-14400}
+  X=${1:A}; MAX=${2:-28800}  # run 12 first kept every rule when its 4 h were over
   export DF_KIT=${DF_KIT:A} DF_TRACK DF_WS=$X/result DF_QUARTERS=${D:h}/gate/quarters.py DF_LOOP=1
   [[ -d $DF_KIT/challenges/$DF_TRACK/spec ]]
   mkdir "$X"; mkdir -p "$DF_WS/stage-1"
@@ -17,12 +17,13 @@ if [[ ${DF_LOOP:-} != 1 ]]; then
   git -C "$DF_WS" config user.name 'DF Builder'; git -C "$DF_WS" config user.email builder@example.test
   git -C "$DF_WS" add -A; git -C "$DF_WS" -c user.name='DF setup' commit -qm 'chore: start from the event scaffold'
   cp "$D/../gate/check.sh" "$DF_WS/check.sh"
-  nohup zsh "$D/new_run.sh" "$X" "$MAX" > "$X/runner.log" 2>&1 < /dev/null &
+  nohup zsh "$D/new_run.sh" "$X" "$MAX" --daemon > "$X/runner.log" 2>&1 < /dev/null &
   print -r -- "$X"
   exit 0
 fi
 X=$1; MAX=$2
 trap 'print -r -- ": fim rc=$?" >> "$X/meta.txt"' EXIT
+trap 'exit 143' TERM  # without it a TERM skips the EXIT trap and the watch waits forever (run 12)
 # A build turn writes the service and tries it: 22 min in the 16 Dec bench. A review builds, plays quarters and tries rules.
 export DF_TIMEOUT_BUILDER=${DF_TIMEOUT_BUILDER:-1500} DF_TIMEOUT_CHECKER=${DF_TIMEOUT_CHECKER:-1200}
 done_stages=''

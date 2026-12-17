@@ -85,6 +85,8 @@ In the [second practice room](evid/r1165-readiness/README.md#what-changed-in-a-s
 
 [Run 11](evid/exposure-s11/README.md) showed that a correct refusal is not enough. The Builder saw two dates that differed, not the events behind them, and moved one day back and forth until the room ran out of time. A broken quarter now comes with the requests that led to it. OpenCode's two-minute shell limit had also ended half of the checks, so a [plugin](band/bash_timeout.js) sets the limit instead of the mandate asking for it.
 
+[Run 12](evid/exposure-s12/README.md) produced the first service that kept every rule in all three quarters, and the room never found out. A server error had cost it two hours because the check did not show the service's traceback, and the corrected service was so slow that the check ran out of time in silence. The check now relays the traceback and stops a slow quarter with a reason. That service's plans still lost as much as the starting policy, so it was not accepted.
+
 ### Run all stages
 
 ~~~sh

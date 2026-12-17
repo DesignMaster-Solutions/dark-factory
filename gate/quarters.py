@@ -4,9 +4,9 @@ The shipped sample is a few percent of each suite: Exposure run 10 claimed stage
 days of every quarter. Each quarter here restarts the service once, on its own day, repeats a request after it and ends with the
 kit's audit; from stage 2 on, one quarter starts on the previous folder and moves over by export and import.
 Prints one QUARTER line each and the loss against the specification's starting policy. A broken rule comes with the
-requests that led to it. Exit 1 on a broken rule or on plans that lose too much.
+requests that led to it, a server error with what the service printed. Exit 1 on a broken rule or on plans that lose too much.
 usage: <kit>/.venv/bin/python quarters.py <kit> <track> <stage> <repo>
-DF_SEEDS="7 8 9" changes the quarters, DF_MAX_LOSS the accepted share of the starting policy's loss in percent.
+DF_SEEDS="7 8 9" changes the quarters, DF_QUARTER_SECONDS the time they may take, DF_MAX_LOSS the accepted share of the starting policy's loss in percent.
 starting-loss.json keeps that loss per track, stage and seed (20 s each from stage 3); a missing one is worked out."""
 import ast
 import importlib
@@ -23,6 +23,10 @@ from types import SimpleNamespace
 
 RESTART_DAYS, MOVE_DAY = (1, 20, 35), 30  # one at once: a service that keeps nothing on disk shows it first
 KNOWN = Path(__file__).with_name("starting-loss.json")
+
+
+class Slow(Exception):
+    """The quarter ran out of its own time."""
 
 
 def make(sim, seed):
@@ -125,6 +129,14 @@ def history(error, told):
     return "\n".join(["", f"What the service was told about {', '.join(sorted(ids))} in this quarter{other}, in order:", *lines])
 
 
+def printed(text):
+    """What the service wrote about its own failure: from its last traceback on, or its last lines."""
+    lines = text.rstrip().splitlines()
+    marks = [i for i, line in enumerate(lines) if "Traceback (most recent call last)" in line]
+    lines = lines[marks[-1]:][:25] if marks else lines[-8:]
+    return "\n".join(["", "The service's own log at that moment:", *(f"  {line[:300]}" for line in lines or ["(empty)"])])
+
+
 def main():
     kit, track, stage, repo = Path(sys.argv[1]).resolve(), sys.argv[2], int(sys.argv[3]), Path(sys.argv[4]).resolve()
     tests = kit / "challenges" / track / "test"
@@ -135,6 +147,8 @@ def main():
     from harness import docker_driver as dd
     known = json.loads(KNOWN.read_text()) if KNOWN.is_file() else {}
     limit = float(os.environ.get("DF_MAX_LOSS", "75"))
+    # A seat's command ends at 10 minutes, and a check that dies there says nothing (Exposure run 12).
+    allowed = float(os.environ.get("DF_QUARTER_SECONDS", "450"))
     images, containers = {}, []
 
     def ended(*_):  # a killed check skips finally, and its containers would stay
@@ -149,10 +163,11 @@ def main():
         dd.wait_healthy(url, container=name)
         return name, url
 
-    def play(seed, moved, restart, told):
+    def play(seed, moved, restart, told, live):
         sim = importlib.import_module(f"world_{stage - moved}")
         quarter = make(sim, seed)
         name, url = start(stage - moved)
+        live.append(name)
         http = sim.Http(url)
         world = sim.World(quarter, http, stage - moved)
         send = world.send
@@ -161,11 +176,20 @@ def main():
             told.append((path, body, token))
             return send(path, token, body, *expected)
         world.send = recorded
+        days, began = [], time.monotonic()
         while not world.finished():
+            days.append(time.monotonic() - began)
+            if days[-1] > allowed:
+                raise Slow(
+                    f"too slow: stopped on day {world.day} of {len(quarter['days'])} after {days[-1]:.0f} s, with every "
+                    f"rule kept until then. Its first 10 days took {days[min(10, len(days) - 1)]:.1f} s and the last 10 "
+                    f"{days[-1] - days[-min(11, len(days))]:.1f} s. An answer must not cost more the more the service "
+                    "knows: look at what each request reads, writes to disk and prints again.")
             if moved and world.day == MOVE_DAY:
                 told.append((f"moved to stage {stage} by export and import on day {MOVE_DAY}", None, None))
                 document = http.client.get("/_test/export", timeout=10).json()
                 name, url = start(stage)
+                live.append(name)
                 http = world.service = sim.Http(url)
                 answer = http.client.post("/_test/import", json=document, timeout=10)
                 if answer.status_code != 204:
@@ -184,11 +208,16 @@ def main():
         return sim, quarter, world.result.loss, http.slowest
 
     def attempt(job):
-        began, told = time.monotonic(), []
+        began, told, live = time.monotonic(), [], []
         try:
-            return play(*job, told), time.monotonic() - began
+            return play(*job, told, live), time.monotonic() - began
+        except Slow as error:
+            return str(error), time.monotonic() - began
         except Exception as error:  # whatever a service answers is a result of the check
-            return f"{type(error).__name__}: {str(error)[:1500]}{history(error, told)}", time.monotonic() - began
+            text = f"{type(error).__name__}: {str(error)[:1500]}{history(error, told)}"
+            if live and (type(error).__name__ != "WorldError" or re.search(r"answered 5\d\d|no response", str(error))):
+                text += printed(dd.logs(live[-1], 400))
+            return text, time.monotonic() - began
 
     seeds = [int(s) for s in os.environ.get("DF_SEEDS", "1 2 3").split()]
     jobs = [(s, 0, RESTART_DAYS[i % 3]) for i, s in enumerate(seeds)] + ([(seeds[0], 1, None)] if stage > 1 else [])
