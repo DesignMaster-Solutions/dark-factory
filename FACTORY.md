@@ -87,7 +87,7 @@ In the [second practice room](evid/r1165-readiness/README.md#what-changed-in-a-s
 
 [Run 12](evid/exposure-s12/README.md) produced the first service that kept every rule in all three quarters, and the room never found out. A server error had cost it two hours because the check did not show the service's traceback, and the corrected service was so slow that the check ran out of time in silence. The check now relays the traceback and stops a slow quarter with a reason. That service's plans still lost as much as the starting policy, so it was not accepted.
 
-[Run 13](evid/exposure-s13/README.md) passed stage 1 in 2 h 54 min at 61.1% of the starting policy's loss. On the way the check refused five commits: a wrong exposure, three services too slow to finish a quarter, and a scan answered after more than one second. The Builder fixed each one from the reason in the room.
+[Run 13](evid/exposure-s13/README.md) passed stage 1 in 2 h 54 min at 61.1% of the starting policy's loss. On the way the check refused five commits: a wrong exposure, three services too slow to finish a quarter, and a scan answered after more than one second. The Builder fixed each one from the reason in the room. Its stage 2 then failed for eight hours on one check that runs once per ecosystem, because the summary dropped which ecosystem failed. The Builder worked on the wrong one. The check now names the failing input.
 
 ### Run all stages
 

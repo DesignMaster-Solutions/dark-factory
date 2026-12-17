@@ -195,6 +195,31 @@ exit 1
         self.assertNotIn("resp.status_code", result.stdout)
         self.assertTrue(result.stdout.endswith("Check exit: 1\n"), result.stdout)
 
+    def test_stage_gate_says_which_case_of_a_repeated_check_failed(self):
+        # Exposure run 13, stage 2: one of four ecosystems failed and the room saw only the assertion.
+        # The Builder fixed another ecosystem for eight hours.
+        repo = self.practice_repo()
+        self.write_script(".venv/bin/python", """
+while [ "$1" != --out ]; do shift; done
+mkdir -p "$2"
+cat > "$2/stage-1.log" <<'LOG'
+fleet = namespace(body={'teams': [{'team_id': 't1', 'token': 'team-token-t1'}]}, ops=<Api object>)
+post = <function post.<locals>._post at 0x1>, ecosystem = 'crane', older = '1.0~rc1-1', newer = '1.0-1'
+>       assert [e["deployment_id"] for e in listed] == ["d1"]
+E       AssertionError: assert [] == ['d1']
+FAILED challenges/x/test_sample.py::test_versions[crane-1.0~rc1-1-1.0-1] - AssertionError: assert [] == ['d1']
+1 failed, 11 passed in 1.00s
+LOG
+echo "claimed stage: none"
+exit 1
+""")
+        result = subprocess.run(["sh", str(repo / "check.sh"), "1"], cwd=self.root,
+                                env=dict(os.environ, DF_TRACK="toy", DF_KIT=str(self.root)),
+                                capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("Case: ecosystem = 'crane', older = '1.0~rc1-1', newer = '1.0-1'\n", result.stdout)
+        self.assertNotIn("team-token", result.stdout)
+
     def test_readiness_review_checks_the_commit_before_and_after_docker(self):
         repo = self.practice_repo()
         (repo / "stage-1/Dockerfile").write_text("FROM scratch\n")
