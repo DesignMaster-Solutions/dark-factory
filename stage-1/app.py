@@ -228,6 +228,10 @@ def save_state():
         },
         "releases": {k: r.to_dict() for k, r in STATE["releases"].items()},
         "advisories": {k: a.to_dict() for k, a in STATE["advisories"].items()},
+        "exposure_keys": {
+            did: {aid: {"opened_day": exp.opened_day, "fix_by": exp.fix_by} for aid, exp in exps.items()}
+            for did, exps in STATE["exposures"].items()
+        },
         "feed_token": STATE["feed_token"],
         "scanner_token": STATE["scanner_token"],
         "ops_token": STATE["ops_token"],
@@ -294,6 +298,17 @@ def load_state():
     STATE["plans"] = {}
 
     update_all_exposures(data.get("highest_day", 0))
+
+    saved_exposure_keys = data.get("exposure_keys", {})
+    for did, exps in saved_exposure_keys.items():
+        if did in STATE["exposures"]:
+            for aid, key_data in exps.items():
+                if aid in STATE["exposures"][did]:
+                    exp = STATE["exposures"][did][aid]
+                    exp.opened_day = key_data["opened_day"]
+                    exp.fix_by = key_data["fix_by"]
+                    exp.overdue = STATE["highest_day"] > exp.fix_by
+
     STATE["feed_token"] = data.get("feed_token", "")
     STATE["scanner_token"] = data.get("scanner_token", "")
     STATE["ops_token"] = data.get("ops_token", "")
