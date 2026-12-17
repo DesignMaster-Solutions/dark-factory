@@ -98,7 +98,7 @@ One fresh room per stage, the same result repository, no input in between. [disp
 
 ### Rehearse on a fresh practice repository
 
-Use Docker, the [event kit](https://github.com/band-ai/starfield-buildathon-2026/tree/4c874963df9ac43f06327dd9367e254a2c697dd1) with its Python environment, and the three provisioned seats. Run from the factory root. Set `DF_WS` to a fresh, standalone git root with the toy scaffold committed under `stage-1/` and no sibling repositories. Keep the runtime configuration and gate scripts out of product commits. Set `DF_KIT` to the absolute kit path. Use an unused evidence directory.
+Use Docker, the [event kit](https://github.com/band-ai/starfield-buildathon-2026/tree/eaa253c6a54a2c5bb65bc094519f5508f76f1979) with its Python environment, and the three provisioned seats. Run from the factory root. Set `DF_WS` to a fresh, standalone git root with the toy scaffold committed under `stage-1/` and no sibling repositories. Keep the runtime configuration and gate scripts out of product commits. Set `DF_KIT` to the absolute kit path. Use an unused evidence directory.
 
 ~~~sh
 export DF_TRACK=toy DF_KIT DF_WS

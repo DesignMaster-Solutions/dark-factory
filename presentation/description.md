@@ -2,7 +2,11 @@
 
 Draft written before kick-off. The paragraph marked "after kick-off" is filled in from the submitted run; nothing below claims a result on the competition task.
 
-## Short (one line)
+## Title (80 characters at most)
+
+Dark Factory: nothing ships without a measured check
+
+## Short (280 characters at most)
 
 Three coding-agent seats in one BAND room plan, build and check a job; the Checker's PASSED or BLOCKED, from a check the job itself states, is the only way an item closes.
 
@@ -23,6 +27,6 @@ What we fixed from real rehearsal failures, each with a red test first and the r
 
 Rehearsal numbers, on toy jobs, not the competition task: 3 fresh BAND rooms on 9 Dec, 2 closed with both gates green; the one that stalled led to the last fix above, and a 4th room closed after it. Three rooms is not a success rate.
 
-Models: Planner, Builder and Checker run `poolside/laguna-xs-2.1` (33B total, 3B active per token) through OpenCode on the NVIDIA API Catalog free endpoint. No API key is in the repo.
+Models: Planner runs `poolside/laguna-xs-2.1` (33B total, 3B active per token), Builder and Checker run `nvidia/nemotron-3-ultra-550b-a55b`, all through OpenCode on the NVIDIA API Catalog free endpoint. No API key is in the repo.
 
 After kick-off: the stages and tests the room passed, the room export, and the link to the room recording.
