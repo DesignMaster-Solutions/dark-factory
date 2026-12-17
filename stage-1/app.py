@@ -115,10 +115,6 @@ class Deployment:
     criticality_history: list[tuple[int, int]] = field(default_factory=list)
     windows_history: list[tuple[int, list[int]]] = field(default_factory=list)
 
-    def __post_init__(self):
-        self.criticality_history.append((0, self.criticality))
-        self.windows_history.append((0, self.windows.copy()))
-
     def get_criticality_on_day(self, day: int) -> int:
         for d, c in reversed(self.criticality_history):
             if d <= day:
@@ -580,15 +576,17 @@ class Handler(BaseHTTPRequestHandler):
 
         STATE.clear()
         STATE["teams"] = {t["team_id"]: Team(t["team_id"], t["token"]) for t in teams}
-        STATE["deployments"] = {
-            d["deployment_id"]: Deployment(
+        STATE["deployments"] = {}
+        for d in deployments:
+            dep = Deployment(
                 deployment_id=d["deployment_id"],
                 team_id=d["team_id"],
                 criticality=d["criticality"],
                 windows=d["windows"],
             )
-            for d in deployments
-        }
+            dep.criticality_history = [(0, d["criticality"])]
+            dep.windows_history = [(0, d["windows"].copy())]
+            STATE["deployments"][d["deployment_id"]] = dep
         STATE["releases"] = {}
         STATE["releases_by_package"] = {}
         STATE["advisories"] = {}
