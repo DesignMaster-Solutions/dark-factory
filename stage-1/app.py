@@ -217,8 +217,6 @@ def save_state():
             did: {
                 "deployment_id": d.deployment_id,
                 "team_id": d.team_id,
-                "criticality": d.criticality,
-                "windows": d.windows,
                 "packages": {k: str(v) for k, v in d.packages.items()},
                 "last_scan_day": d.last_scan_day,
                 "criticality_history": d.criticality_history,
@@ -256,8 +254,8 @@ def load_state():
         dep = Deployment(
             deployment_id=d["deployment_id"],
             team_id=d["team_id"],
-            criticality=d["criticality"],
-            windows=d["windows"],
+            criticality=1,
+            windows=[0],
         )
         dep.packages = {k: Version.parse(v) for k, v in d.get("packages", {}).items()}
         dep.last_scan_day = d.get("last_scan_day")
