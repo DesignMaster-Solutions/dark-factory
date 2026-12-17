@@ -221,8 +221,6 @@ def save_state():
                 "windows": d.windows,
                 "packages": {k: str(v) for k, v in d.packages.items()},
                 "last_scan_day": d.last_scan_day,
-                "criticality_history": d.criticality_history,
-                "windows_history": d.windows_history,
             }
             for did, d in STATE["deployments"].items()
         },
@@ -236,11 +234,6 @@ def save_state():
         "scanner_token": STATE["scanner_token"],
         "ops_token": STATE["ops_token"],
         "highest_day": STATE["highest_day"],
-        "idempotency_keys": {
-            caller: {k: v for k, v in keys.items()}
-            for caller, keys in STATE["idempotency_keys"].items()
-        },
-        "all_tokens_ever": list(STATE["all_tokens_ever"]),
     }
     os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
     tmp = STATE_FILE + ".tmp"
@@ -266,8 +259,6 @@ def load_state():
         )
         dep.packages = {k: Version.parse(v) for k, v in d.get("packages", {}).items()}
         dep.last_scan_day = d.get("last_scan_day")
-        dep.criticality_history = d.get("criticality_history", [])
-        dep.windows_history = d.get("windows_history", [])
         STATE["deployments"][did] = dep
 
     STATE["releases"] = {k: Release(r["package"], Version.parse(r["version"]), r["day"]) for k, r in data.get("releases", {}).items()}
@@ -313,7 +304,7 @@ def load_state():
     STATE["scanner_token"] = data.get("scanner_token", "")
     STATE["ops_token"] = data.get("ops_token", "")
     STATE["highest_day"] = data.get("highest_day", 0)
-    STATE["idempotency_keys"] = data.get("idempotency_keys", {})
+    STATE["idempotency_keys"] = {}
     STATE["all_tokens_ever"] = set(data.get("all_tokens_ever", []))
 
     update_all_exposures(STATE["highest_day"])
