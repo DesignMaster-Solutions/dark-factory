@@ -228,10 +228,6 @@ def save_state():
         },
         "releases": {k: r.to_dict() for k, r in STATE["releases"].items()},
         "advisories": {k: a.to_dict() for k, a in STATE["advisories"].items()},
-        "exposures": {
-            did: {aid: exp.to_dict() for aid, exp in exps.items()}
-            for did, exps in STATE["exposures"].items()
-        },
         "feed_token": STATE["feed_token"],
         "scanner_token": STATE["scanner_token"],
         "ops_token": STATE["ops_token"],
@@ -295,22 +291,9 @@ def load_state():
         STATE["advisories"][k] = adv
 
     STATE["exposures"] = {}
-    for did, exps in data.get("exposures", {}).items():
-        STATE["exposures"][did] = {}
-        for aid, e in exps.items():
-            exp = Exposure(
-                deployment_id=e["deployment_id"],
-                advisory_id=e["advisory_id"],
-                package=e["package"],
-                version=Version.parse(e["version"]),
-                opened_day=e["opened_day"],
-                fix_by=e["fix_by"],
-                exploited=e["exploited"],
-                overdue=e["overdue"],
-            )
-            STATE["exposures"][did][aid] = exp
+    STATE["plans"] = {}
 
-    STATE["plans"] = {k: Plan(p["day"], p["slots"], p["upgrades"]) for k, p in data.get("plans", {}).items()}
+    update_all_exposures(data.get("highest_day", 0))
     STATE["feed_token"] = data.get("feed_token", "")
     STATE["scanner_token"] = data.get("scanner_token", "")
     STATE["ops_token"] = data.get("ops_token", "")
