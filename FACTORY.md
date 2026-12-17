@@ -89,6 +89,8 @@ In the [second practice room](evid/r1165-readiness/README.md#what-changed-in-a-s
 
 [Run 13](evid/exposure-s13/README.md) passed stage 1 in 2 h 54 min at 61.1% of the starting policy's loss. On the way the check refused five commits: a wrong exposure, three services too slow to finish a quarter, and a scan answered after more than one second. The Builder fixed each one from the reason in the room. Its stage 2 then failed for eight hours on one check that runs once per ecosystem, because the summary dropped which ecosystem failed. The Builder worked on the wrong one. The check now names the failing input.
 
+[Run 15](evid/exposure-s15/README.md) passed stage 1 in 3 h 31 min at 56.5% of the starting policy's loss, after the check refused a deployment reported differently from its scans and a service too slow to finish a quarter.
+
 ### Run all stages
 
 ~~~sh
