@@ -191,6 +191,8 @@ class Team:
     token: str
 
 
+STATE_FILE = "/data/state.json"
+
 STATE: dict[str, Any] = {
     "teams": {},
     "deployments": {},
@@ -205,6 +207,109 @@ STATE: dict[str, Any] = {
     "idempotency_keys": {},
     "all_tokens_ever": set(),
 }
+
+
+def save_state():
+    data = {
+        "teams": {tid: {"team_id": t.team_id, "token": t.token} for tid, t in STATE["teams"].items()},
+        "deployments": {
+            did: {
+                "deployment_id": d.deployment_id,
+                "team_id": d.team_id,
+                "criticality": d.criticality,
+                "windows": d.windows,
+                "packages": {k: str(v) for k, v in d.packages.items()},
+                "last_scan_day": d.last_scan_day,
+                "criticality_history": d.criticality_history,
+                "windows_history": d.windows_history,
+            }
+            for did, d in STATE["deployments"].items()
+        },
+        "releases": {k: r.to_dict() for k, r in STATE["releases"].items()},
+        "advisories": {k: a.to_dict() for k, a in STATE["advisories"].items()},
+        "exposures": {
+            did: {aid: exp.to_dict() for aid, exp in exps.items()}
+            for did, exps in STATE["exposures"].items()
+        },
+        "plans": {k: p.to_dict() for k, p in STATE["plans"].items()},
+        "feed_token": STATE["feed_token"],
+        "scanner_token": STATE["scanner_token"],
+        "ops_token": STATE["ops_token"],
+        "highest_day": STATE["highest_day"],
+        "idempotency_keys": {
+            caller: {k: v for k, v in keys.items()}
+            for caller, keys in STATE["idempotency_keys"].items()
+        },
+        "all_tokens_ever": list(STATE["all_tokens_ever"]),
+    }
+    os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
+    with open(STATE_FILE, "w") as f:
+        json.dump(data, f)
+
+
+def load_state():
+    if not os.path.exists(STATE_FILE):
+        return
+    with open(STATE_FILE, "r") as f:
+        data = json.load(f)
+
+    STATE["teams"] = {tid: Team(t["team_id"], t["token"]) for tid, t in data.get("teams", {}).items()}
+    STATE["deployments"] = {}
+    for did, d in data.get("deployments", {}).items():
+        dep = Deployment(
+            deployment_id=d["deployment_id"],
+            team_id=d["team_id"],
+            criticality=d["criticality"],
+            windows=d["windows"],
+        )
+        dep.packages = {k: Version.parse(v) for k, v in d.get("packages", {}).items()}
+        dep.last_scan_day = d.get("last_scan_day")
+        dep.criticality_history = d.get("criticality_history", [])
+        dep.windows_history = d.get("windows_history", [])
+        STATE["deployments"][did] = dep
+
+    STATE["releases"] = {k: Release(r["package"], Version.parse(r["version"]), r["day"]) for k, r in data.get("releases", {}).items()}
+    STATE["advisories"] = {}
+    for k, a in data.get("advisories", {}).items():
+        ranges = [Range.from_dict(r) for r in a["ranges"]]
+        if any(r is None for r in ranges):
+            continue
+        adv = Advisory(
+            advisory_id=a["advisory_id"],
+            package=a["package"],
+            ranges=ranges,
+            severity=a["severity"],
+            likelihood=a["likelihood"],
+            published_day=a["published_day"],
+            exploited_day=a.get("exploited_day"),
+        )
+        STATE["advisories"][k] = adv
+
+    STATE["exposures"] = {}
+    for did, exps in data.get("exposures", {}).items():
+        STATE["exposures"][did] = {}
+        for aid, e in exps.items():
+            exp = Exposure(
+                deployment_id=e["deployment_id"],
+                advisory_id=e["advisory_id"],
+                package=e["package"],
+                version=Version.parse(e["version"]),
+                opened_day=e["opened_day"],
+                fix_by=e["fix_by"],
+                exploited=e["exploited"],
+                overdue=e["overdue"],
+            )
+            STATE["exposures"][did][aid] = exp
+
+    STATE["plans"] = {k: Plan(p["day"], p["slots"], p["upgrades"]) for k, p in data.get("plans", {}).items()}
+    STATE["feed_token"] = data.get("feed_token", "")
+    STATE["scanner_token"] = data.get("scanner_token", "")
+    STATE["ops_token"] = data.get("ops_token", "")
+    STATE["highest_day"] = data.get("highest_day", 0)
+    STATE["idempotency_keys"] = data.get("idempotency_keys", {})
+    STATE["all_tokens_ever"] = set(data.get("all_tokens_ever", []))
+
+    update_all_exposures(STATE["highest_day"])
 
 
 def validate_package_name(name: str) -> bool:
@@ -241,6 +346,7 @@ def update_exposures_for_deployment(deployment: Deployment, day: int):
             key = advisory.advisory_id
             existing = dep_exposures.get(key)
             if existing:
+                existing.version = version
                 new_exposures[key] = existing
             else:
                 fix_by = compute_fix_by(day, advisory.severity)
@@ -492,6 +598,7 @@ class Handler(BaseHTTPRequestHandler):
         STATE["idempotency_keys"] = {}
         STATE["all_tokens_ever"] = set(tokens)
 
+        save_state()
         return self.send_json(204, None)
 
     def handle_export(self):
@@ -646,8 +753,13 @@ class Handler(BaseHTTPRequestHandler):
         if repeated is not None:
             return self.send_json(repeated["status"], repeated["body"])
 
-        role_count = sum(1 for k in ["role", "feed", "scanner"] if k in data)
-        if role_count != 1:
+        role_keys = ["role", "feed", "scanner"]
+        role_count = sum(1 for k in role_keys if k in data)
+        has_team_id = "team_id" in data
+
+        if role_count == 0 and not has_team_id:
+            return self.fail(422, "validation_failed")
+        if role_count > 1:
             return self.fail(422, "validation_failed")
 
         new_token = data.get("token")
@@ -670,7 +782,7 @@ class Handler(BaseHTTPRequestHandler):
                 target = "scanner"
                 STATE["scanner_token"] = new_token
             else:
-                if "team_id" not in data:
+                if not has_team_id:
                     return self.fail(422, "validation_failed")
                 team_id = data["team_id"]
                 if team_id not in STATE["teams"]:
@@ -683,12 +795,19 @@ class Handler(BaseHTTPRequestHandler):
         elif "scanner" in data:
             target = "scanner"
             STATE["scanner_token"] = new_token
+        else:
+            team_id = data["team_id"]
+            if team_id not in STATE["teams"]:
+                return self.fail(404, "not_found")
+            target = f"team:{team_id}"
+            STATE["teams"][team_id].token = new_token
 
         STATE["all_tokens_ever"].add(new_token)
         STATE["highest_day"] = max(STATE["highest_day"], day)
 
         response = {"token": {"team_id": team_id, "day": day}}
         store_idempotency(caller, self.headers.get("Idempotency-Key", ""), "/tokens", data, {"status": 200, "body": response})
+        save_state()
         return self.send_json(200, response)
 
     def handle_releases(self):
@@ -736,6 +855,7 @@ class Handler(BaseHTTPRequestHandler):
 
         response = {"release": release.to_dict()}
         store_idempotency(caller, self.headers.get("Idempotency-Key", ""), "/releases", data, {"status": 201, "body": response})
+        save_state()
         return self.send_json(201, response)
 
     def handle_advisories(self):
@@ -806,6 +926,7 @@ class Handler(BaseHTTPRequestHandler):
 
         response = {"advisory": advisory.to_dict()}
         store_idempotency(caller, self.headers.get("Idempotency-Key", ""), "/advisories", data, {"status": 201, "body": response})
+        save_state()
         return self.send_json(201, response)
 
     def handle_advisory_exploited(self, advisory_id: str):
@@ -845,6 +966,7 @@ class Handler(BaseHTTPRequestHandler):
 
         response = {"advisory": advisory.to_dict()}
         store_idempotency(caller, self.headers.get("Idempotency-Key", ""), f"/advisories/{advisory_id}/exploited", data, {"status": 200, "body": response})
+        save_state()
         return self.send_json(200, response)
 
     def handle_advisory_get(self, advisory_id: str):
@@ -921,6 +1043,7 @@ class Handler(BaseHTTPRequestHandler):
 
         response = {"deployment": deployment.to_dict(day)}
         store_idempotency(caller, self.headers.get("Idempotency-Key", ""), f"/deployments/{deployment_id}/scans", data, {"status": 200, "body": response})
+        save_state()
         return self.send_json(200, response)
 
     def handle_deployment_get(self, deployment_id: str):
@@ -993,6 +1116,7 @@ class Handler(BaseHTTPRequestHandler):
 
         response = {"deployment": deployment.to_dict(day)}
         store_idempotency(caller, self.headers.get("Idempotency-Key", ""), f"/deployments/{deployment_id}/changes", data, {"status": 200, "body": response})
+        save_state()
         return self.send_json(200, response)
 
     def handle_exposures(self, query: dict):
@@ -1125,6 +1249,7 @@ class Handler(BaseHTTPRequestHandler):
 
         response = {"plan": plan.to_dict()}
         store_idempotency(caller, self.headers.get("Idempotency-Key", ""), "/plans", data, {"status": 201, "body": response})
+        save_state()
         return self.send_json(201, response)
 
     def compute_weight(self, deployment: Deployment, advisory: Advisory, day: int) -> int:
@@ -1181,6 +1306,7 @@ class Server(ThreadingHTTPServer):
 
 
 def main() -> None:
+    load_state()
     port = int(os.environ.get("PORT", "8080"))
     print(f"exposure service listening on 0.0.0.0:{port}", flush=True)
     Server(("0.0.0.0", port), Handler).serve_forever()
