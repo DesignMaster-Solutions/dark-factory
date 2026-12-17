@@ -311,6 +311,7 @@ def load_state():
     STATE["all_tokens_ever"] = set(data.get("all_tokens_ever", []))
 
     update_all_exposures(STATE["highest_day"])
+    update_deployments_for_day(STATE["highest_day"])
 
 
 def validate_package_name(name: str) -> bool:
@@ -376,6 +377,12 @@ def update_all_exposures(day: int):
             exp.exploited = STATE["advisories"][exp.advisory_id].exploited_day is not None and \
                 STATE["advisories"][exp.advisory_id].exploited_day <= STATE["highest_day"]
             exp.overdue = STATE["highest_day"] > exp.fix_by
+
+
+def update_deployments_for_day(day: int):
+    for deployment in STATE["deployments"].values():
+        deployment.criticality = deployment.get_criticality_on_day(day)
+        deployment.windows = deployment.get_windows_on_day(day)
 
 
 def check_idempotency(caller: str, key: str, path: str, body: dict) -> tuple[bool, dict | None]:
@@ -602,6 +609,8 @@ class Handler(BaseHTTPRequestHandler):
         STATE["idempotency_keys"] = {}
         STATE["all_tokens_ever"] = set(tokens)
 
+        update_deployments_for_day(STATE["highest_day"])
+
         if os.path.exists(STATE_FILE):
             os.remove(STATE_FILE)
         save_state()
@@ -736,6 +745,8 @@ class Handler(BaseHTTPRequestHandler):
                         "response": k["response"],
                     }
             STATE["all_tokens_ever"] = set(data.get("all_tokens_ever", []))
+
+            update_deployments_for_day(STATE["highest_day"])
         except Exception:
             return self.fail(422, "validation_failed")
 
@@ -813,6 +824,7 @@ class Handler(BaseHTTPRequestHandler):
 
         STATE["all_tokens_ever"].add(new_token)
         STATE["highest_day"] = max(STATE["highest_day"], day)
+        update_deployments_for_day(STATE["highest_day"])
 
         response = {"token": {"team_id": team_id, "day": day}}
         store_idempotency(caller, self.headers.get("Idempotency-Key", ""), "/tokens", data, {"status": 200, "body": response})
@@ -865,6 +877,7 @@ class Handler(BaseHTTPRequestHandler):
         STATE["releases_by_package"][package].append(release)
         STATE["releases_by_package"][package].sort(key=lambda r: r.version)
         STATE["highest_day"] = max(STATE["highest_day"], day)
+        update_deployments_for_day(STATE["highest_day"])
 
         response = {"release": release.to_dict()}
         store_idempotency(caller, self.headers.get("Idempotency-Key", ""), "/releases", data, {"status": 201, "body": response})
@@ -934,6 +947,7 @@ class Handler(BaseHTTPRequestHandler):
         )
         STATE["advisories"][advisory_id] = advisory
         STATE["highest_day"] = max(STATE["highest_day"], day)
+        update_deployments_for_day(STATE["highest_day"])
 
         update_all_exposures(day)
 
@@ -974,6 +988,7 @@ class Handler(BaseHTTPRequestHandler):
 
         advisory.exploited_day = day
         STATE["highest_day"] = max(STATE["highest_day"], day)
+        update_deployments_for_day(STATE["highest_day"])
 
         update_all_exposures(day)
 
@@ -1051,6 +1066,7 @@ class Handler(BaseHTTPRequestHandler):
         deployment.packages = packages
         deployment.last_scan_day = day
         STATE["highest_day"] = max(STATE["highest_day"], day)
+        update_deployments_for_day(STATE["highest_day"])
 
         update_exposures_for_deployment(deployment, day)
 
@@ -1126,6 +1142,7 @@ class Handler(BaseHTTPRequestHandler):
             deployment.windows_history.append((day, deployment.windows.copy()))
 
         STATE["highest_day"] = max(STATE["highest_day"], day)
+        update_deployments_for_day(STATE["highest_day"])
 
         response = {"deployment": deployment.to_dict(day)}
         store_idempotency(caller, self.headers.get("Idempotency-Key", ""), f"/deployments/{deployment_id}/changes", data, {"status": 200, "body": response})
@@ -1266,6 +1283,7 @@ class Handler(BaseHTTPRequestHandler):
         plan = Plan(day, slots, upgrades)
         STATE["plans"][day] = plan
         STATE["highest_day"] = max(STATE["highest_day"], day)
+        update_deployments_for_day(STATE["highest_day"])
 
         response = {"plan": plan.to_dict()}
         store_idempotency(caller, self.headers.get("Idempotency-Key", ""), "/plans", data, {"status": 201, "body": response})
