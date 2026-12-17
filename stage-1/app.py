@@ -647,14 +647,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(repeated["status"], repeated["body"])
 
         role_count = sum(1 for k in ["role", "feed", "scanner"] if k in data)
-        if role_count != 1 or "team_id" not in data:
+        if role_count != 1:
             return self.fail(422, "validation_failed")
 
-        team_id = data["team_id"]
-        if team_id not in STATE["teams"]:
-            return self.fail(404, "not_found")
-
-        new_token = data.get("token") or data.get("feed") or data.get("scanner") or data.get("role")
+        new_token = data.get("token")
         if not new_token or not isinstance(new_token, str):
             return self.fail(422, "validation_failed")
 
@@ -662,6 +658,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.fail(409, "token_taken")
 
         target = None
+        team_id = None
         if "role" in data:
             role = data["role"]
             if role not in ["feed", "scanner", "team"]:
@@ -673,6 +670,11 @@ class Handler(BaseHTTPRequestHandler):
                 target = "scanner"
                 STATE["scanner_token"] = new_token
             else:
+                if "team_id" not in data:
+                    return self.fail(422, "validation_failed")
+                team_id = data["team_id"]
+                if team_id not in STATE["teams"]:
+                    return self.fail(404, "not_found")
                 target = f"team:{team_id}"
                 STATE["teams"][team_id].token = new_token
         elif "feed" in data:
@@ -989,7 +991,7 @@ class Handler(BaseHTTPRequestHandler):
 
         STATE["highest_day"] = max(STATE["highest_day"], day)
 
-        response = {"deployment": deployment.to_dict()}
+        response = {"deployment": deployment.to_dict(day)}
         store_idempotency(caller, self.headers.get("Idempotency-Key", ""), f"/deployments/{deployment_id}/changes", data, {"status": 200, "body": response})
         return self.send_json(200, response)
 
