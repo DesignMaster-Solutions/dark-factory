@@ -197,6 +197,7 @@ STATE: dict[str, Any] = {
     "teams": {},
     "deployments": {},
     "releases": {},
+    "releases_by_package": {},
     "advisories": {},
     "exposures": {},
     "plans": {},
@@ -269,6 +270,13 @@ def load_state():
         STATE["deployments"][did] = dep
 
     STATE["releases"] = {k: Release(r["package"], Version.parse(r["version"]), r["day"]) for k, r in data.get("releases", {}).items()}
+    STATE["releases_by_package"] = {}
+    for r in STATE["releases"].values():
+        if r.package not in STATE["releases_by_package"]:
+            STATE["releases_by_package"][r.package] = []
+        STATE["releases_by_package"][r.package].append(r)
+    for pkg_releases in STATE["releases_by_package"].values():
+        pkg_releases.sort(key=lambda r: r.version)
     STATE["advisories"] = {}
     for k, a in data.get("advisories", {}).items():
         ranges = [Range.from_dict(r) for r in a["ranges"]]
@@ -851,6 +859,10 @@ class Handler(BaseHTTPRequestHandler):
 
         release = Release(package, version, day)
         STATE["releases"][key] = release
+        if package not in STATE["releases_by_package"]:
+            STATE["releases_by_package"][package] = []
+        STATE["releases_by_package"][package].append(release)
+        STATE["releases_by_package"][package].sort(key=lambda r: r.version)
         STATE["highest_day"] = max(STATE["highest_day"], day)
 
         response = {"release": release.to_dict()}
@@ -1120,6 +1132,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.send_json(200, response)
 
     def handle_exposures(self, query: dict):
+        update_all_exposures(STATE["highest_day"])
         caller_info = self.require_token(["ops", "team"])
         if not caller_info:
             return
@@ -1200,6 +1213,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.check_stale_time(day):
             return
 
+        update_all_exposures(STATE["highest_day"])
+
         repeated = self.check_idempotency_key(caller, "/plans", data)
         if repeated is not None:
             return self.send_json(repeated["status"], repeated["body"])
@@ -1218,13 +1233,17 @@ class Handler(BaseHTTPRequestHandler):
             for exp in exposures.values():
                 advisory = STATE["advisories"][exp.advisory_id]
                 current_version = exp.version
-                newer_releases = [
-                    r for r in STATE["releases"].values()
-                    if r.package == advisory.package and r.version > current_version
-                ]
-                newer_releases.sort(key=lambda r: r.version)
+                pkg_releases = STATE["releases_by_package"].get(advisory.package, [])
+                # Binary search for first release > current_version
+                lo, hi = 0, len(pkg_releases)
+                while lo < hi:
+                    mid = (lo + hi) // 2
+                    if pkg_releases[mid].version <= current_version:
+                        lo = mid + 1
+                    else:
+                        hi = mid
                 closing_version = None
-                for r in newer_releases:
+                for r in pkg_releases[lo:]:
                     if not advisory.contains_version(r.version):
                         closing_version = r.version
                         break
@@ -1269,6 +1288,7 @@ class Handler(BaseHTTPRequestHandler):
         return weight
 
     def handle_summary(self):
+        update_all_exposures(STATE["highest_day"])
         caller_info = self.require_token(["ops"])
         if not caller_info:
             return
