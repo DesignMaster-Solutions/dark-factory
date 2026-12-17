@@ -259,6 +259,9 @@ def load_state():
         dep.last_scan_day = d.get("last_scan_day")
         dep.criticality_history = d.get("criticality_history", [])
         dep.windows_history = d.get("windows_history", [])
+        highest_day = data.get("highest_day", 0)
+        dep.criticality = dep.get_criticality_on_day(highest_day)
+        dep.windows = dep.get_windows_on_day(highest_day)
         STATE["deployments"][did] = dep
 
     STATE["releases"] = {k: Release(r["package"], Version.parse(r["version"]), r["day"]) for k, r in data.get("releases", {}).items()}
@@ -662,6 +665,7 @@ class Handler(BaseHTTPRequestHandler):
             STATE.clear()
             STATE["teams"] = {t["team_id"]: Team(t["team_id"], t["token"]) for t in data["teams"]}
             STATE["deployments"] = {}
+            highest_day = data.get("highest_day", 0)
             for d in data["deployments"]:
                 dep = Deployment(
                     deployment_id=d["deployment_id"],
@@ -673,6 +677,8 @@ class Handler(BaseHTTPRequestHandler):
                     dep.criticality_history = data["deployment_criticality_history"][d["deployment_id"]]
                 if "windows_history" in data.get("deployment_windows_history", {}):
                     dep.windows_history = data["deployment_windows_history"][d["deployment_id"]]
+                dep.criticality = dep.get_criticality_on_day(highest_day)
+                dep.windows = dep.get_windows_on_day(highest_day)
                 STATE["deployments"][d["deployment_id"]] = dep
 
             STATE["feed_token"] = data["feed_token"]
