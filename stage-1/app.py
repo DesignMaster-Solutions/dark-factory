@@ -237,6 +237,11 @@ def save_state():
         "scanner_token": STATE["scanner_token"],
         "ops_token": STATE["ops_token"],
         "highest_day": STATE["highest_day"],
+        "idempotency_keys": {
+            caller: {k: v for k, v in keys.items()}
+            for caller, keys in STATE["idempotency_keys"].items()
+        },
+        "all_tokens_ever": list(STATE["all_tokens_ever"]),
     }
     os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
     tmp = STATE_FILE + ".tmp"
