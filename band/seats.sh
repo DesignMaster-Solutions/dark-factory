@@ -5,6 +5,7 @@
 set -eu
 W=${1:A}; L=${2:A}; ONLY=${3:-}; D=${0:A:h}; mkdir -p $W $L
 H=$(mktemp -d)  # clean HOME: the machine-wide OpenCode AGENTS.md must not leak into the seats (measured 5 Dec)
+mkdir -p $H/.config/opencode/plugin; cp $D/bash_timeout.js $H/.config/opencode/plugin/; unset XDG_CONFIG_HOME
 export NVIDIA_API_KEY=${NVIDIA_API_KEY:-$(cld vault get env:NVIDIA_API_KEY)} OPENCODE_DISABLE_CLAUDE_CODE=1
 C=$(mktemp -d)/agent_config.yaml; : > $C; chmod 600 $C
 for s in planner builder checker; do

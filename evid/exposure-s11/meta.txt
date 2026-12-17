@@ -1,0 +1,2 @@
+room 08cbee04-787c-4f0c-9a5c-297813264d52 workspace ../_ext/exposure-run11-074590/result
+: fim rc=1

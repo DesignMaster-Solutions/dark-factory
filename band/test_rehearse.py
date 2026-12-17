@@ -176,6 +176,8 @@ case $1 in -m) echo "claimed stage: 2";; *) echo "QUARTER 1 $QUARTER"; [ "$QUART
 while [ "$1" != --out ]; do shift; done
 mkdir -p "$2"
 cat > "$2/stage-1.log" <<'LOG'
+>       answer(post(fleet.ops, "/tokens", {"token": "t-2", "day": 0}),
+>       assert resp.status_code == expected, \\
 E       AssertionError: expected 200, got 422. POST /tokens -> 422 '{"error": {"code": "validation_failed", "message": "token missing"}}'
 FAILED challenges/x/test_sample.py::test_token - AssertionError: expected 200, got 422. POST /tokens -> 422 '{"error": {"me...
 1 failed, 3 passed in 1.00s
@@ -188,6 +190,9 @@ exit 1
                                 capture_output=True, text=True, timeout=5)
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn('"message": "token missing"', result.stdout)
+        # Run 11: the refusal without the request cost the Builder four guesses at the body.
+        self.assertIn('Request: answer(post(fleet.ops, "/tokens", {"token": "t-2", "day": 0}),', result.stdout)
+        self.assertNotIn("resp.status_code", result.stdout)
         self.assertTrue(result.stdout.endswith("Check exit: 1\n"), result.stdout)
 
     def test_readiness_review_checks_the_commit_before_and_after_docker(self):

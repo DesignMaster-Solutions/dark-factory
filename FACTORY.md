@@ -81,7 +81,9 @@ In the [second practice room](evid/r1165-readiness/README.md#what-changed-in-a-s
 
 ### A green sample is not a stage
 
-[Exposure run 10](evid/exposure-s10/README.md) closed in 17 minutes with two passes, and the service broke a rule in the first days of all three quarters I then played against it. The integration check now plays those quarters itself ([quarters.py](gate/quarters.py)): three per stage, a restart in the middle, the kit's audit, the move from the previous stage's export, and a ceiling on the loss relative to the specification's starting policy. A track without a simulator skips this step. The Checker can also start its own container on the final item and try rules the check does not show. The cost is a longer check and reviews that can reject work the sample accepts.
+[Exposure run 10](evid/exposure-s10/README.md) closed in 17 minutes with two passes, and the service broke a rule in the first days of all three quarters I then played against it. The integration check now plays those quarters itself ([quarters.py](gate/quarters.py)): three per stage, a restart on a different day in each, the kit's audit, the move from the previous stage's export, and a ceiling on the loss relative to the specification's starting policy. A track without a simulator skips this step. The Checker can also start its own container on the final item and try rules the check does not show. The cost is a longer check and reviews that can reject work the sample accepts.
+
+[Run 11](evid/exposure-s11/README.md) showed that a correct refusal is not enough. The Builder saw two dates that differed, not the events behind them, and moved one day back and forth until the room ran out of time. A broken quarter now comes with the requests that led to it. OpenCode's two-minute shell limit had also ended half of the checks, so a [plugin](band/bash_timeout.js) sets the limit instead of the mandate asking for it.
 
 ### Run all stages
 

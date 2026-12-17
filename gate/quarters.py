@@ -1,23 +1,27 @@
 """Play whole simulated quarters against a built stage folder with the event kit's own simulator.
 
 The shipped sample is a few percent of each suite: Exposure run 10 claimed stage 1 on it and broke a rule in the first
-days of every quarter. Each quarter here restarts the service once, repeats a request after it and ends with the
+days of every quarter. Each quarter here restarts the service once, on its own day, repeats a request after it and ends with the
 kit's audit; from stage 2 on, one quarter starts on the previous folder and moves over by export and import.
-Prints one QUARTER line each and the loss against the specification's starting policy. Exit 1 on a broken rule or
-on plans that lose too much.
+Prints one QUARTER line each and the loss against the specification's starting policy. A broken rule comes with the
+requests that led to it. Exit 1 on a broken rule or on plans that lose too much.
 usage: <kit>/.venv/bin/python quarters.py <kit> <track> <stage> <repo>
 DF_SEEDS="7 8 9" changes the quarters, DF_MAX_LOSS the accepted share of the starting policy's loss in percent.
 starting-loss.json keeps that loss per track, stage and seed (20 s each from stage 3); a missing one is worked out."""
+import ast
 import importlib
 import json
 import os
+import re
+import signal
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 
-RESTART_DAY, MOVE_DAY = 20, 30
+RESTART_DAYS, MOVE_DAY = (1, 20, 35), 30  # one at once: a service that keeps nothing on disk shows it first
 KNOWN = Path(__file__).with_name("starting-loss.json")
 
 
@@ -90,6 +94,37 @@ def starting_loss(sim, quarter, stage):
     return Baseline(quarter, SimpleNamespace(reset=lambda body: None), stage).play().loss
 
 
+def history(error, told):
+    """The requests that named the ids of the first row in the message, oldest first, and any restart. A refusal has no
+    row: then the ones that named the caller's token, and the refused one. Dates alone are not enough: in
+    Exposure run 11 the Builder moved one day back and forth for two hours without seeing the events behind it."""
+    try:
+        row = ast.literal_eval(re.search(r"\{[^{}]*\}", str(error)).group())
+    except (AttributeError, SyntaxError, ValueError):
+        row = {}
+    ids = {v for k, v in row.items() if k.endswith("_id") and isinstance(v, str)}
+    last = next((entry for entry in reversed(told) if entry[1] is not None), None)
+    if not ids and last:
+        row, ids = {}, {last[2]}
+
+    def about(item):  # of a scan, only the package in question
+        return not isinstance(item, dict) or "package" not in row or item.get("package") in (None, row["package"])
+    lines = []
+    for entry in told:
+        path, body, _ = entry
+        if body is None:
+            lines.append(f"  ({path})")
+        elif (entry is last and not row) or ids & set(re.findall(r"[\w.-]+", path + json.dumps(body))):
+            body = {k: [i for i in v if about(i)] if isinstance(v, list) else v for k, v in body.items()}
+            lines.append(f"  POST {path} {json.dumps(body)}"[:400])
+    if len(lines) > 14:
+        lines[4:-10] = [f"  ... {len(lines) - 14} more ..."]
+    if not lines:
+        return ""
+    other = f", only its package {row['package']}" if "package" in row else ""
+    return "\n".join(["", f"What the service was told about {', '.join(sorted(ids))} in this quarter{other}, in order:", *lines])
+
+
 def main():
     kit, track, stage, repo = Path(sys.argv[1]).resolve(), sys.argv[2], int(sys.argv[3]), Path(sys.argv[4]).resolve()
     tests = kit / "challenges" / track / "test"
@@ -102,22 +137,33 @@ def main():
     limit = float(os.environ.get("DF_MAX_LOSS", "75"))
     images, containers = {}, []
 
+    def ended(*_):  # a killed check skips finally, and its containers would stay
+        for name in list(containers):
+            dd.stop(name)
+        os._exit(143)
+    signal.signal(signal.SIGTERM, ended)
+
     def start(n):
-        if n not in images:
-            images[n] = dd.build_image(repo / f"stage-{n}")
         name, url, _ = dd.start_service(images[n])
         containers.append(name)
         dd.wait_healthy(url, container=name)
         return name, url
 
-    def play(seed, moved):
+    def play(seed, moved, restart, told):
         sim = importlib.import_module(f"world_{stage - moved}")
         quarter = make(sim, seed)
         name, url = start(stage - moved)
         http = sim.Http(url)
         world = sim.World(quarter, http, stage - moved)
+        send = world.send
+
+        def recorded(path, token, body, *expected):
+            told.append((path, body, token))
+            return send(path, token, body, *expected)
+        world.send = recorded
         while not world.finished():
             if moved and world.day == MOVE_DAY:
+                told.append((f"moved to stage {stage} by export and import on day {MOVE_DAY}", None, None))
                 document = http.client.get("/_test/export", timeout=10).json()
                 name, url = start(stage)
                 http = world.service = sim.Http(url)
@@ -126,7 +172,8 @@ def main():
                     raise sim.WorldError(f"import of a stage {stage - 1} export answered {answer.status_code}: "
                                          f"{answer.text[:200]}")
                 world.replay_last()
-            elif not moved and world.day == RESTART_DAY:
+            elif not moved and world.day == restart:
+                told.append((f"the service was killed and started again on day {restart}", None, None))
                 subprocess.run(["docker", "kill", name], check=True, capture_output=True)
                 subprocess.run(["docker", "start", name], check=True, capture_output=True)
                 dd.wait_healthy(url, container=name)
@@ -134,28 +181,38 @@ def main():
                 world.replay_last()
             world.step()
         sim.audit(world)
-        if moved:  # the rest of the previous stage's quarter: its rules, not this stage's loss
-            return world.result.loss, None, http.slowest
-        return world.result.loss, known.get(f"{track}/{stage}/{seed}") or starting_loss(sim, quarter, stage), http.slowest
+        return sim, quarter, world.result.loss, http.slowest
+
+    def attempt(job):
+        began, told = time.monotonic(), []
+        try:
+            return play(*job, told), time.monotonic() - began
+        except Exception as error:  # whatever a service answers is a result of the check
+            return f"{type(error).__name__}: {str(error)[:1500]}{history(error, told)}", time.monotonic() - began
 
     seeds = [int(s) for s in os.environ.get("DF_SEEDS", "1 2 3").split()]
+    jobs = [(s, 0, RESTART_DAYS[i % 3]) for i, s in enumerate(seeds)] + ([(seeds[0], 1, None)] if stage > 1 else [])
     broken, shares = 0, []
     try:
-        for seed, moved in [(s, 0) for s in seeds] + ([(seeds[0], 1)] if stage > 1 else []):
+        for n in {stage - moved for _, moved, _ in jobs} | {stage}:
+            images[n] = dd.build_image(repo / f"stage-{n}")
+        # Side by side: one quarter of run 11's service took three and a half minutes, at 45 ms an answer.
+        with ThreadPoolExecutor(len(jobs)) as pool:
+            played = list(pool.map(attempt, jobs))
+        for (seed, moved, _), (outcome, took) in zip(jobs, played):
             label = f"QUARTER {seed}" + (f" started on stage {stage - 1}" if moved else "")
-            began = time.monotonic()
-            try:
-                loss, start_loss, slowest = play(seed, moved)
-            except Exception as error:  # whatever a service answers is a result of the check
+            print(f"{label} took {took:.0f} s", file=sys.stderr)
+            if isinstance(outcome, str):
                 broken += 1
-                print(f"{label} BROKEN: {type(error).__name__}: {str(error)[:900]}", flush=True)
+                print(f"{label} BROKEN: {outcome}", flush=True)
                 continue
+            sim, quarter, loss, slowest = outcome
             note = ""
-            if start_loss:
+            if not moved:  # a moved quarter is the previous stage's: its rules, not this stage's loss
+                start_loss = known.get(f"{track}/{stage}/{seed}") or starting_loss(sim, quarter, stage)
                 shares.append(100 * loss / start_loss)
                 note = f", loss {loss} is {shares[-1]:.1f}% of the starting policy's {start_loss}"
             print(f"{label} kept every rule{note}, slowest answer {slowest:.2f} s", flush=True)
-            print(f"{label} took {time.monotonic() - began:.0f} s", file=sys.stderr)
     finally:
         for name in containers:
             dd.stop(name)

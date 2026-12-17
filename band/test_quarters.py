@@ -1,15 +1,17 @@
 """The stage gate plays whole quarters: a broken rule, a lost restart or a weak plan blocks, a good service passes."""
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLD = '''
-import os
+import os, time
 class WorldError(Exception): pass
 def make_quarter(seed): return {"seed": seed}
 class Result: loss = 0
@@ -25,17 +27,34 @@ class World:
     def __init__(self, quarter, service, stage): self.day, self.result, self.service = 0, Result(), service; self.mine = hasattr(service, "url")
     def finished(self): return self.day == 40
     def replay_last(self): print("replayed on day", self.day)
+    def send(self, path, token, body, *expected): pass
     def step(self):
-        if self.mine and os.environ.get("BREAK") == str(self.day): raise WorldError("day 5: exposures differ")
+        if self.mine and os.environ.get("HANG"): time.sleep(30)
+        if self.mine and self.day == 0:
+            self.send("/advisories", "t", {"advisory_id": "A1", "day": 0}, 201)
+            self.send("/advisories", "t", {"advisory_id": "A10", "day": 0}, 201)
+        if self.mine and self.day in (1, 3):
+            runs = [{"package": "p", "version": f"1.{self.day}.0"}, {"package": "other", "version": "9.9.9"}]
+            self.send("/deployments/d1/scans", "t", {"day": self.day, "packages": runs}, 200)
+            self.send("/deployments/d2/scans", "t", {"day": self.day, "packages": runs}, 200)
+        if self.mine and os.environ.get("REFUSE") == str(self.day):
+            self.send("/tokens", "ops", {"role": "scanner", "token": "s-2", "day": self.day}, 200)
+            self.send("/deployments/d3/scans", "s-2", {"day": self.day, "packages": [{"package": "p"}]}, 200)
+            raise WorldError("POST /deployments/d3/scans {'packages': [{'package': 'p'}]} answered 401")
+        if self.mine and os.environ.get("BREAK") == str(self.day):
+            row = {"deployment_id": "d1", "advisory_id": "A1", "package": "p"}
+            raise WorldError(f"day 5: exposures differ; listed but not open [{ {**row, 'opened_day': 3} }]; "
+                             f"open but not listed [{ {**row, 'opened_day': 1} }]")
         self.day += 1
     def play(self): self.result.loss = 200; return self.result
 def audit(world): world.result.loss = int(os.environ.get("LOSS", "100"))
 '''
 DRIVER = '''
+import os
 def build_image(path): assert (path / "Dockerfile").is_file(); return path.name
-def start_service(image): print("started", image); return image, "http://x", None
+def start_service(image): print("started", image, flush=True); return image, "http://x", None
 def wait_healthy(url, container): pass
-def stop(name): pass
+def stop(name): open(os.environ["STOPPED"], "a").write(name + "\\n")
 def remove_image(name): pass
 '''
 
@@ -55,22 +74,62 @@ class QuarterTests(unittest.TestCase):
         for n in (1, 2):
             (self.tmp / f"repo/stage-{n}/Dockerfile").write_text("FROM scratch\n")
 
+    def environ(self, **env):
+        return dict(os.environ, PATH=f"{self.tmp / 'bin'}:{os.environ['PATH']}", STOPPED=str(self.tmp / "stopped"), **env)
+
     def play(self, stage=1, track="t", **env):
         return subprocess.run([sys.executable, str(ROOT / "gate/quarters.py"), str(self.tmp), track, str(stage),
                                str(self.tmp / "repo")], capture_output=True, text=True, timeout=20,
-                              env=dict(os.environ, PATH=f"{self.tmp / 'bin'}:{os.environ['PATH']}", **env))
+                              env=self.environ(**env))
 
     def test_good_service_passes_after_a_restart(self):
         result = self.play()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(result.stdout.count("replayed on day 20"), 3)
-        self.assertEqual((self.tmp / "bin/docker.log").read_text().split("\n")[:2], ["docker kill", "docker start"])
+        # one quarter restarts at once, so a service that keeps nothing on disk shows it in its first check
+        self.assertEqual(sorted(re.findall(r"replayed on day (\d+)", result.stdout)), ["1", "20", "35"])
+        self.assertEqual(sorted((self.tmp / "bin/docker.log").read_text().split("\n")[:-1]),
+                         ["docker kill"] * 3 + ["docker start"] * 3)
+        self.assertEqual(len((self.tmp / "stopped").read_text().splitlines()), 3)
         self.assertIn("Loss: 50.0%", result.stdout)
 
     def test_broken_rule_blocks_with_the_reason_and_the_other_quarters_still_run(self):
         result = self.play(BREAK="5")
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stdout.count("BROKEN: WorldError: day 5: exposures differ"), 3)
+
+    def test_broken_rule_comes_with_what_the_service_was_told_about_that_row(self):
+        # Exposure run 11: two differing dates alone, and the Builder flipped between day and day - 1 for two hours.
+        out = self.play(BREAK="5", DF_SEEDS="1").stdout
+        told = out[out.index("What the service was told about A1, d1"):].splitlines()
+        self.assertIn("(the service was killed and started again on day 1)", told[2])
+        self.assertEqual([line.strip() for line in told[1:] if "POST" in line], [
+            'POST /advisories {"advisory_id": "A1", "day": 0}',
+            'POST /deployments/d1/scans {"day": 1, "packages": [{"package": "p", "version": "1.1.0"}]}',
+            'POST /deployments/d1/scans {"day": 3, "packages": [{"package": "p", "version": "1.3.0"}]}'])
+        self.assertNotIn("A10", out)
+        self.assertIn("'opened_day': 3", out)
+        self.assertIn("'opened_day': 1", out)
+
+    def test_refused_caller_comes_with_its_token_and_the_restart(self):
+        out = self.play(REFUSE="25", DF_SEEDS="1 2").stdout
+        told = out[out.index("What the service was told", out.index("QUARTER 2 BROKEN")):].splitlines()
+        self.assertEqual([line.strip() for line in told[1:]], [
+            "(the service was killed and started again on day 20)",
+            'POST /tokens {"role": "scanner", "token": "s-2", "day": 25}',
+            'POST /deployments/d3/scans {"day": 25, "packages": [{"package": "p"}]}'])
+
+    def test_quarters_play_side_by_side_and_a_killed_check_leaves_no_container(self):
+        # Run 11: OpenCode ended 11 of 21 checks at 120 s and 104 service containers stayed behind.
+        began = subprocess.Popen([sys.executable, str(ROOT / "gate/quarters.py"), str(self.tmp), "t", "1",
+                                  str(self.tmp / "repo")], stdout=subprocess.PIPE, text=True, env=self.environ(HANG="1"))
+        self.addCleanup(began.stdout.close)
+        stuck = threading.Timer(15, began.kill)
+        stuck.start()
+        self.addCleanup(stuck.cancel)
+        self.assertEqual([began.stdout.readline() for _ in range(3)], ["started stage-1\n"] * 3)
+        began.terminate()
+        self.assertEqual(began.wait(timeout=5), 143)
+        self.assertEqual(len((self.tmp / "stopped").read_text().splitlines()), 3)
 
     def test_plans_no_better_than_allowed_block(self):
         self.assertEqual(self.play(LOSS="160").returncode, 1)

@@ -65,6 +65,8 @@ if [ "$rc" -ne 0 ]; then
     # The HTTP reason can distinguish a bad method from an absent endpoint.
     # Retain the failure detail without advertising the kit as a workspace path.
     awk '
+      # The statement under test shows the request that was refused; run 11 guessed at it four times.
+      /^> .*"/ && !/resp\.status_code/ { sub(/^> +/, ""); print "Request: " substr($0, 1, 400) }
       /^resp = <Response \[/ { print substr($0, 1, 250) }
       # The summary line cuts the message; the E line has the whole assertion (Exposure run 3).
       /^E +[A-Za-z_.0-9]*(Error|assert)/ { sub(/^E +/, ""); print substr($0, 1, 600) }
@@ -73,7 +75,7 @@ if [ "$rc" -ne 0 ]; then
         print substr($0, 1, 250)
       }
       /^[0-9]+ failed/ { print substr($0, 1, 250) }
-    ' "$run/out/stage-$stage.log" | tail -24
+    ' "$run/out/stage-$stage.log" | tail -40
   fi
   echo "Check exit: $rc"
   exit "$rc"
