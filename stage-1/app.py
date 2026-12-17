@@ -596,6 +596,7 @@ class Handler(BaseHTTPRequestHandler):
             for d in deployments
         }
         STATE["releases"] = {}
+        STATE["releases_by_package"] = {}
         STATE["advisories"] = {}
         STATE["exposures"] = {}
         STATE["plans"] = {}
