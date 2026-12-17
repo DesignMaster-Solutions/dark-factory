@@ -221,6 +221,8 @@ def save_state():
                 "windows": d.windows,
                 "packages": {k: str(v) for k, v in d.packages.items()},
                 "last_scan_day": d.last_scan_day,
+                "criticality_history": d.criticality_history,
+                "windows_history": d.windows_history,
             }
             for did, d in STATE["deployments"].items()
         },
@@ -259,6 +261,8 @@ def load_state():
         )
         dep.packages = {k: Version.parse(v) for k, v in d.get("packages", {}).items()}
         dep.last_scan_day = d.get("last_scan_day")
+        dep.criticality_history = d.get("criticality_history", [])
+        dep.windows_history = d.get("windows_history", [])
         STATE["deployments"][did] = dep
 
     STATE["releases"] = {k: Release(r["package"], Version.parse(r["version"]), r["day"]) for k, r in data.get("releases", {}).items()}
