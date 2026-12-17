@@ -229,7 +229,7 @@ def save_state():
         "releases": {k: r.to_dict() for k, r in STATE["releases"].items()},
         "advisories": {k: a.to_dict() for k, a in STATE["advisories"].items()},
         "exposure_keys": {
-            did: {aid: {"opened_day": exp.opened_day, "fix_by": exp.fix_by} for aid, exp in exps.items()}
+            did: {aid: {"o": exp.opened_day, "f": exp.fix_by} for aid, exp in exps.items()}
             for did, exps in STATE["exposures"].items()
         },
         "feed_token": STATE["feed_token"],
@@ -245,7 +245,7 @@ def save_state():
     os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
     tmp = STATE_FILE + ".tmp"
     with open(tmp, "w") as f:
-        json.dump(data, f)
+        json.dump(data, f, separators=(",", ":"))
     os.replace(tmp, STATE_FILE)
 
 
@@ -305,8 +305,8 @@ def load_state():
             for aid, key_data in exps.items():
                 if aid in STATE["exposures"][did]:
                     exp = STATE["exposures"][did][aid]
-                    exp.opened_day = key_data["opened_day"]
-                    exp.fix_by = key_data["fix_by"]
+                    exp.opened_day = key_data.get("o", key_data.get("opened_day", 0))
+                    exp.fix_by = key_data.get("f", key_data.get("fix_by", 0))
                     exp.overdue = STATE["highest_day"] > exp.fix_by
 
     STATE["feed_token"] = data.get("feed_token", "")
