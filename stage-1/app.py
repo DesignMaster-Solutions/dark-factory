@@ -228,6 +228,10 @@ def save_state():
         },
         "releases": {k: r.to_dict() for k, r in STATE["releases"].items()},
         "advisories": {k: a.to_dict() for k, a in STATE["advisories"].items()},
+        "exposures": {
+            did: {aid: exp.to_dict() for aid, exp in exps.items()}
+            for did, exps in STATE["exposures"].items()
+        },
         "feed_token": STATE["feed_token"],
         "scanner_token": STATE["scanner_token"],
         "ops_token": STATE["ops_token"],
@@ -604,6 +608,8 @@ class Handler(BaseHTTPRequestHandler):
         STATE["idempotency_keys"] = {}
         STATE["all_tokens_ever"] = set(tokens)
 
+        if os.path.exists(STATE_FILE):
+            os.remove(STATE_FILE)
         save_state()
         return self.send_json(204, None)
 
