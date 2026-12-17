@@ -1243,15 +1243,30 @@ class Handler(BaseHTTPRequestHandler):
         upgrades = []
         used_dep_pkg = set()
 
-        open_exposures = []
+        # For each deployment/package, find the best upgrade version that closes the most total weight
+        dep_pkg_options = {}  # (dep_id, pkg) -> list of (version, total_weight_closed, [advisory_ids])
+
         for dep_id, exposures in STATE["exposures"].items():
             deployment = STATE["deployments"][dep_id]
             if not deployment.is_in_window(day):
                 continue
+
+            # Group exposures by package
+            pkg_exposures = {}
             for exp in exposures.values():
                 advisory = STATE["advisories"][exp.advisory_id]
-                current_version = exp.version
-                pkg_releases = STATE["releases_by_package"].get(advisory.package, [])
+                if advisory.package not in pkg_exposures:
+                    pkg_exposures[advisory.package] = []
+                pkg_exposures[advisory.package].append((exp, advisory))
+
+            for pkg, exp_adv_list in pkg_exposures.items():
+                current_version = None
+                # All exposures for this package should have the same current version
+                for exp, _ in exp_adv_list:
+                    current_version = exp.version
+                    break
+
+                pkg_releases = STATE["releases_by_package"].get(pkg, [])
                 # Binary search for first release > current_version
                 lo, hi = 0, len(pkg_releases)
                 while lo < hi:
@@ -1260,24 +1275,35 @@ class Handler(BaseHTTPRequestHandler):
                         lo = mid + 1
                     else:
                         hi = mid
-                closing_version = None
+
+                # For each candidate release version, compute total weight of exposures it would close
+                version_options = []
                 for r in pkg_releases[lo:]:
-                    if not advisory.contains_version(r.version):
-                        closing_version = r.version
-                        break
-                if closing_version:
-                    weight = self.compute_weight(deployment, advisory, day)
-                    open_exposures.append((weight, dep_id, exp.advisory_id, advisory.package, closing_version))
+                    closed_weight = 0
+                    closed_adv_ids = []
+                    for exp, advisory in exp_adv_list:
+                        if not advisory.contains_version(r.version):
+                            weight = self.compute_weight(deployment, advisory, day)
+                            closed_weight += weight
+                            closed_adv_ids.append(advisory.advisory_id)
+                    if closed_weight > 0:
+                        version_options.append((r.version, closed_weight, closed_adv_ids))
 
-        open_exposures.sort(key=lambda x: (-x[0], x[1], x[2]))
+                if version_options:
+                    # Pick version that maximizes closed weight; tie-break by older version
+                    version_options.sort(key=lambda x: (-x[1], x[0]))
+                    best_version, best_weight, best_adv_ids = version_options[0]
+                    dep_pkg_options[(dep_id, pkg)] = (best_version, best_weight, best_adv_ids)
 
-        for weight, dep_id, adv_id, pkg, version in open_exposures:
+        # Sort deployment/packages by best weight (highest first), then dep_id, then pkg
+        sorted_options = sorted(
+            dep_pkg_options.items(),
+            key=lambda x: (-x[1][1], x[0][0], x[0][1])
+        )
+
+        for (dep_id, pkg), (version, weight, adv_ids) in sorted_options:
             if len(upgrades) >= slots:
                 break
-            key = (dep_id, pkg)
-            if key in used_dep_pkg:
-                continue
-            used_dep_pkg.add(key)
             upgrades.append({"deployment_id": dep_id, "package": pkg, "version": str(version)})
 
         plan = Plan(day, slots, upgrades)
