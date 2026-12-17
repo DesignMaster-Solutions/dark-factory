@@ -1,0 +1,2 @@
+room 6088e90b-b0ba-415b-b598-cfbbf8b5173f workspace _ext/exposure-run14-92f6b4/result
+: fim rc=1

@@ -65,9 +65,12 @@ if [ "$rc" -ne 0 ]; then
     # The HTTP reason can distinguish a bad method from an absent endpoint.
     # Retain the failure detail without advertising the kit as a workspace path.
     awk '
-      BEGIN { q = sprintf("%c", 39); arg = "[a-z_][a-z_0-9]* = (" q "[^" q "]*" q "|-?[0-9.]+)" }
+      BEGIN { q = sprintf("%c", 39); arg = "[a-z_][a-z_0-9]* = (" q "[^" q "]*" q "|-?[0-9.]+)"; own = 1 }
+      # Only the arguments of the test itself, listed before its first source line; helpers below repeat theirs.
+      /^_{3,} / { own = 1 }
+      /^>/ { own = 0 }
       # A check repeated over several inputs names the failing one only here; run 13 fixed the wrong input for 8 h.
-      /^[a-z_][a-z_0-9]* = / {
+      own && /^[a-z_][a-z_0-9]* = / {
         s = $0; found = ""
         while (match(s, arg)) { found = found (found ? ", " : "") substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH) }
         if (found) print "Case: " substr(found, 1, 300)

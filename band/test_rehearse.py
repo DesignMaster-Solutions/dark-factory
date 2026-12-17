@@ -206,6 +206,7 @@ cat > "$2/stage-1.log" <<'LOG'
 fleet = namespace(body={'teams': [{'team_id': 't1', 'token': 'team-token-t1'}]}, ops=<Api object>)
 post = <function post.<locals>._post at 0x1>, ecosystem = 'crane', older = '1.0~rc1-1', newer = '1.0-1'
 >       assert [e["deployment_id"] for e in listed] == ["d1"]
+resp = <Response [501 Not Implemented]>, expected = 201
 E       AssertionError: assert [] == ['d1']
 FAILED challenges/x/test_sample.py::test_versions[crane-1.0~rc1-1-1.0-1] - AssertionError: assert [] == ['d1']
 1 failed, 11 passed in 1.00s
@@ -219,6 +220,7 @@ exit 1
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("Case: ecosystem = 'crane', older = '1.0~rc1-1', newer = '1.0-1'\n", result.stdout)
         self.assertNotIn("team-token", result.stdout)
+        self.assertNotIn("Case: expected", result.stdout)  # a helper's arguments, not the case
 
     def test_readiness_review_checks_the_commit_before_and_after_docker(self):
         repo = self.practice_repo()
