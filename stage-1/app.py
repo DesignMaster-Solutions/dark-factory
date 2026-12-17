@@ -132,13 +132,13 @@ class Deployment:
 
     def to_dict(self, day: int | None = None) -> dict:
         if day is None:
-            day = self.last_scan_day or 0
+            day = STATE["highest_day"]
         packages = [{"package": k, "version": str(v)} for k, v in sorted(self.packages.items())]
         return {
             "deployment_id": self.deployment_id,
             "team_id": self.team_id,
-            "criticality": self.get_criticality_on_day(day) if day is not None else self.criticality,
-            "windows": self.get_windows_on_day(day) if day is not None else self.windows,
+            "criticality": self.get_criticality_on_day(day),
+            "windows": self.get_windows_on_day(day),
             "packages": packages,
             "last_scan_day": self.last_scan_day,
         }
