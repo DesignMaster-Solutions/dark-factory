@@ -35,9 +35,9 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 
 ## What is not in this repo yet
 
-The team still needs to produce a working stage 1 in a clean container, export the full BAND session, record usage for the submitted run and film the room, handoff and result. Submissions close 21 Dec 2026, 17:00 UTC.
+Stage 1 passed our gate on 17 Dec 2026 (run 15, commit 944a532, loss 56.5% of the starting policy, ceiling 75%; [evid/exposure-s15/final_gate.txt](evid/exposure-s15/final_gate.txt)). Still open before the form goes in: the official harness on a fresh clone, the full BAND room export, and the video of the room, the handoff and the result. Submissions close 21 Dec 2026, 17:00 UTC.
 
-The PDF presentation the submission form asks for is drafted in [`presentation/dark-factory.pdf`](presentation/dark-factory.pdf) (6 slides: crew, routing, guardrails, rehearsal numbers). Its last slide is filled in with the official stages after kick-off; rebuild with the commands at the top of `presentation/build_deck.py`. The project description for the form is drafted in [`presentation/description.md`](presentation/description.md); its last paragraph is filled in from the submitted run.
+The PDF the form asks for is [`presentation/dark-factory.pdf`](presentation/dark-factory.pdf). The last slide has the 17 Dec stage, the bad result from run 10, and the token cost of the passing room. The room video is not filmed. Rebuild with the commands at the top of `presentation/build_deck.py`. The form text is [`presentation/description.md`](presentation/description.md), with the same numbers.
 
 ## License
 

@@ -1,5 +1,5 @@
 # Builds presentation/dark-factory.pptx; PDF: soffice --headless --convert-to pdf --outdir presentation presentation/dark-factory.pptx
-# Run: uv run --no-project --with python-pptx python3 presentation/build_deck.py
+# Run: uv run --no-project --with python-pptx python3 presentation/build_deck.py presentation/logo.png
 import sys
 from pathlib import Path
 from pptx import Presentation
@@ -12,8 +12,8 @@ LOGO = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 OUT = Path(__file__).with_name("dark-factory.pptx")
 
 SLIDES = [
-    ("Dark Factory", "Three coding-agent seats in one BAND room. A person posts a job; the seats plan, build and check it. "
-     "The person reads the verdicts and does not steer the steps in between.",
+    ("Dark Factory", "A person who hands a job to coding agents and walks away cannot tell a green sample from a service that breaks the rules. "
+     "Three seats plan, build and check it; the person reads the verdicts and does not steer the steps in between.",
      ["Team: Design Master Solutions LLC",
       "Repo: github.com/DesignMaster-Solutions/dark-factory (MIT)",
       "Mandates are generic: no endpoint, field or error code of the task"]),
@@ -40,11 +40,11 @@ SLIDES = [
       "6 Dec: first live BAND room closed in 48 s, Planner -> Builder -> Checker PASSED twice",
       "9 Dec: 4 fresh rooms, each on its own Docker daemon: 2 of the first 3 closed; the stall was traced "
       "and fixed, and the 4th room closed with both gates green",
-      "Seat model: poolside/laguna-xs-2.1 (3B active per token) through the NVIDIA API Catalog, run by OpenCode"]),
-    ("Official task", "Filled in after kick-off on 14 Dec 2026.",
-     ["Stages passed: to be measured on the official tests",
-      "Room export and recording: in the repo and in the video",
-      "Service: builds and starts from a clean container (gate/offline.sh)"]),
+      "Planner: poolside/laguna-xs-2.1. Builder and Checker: nvidia/nemotron-3-ultra, NVIDIA API Catalog free endpoint, OpenCode"]),
+    ("Official task", "Measured 17 Dec 2026 on the Exposure track. The room video is not filmed yet.",
+     ["Stage 1 passed in 3 h 31 min (run 15, commit 944a532): loss 56.5% of the starting policy, ceiling 75%, check exit 0. Stage 2 did not pass.",
+      "Bad result caught: run 10 was green on the sample in 17 min, then broke a rule in all 3 quarters (an exposure opened a day late). The check now plays the quarters and refuses that.",
+      "Cost of the passing room: 1,522,653 input and 127,768 output tokens (20 events), NVIDIA API Catalog free endpoint, US$0 in model charges."]),
 ]
 
 
