@@ -53,6 +53,9 @@ mkdir -p "$repo/../checks"
 run=$(mktemp -d "$repo/../checks/s$stage-XXXXXX")
 cd "$kit"
 rc=0
+# Leftovers of killed checks can exhaust the Docker networks this machine shares (run 15).
+sweep="$(dirname "${DF_QUARTERS:-.}")/sweep.py"
+[ ! -f "$sweep" ] || env -u DOCKER_HOST python3 -I "$sweep" || :
 env -u DOCKER_HOST .venv/bin/python -m harness run --track "$track" --repo "$repo" \
   --stage "$stage" --mode isolated --out "$run/out" >"$run/check.log" 2>&1 || rc=$?
 check_revision
@@ -86,6 +89,9 @@ if [ "$rc" -ne 0 ]; then
       }
       /^[0-9]+ failed/ { print substr($0, 1, 250) }
     ' "$run/out/stage-$stage.log" | tail -40
+  elif grep -q "^harness could not complete:" "$run/check.log"; then
+    grep -m1 "^harness could not complete:" "$run/check.log" | cut -c1-400
+    echo "The check could not start the service, which is not a fault in the service. Run the check again; report the line above if it repeats."
   fi
   echo "Check exit: $rc"
   exit "$rc"

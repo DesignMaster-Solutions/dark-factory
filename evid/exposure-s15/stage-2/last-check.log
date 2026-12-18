@@ -1,0 +1,7 @@
+harness could not complete: could not create network df-run-b40b8a8184354226988afb87fb88e80a: Error response from daemon: all predefined address pools have been fully subnetted
+
+building _ext/exposure-run15-568d5f/result/stage-2 ...
+highest contiguous stage: 0
+claimed stage: none (a suite passed under 50% of its checks)
+report: _ext/exposure-run15-568d5f/checks/s2-avSPR5/out/report.json
+NOTE: this run only includes a portion of the full tests that are applied before judging; this is meant to provide directional feedback, and ultimately you may not pass the stage with the full set of tests.

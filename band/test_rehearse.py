@@ -222,6 +222,21 @@ exit 1
         self.assertNotIn("team-token", result.stdout)
         self.assertNotIn("Case: expected", result.stdout)  # a helper's arguments, not the case
 
+    def test_stage_gate_relays_why_the_harness_could_not_start(self):
+        # Exposure run 15, stage 2: Docker had no network left and the room saw only "Check exit: 3".
+        repo = self.practice_repo()
+        self.write_script(".venv/bin/python", """
+echo "harness could not complete: could not create network df-run-1: all predefined address pools have been fully subnetted"
+echo "claimed stage: none"
+exit 3
+""")
+        result = subprocess.run(["sh", str(repo / "check.sh"), "1"], cwd=self.root,
+                                env=dict(os.environ, DF_TRACK="toy", DF_KIT=str(self.root)),
+                                capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 3, result.stdout)
+        self.assertIn("harness could not complete: could not create network", result.stdout)
+        self.assertIn("not a fault in the service", result.stdout)
+
     def test_readiness_review_checks_the_commit_before_and_after_docker(self):
         repo = self.practice_repo()
         (repo / "stage-1/Dockerfile").write_text("FROM scratch\n")
