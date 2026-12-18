@@ -1,0 +1,1 @@
+data=MessageSentResponse(id='29d9d8a0-1dbf-4818-9a84-1a2ece785905', recipients=[MessageSentResponseRecipientsItem(handle='info8/df-planner', id='e25d790b-585e-4ed5-b6cc-e84c19b9bfeb', name='DF Planner')], success=True)

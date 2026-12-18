@@ -1,0 +1,3 @@
+builder {'id': '92a83ea7-70e1-401f-bf16-b60a2a66d227', 'name': 'DF Builder', 'status': 'removed'}
+checker {'id': '1cab6206-fdc7-4ef7-8764-f70caa26dcf1', 'name': 'DF Checker', 'status': 'removed'}
+planner {'id': 'e25d790b-585e-4ed5-b6cc-e84c19b9bfeb', 'name': 'DF Planner', 'status': 'removed'}
