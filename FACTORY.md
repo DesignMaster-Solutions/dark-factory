@@ -91,6 +91,8 @@ In the [second practice room](evid/r1165-readiness/README.md#what-changed-in-a-s
 
 [Run 15](evid/exposure-s15/README.md) passed stage 1 in 3 h 31 min at 56.5% of the starting policy's loss, after the check refused a deployment reported differently from its scans and a service too slow to finish a quarter. Its stage 2 then lost two and a half hours because checks killed mid-run had left Docker networks behind on a machine that shares Docker with other projects. The check now removes its own old leftovers first and says when it could not start.
 
+[Run 16](evid/exposure-s16/README.md) passed stage 1 in the room and was refused by the final gate on the same commit: a busier machine pushed its quarters past 450 seconds, a limit that exists only to fit a seat's command. The final gate now gives quarters 1,200 seconds.
+
 ### Run all stages
 
 ~~~sh

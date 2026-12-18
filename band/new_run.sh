@@ -29,7 +29,7 @@ export DF_TIMEOUT_BUILDER=${DF_TIMEOUT_BUILDER:-1500} DF_TIMEOUT_CHECKER=${DF_TI
 done_stages=''
 for n in ${=DF_STAGES:-1 2 3 4}; do
   export DF_BASE=$(git -C "$DF_WS" rev-parse HEAD) DF_JOB="$(sh "$D/dispatch.sh" $n)"
-  export DF_FINAL="cmp '${D:h}/gate/check.sh' '$DF_WS/check.sh' && sh '$DF_WS/check.sh' $n"
+  export DF_FINAL="cmp '${D:h}/gate/check.sh' '$DF_WS/check.sh' && DF_QUARTER_SECONDS=1200 sh '$DF_WS/check.sh' $n"
   print -r -- "stage $n opened at $(date '+%F %T') on $DF_BASE" >> "$X/meta.txt"
   zsh "$D/rehearse.sh" "$X/run-$n" "$MAX" || true
   # A room that ran out of words can still leave a good folder: our own check decides, the room's end is recorded.

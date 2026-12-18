@@ -1,0 +1,7 @@
+Checking revision: dd08d345b6a57abbfe2dfb3d59a7242aa5f0f9eb
+highest contiguous stage: 1
+claimed stage: 1 on the shipped checks
+QUARTER 1 BROKEN: too slow: stopped on day 84 of 90 after 451 s, with every rule kept until then. Its first 10 days took 67.4 s and the last 10 50.2 s. An answer must not cost more the more the service knows: look at what each request reads, writes to disk and prints again.
+QUARTER 2 BROKEN: too slow: stopped on day 86 of 90 after 452 s, with every rule kept until then. Its first 10 days took 64.9 s and the last 10 48.2 s. An answer must not cost more the more the service knows: look at what each request reads, writes to disk and prints again.
+QUARTER 3 BROKEN: too slow: stopped on day 86 of 90 after 454 s, with every rule kept until then. Its first 10 days took 62.4 s and the last 10 48.4 s. An answer must not cost more the more the service knows: look at what each request reads, writes to disk and prints again.
+Check exit: 1

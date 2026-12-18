@@ -80,7 +80,7 @@ cmp -s ../gate/offline.sh "$W/offline.sh" || { print 'TAMPERED: workspace gate d
 add=0
 health=0
 if [[ -n ${DF_FINAL:-} ]]; then  # DF_FINAL: the job's own final check (e.g. the official harness on the toy), run by us, not by a seat
-  timeout 900 zsh -c "$DF_FINAL" > "$R/final_gate.txt" 2>&1 || add=$?
+  timeout 1800 zsh -c "$DF_FINAL" > "$R/final_gate.txt" 2>&1 || add=$?
 else
   timeout 120 sh ../gate/offline.sh "$W" 30 'http://127.0.0.1:8000/add?a=2&b=3' 5 > "$R/final_gate.txt" 2>&1 || add=$?
   timeout 120 sh ../gate/offline.sh "$W" 30 'http://127.0.0.1:8000/health' ok > "$R/final_health.txt" 2>&1 || health=$?

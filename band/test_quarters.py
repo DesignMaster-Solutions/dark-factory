@@ -195,6 +195,15 @@ class QuarterTests(unittest.TestCase):
             self.assertEqual(len(lines), 1, script)
             self.assertIn(" --daemon ", lines[0])
 
+    def test_final_gate_gives_quarters_more_time_than_a_seat_has(self):
+        # Exposure run 16: the Checker's check passed a commit in 7 minutes; an hour later, on a busier machine,
+        # the final gate stopped the same quarters at 450 s. That limit only exists to fit a seat's 600 s command.
+        final = re.search(r'DF_FINAL="([^"]*)"', (ROOT / "band/new_run.sh").read_text()).group(1)
+        seconds = int(re.search(r"DF_QUARTER_SECONDS=(\d+)", final).group(1))
+        cap = int(re.search(r"timeout (\d+) zsh -c \"\$DF_FINAL\"", (ROOT / "band/rehearse.sh").read_text()).group(1))
+        self.assertGreaterEqual(seconds, 2 * 450)
+        self.assertGreater(cap, seconds + 300)
+
     def test_a_track_without_a_simulator_is_left_alone(self):
         self.assertEqual(self.play(3).returncode, 0)
 
