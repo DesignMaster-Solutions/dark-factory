@@ -5,3 +5,6 @@ agent_config.yaml
 .DS_Store
 __pycache__/
 *.bak
+opencode.json
+offline.sh
+check.sh
