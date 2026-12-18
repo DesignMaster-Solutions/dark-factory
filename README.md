@@ -4,7 +4,7 @@ A maintainer who hands off a build should be able to leave the room. In the firs
 
 DesignMaster Solutions, Exposure track, [Dark Factory Hackathon](https://starfieldlabs.ai/ai-hackathons/dark-factory-hackathon) (Starfield Labs and BAND, 14-21 Dec 2026).
 
-**Not ready for submission.** The stage 1 the gate passed is in this repo as `stage-1/`, revision `944a532`, same blobs, and `git log -- stage-1` is DF Builder plus the scaffold commit. A fresh clone on 18 Dec 2026 fails the official offline check on one line: `room.json` is missing ([evid/r1217-clone-check](evid/r1217-clone-check/README.md)). The [14 Dec check](evid/r1154-official-check/README.md) is the earlier run, when `stage-1/` was absent. The room video is not filmed.
+**Not ready for submission.** The stage 1 the gate passed is in this repo as `stage-1/`, revision `944a532`, same blobs, and `git log -- stage-1` is DF Builder plus the scaffold commit. `room.json` is the full Band download of that run's room `a2e0a9c9`, taken 18 Dec 2026 from the console as `scope: full` ([evid/r1221-room](evid/r1221-room/README.md)). The [earlier clone check](evid/r1217-clone-check/README.md) failed only because that file was missing. The room video is not filmed.
 
 ## Account
 
@@ -26,7 +26,7 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 - [`evid/r1073-check-on-handoff/README.md`](evid/r1073-check-on-handoff/README.md) — the job's check is appended to the @Builder line even when the Planner stated it above; a real BAND room then closed with both trusted gates green (closed/add/health/integrity rc=0).
 - [`evid/r1071-dind/README.md`](evid/r1071-dind/README.md) — each rehearsal now runs on its own Docker daemon; seats and gates no longer reach the shared host daemon by default (tests red/green and a real gate run inside it).
 - [`evid/r1059-gate-proof/README.md`](evid/r1059-gate-proof/README.md) — missing gate evidence now blocks completion; regression tests and an archived Checker reply verify the closing report.
-- [`evid/r1110-desktop/README.md`](evid/r1110-desktop/README.md) — Band Desktop 0.6.3 installed, account signed in, OpenCode selected, and the three existing seats saved as the team Dark Factory. The room export is still not done.
+- [`evid/r1110-desktop/README.md`](evid/r1110-desktop/README.md) — Band Desktop 0.6.3 installed, account signed in, OpenCode selected, and the three existing seats saved as the team Dark Factory. The room export of the passing run is now `room.json`.
 
 - `FACTORY.md` — the crew, who talks to whom, one flow, and what breaks if the room is removed.
 - [`evid/r1058-live/README.md`](evid/r1058-live/README.md) — corrected rehearsal exit status, isolated runner tests and live evidence; preparation only, with submission blockers stated.
@@ -35,7 +35,7 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 
 ## What is not in this repo yet
 
-Stage 1 passed our gate on 17 Dec 2026 (run 15, commit 944a532, loss 56.5% of the starting policy, ceiling 75%; [evid/exposure-s15/final_gate.txt](evid/exposure-s15/final_gate.txt)). That tree is `stage-1/` here, with the band's commits, not a copy made afterwards. A fresh clone on 18 Dec 2026 (`python -m harness check --track exposure`, kit `eaa253c`) reports one problem: `room.json`. Still open before the form: the full BAND room download, and the video of the room, the handoff and the result. Band's daemon was not running, so the download was not taken. Submissions close 21 Dec 2026, 17:00 UTC.
+Stage 1 passed our gate on 17 Dec 2026 (run 15, commit 944a532, loss 56.5% of the starting policy, ceiling 75%; [evid/exposure-s15/final_gate.txt](evid/exposure-s15/final_gate.txt)). That tree is `stage-1/` here, with the band's commits, not a copy made afterwards. `room.json` is the unchanged full download of room `a2e0a9c9` (498 messages, first 17 Dec 18:09 UTC, last 21:39 UTC). Still open before the form: the video of the room, the handoff and the result. Submissions close 21 Dec 2026, 17:00 UTC.
 
 The PDF the form asks for is [`presentation/dark-factory.pdf`](presentation/dark-factory.pdf). The last slide has the 17 Dec stage, the bad result from run 10, and the token cost of the passing room. The room video is not filmed. Rebuild with the commands at the top of `presentation/build_deck.py`. The form text is [`presentation/description.md`](presentation/description.md), with the same numbers.
 
