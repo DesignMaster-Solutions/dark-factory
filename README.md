@@ -4,7 +4,7 @@ A maintainer who hands off a build should be able to leave the room. In the firs
 
 DesignMaster Solutions, Exposure track, [Dark Factory Hackathon](https://starfieldlabs.ai/ai-hackathons/dark-factory-hackathon) (Starfield Labs and BAND, 14-21 Dec 2026).
 
-**Not ready for submission.** The [first practice run](evid/official-s1/README.md) failed to start the service. The official [offline check](evid/r1154-official-check/README.md) flags the missing `stage-1/` and `room.json`. The [factory report](FACTORY.md#what-the-first-practice-run-cost) includes measured usage by seat. The submitted run requires a fresh room and result repository.
+**Not ready for submission.** The stage 1 the gate passed is in this repo as `stage-1/`, revision `944a532`, same blobs, and `git log -- stage-1` is DF Builder plus the scaffold commit. A fresh clone on 18 Dec 2026 fails the official offline check on one line: `room.json` is missing ([evid/r1217-clone-check](evid/r1217-clone-check/README.md)). The [14 Dec check](evid/r1154-official-check/README.md) is the earlier run, when `stage-1/` was absent. The room video is not filmed.
 
 ## Account
 
@@ -35,7 +35,7 @@ Free BAND account, created 4 Dec 2026, signed in with Google as Alan De Bortolo 
 
 ## What is not in this repo yet
 
-Stage 1 passed our gate on 17 Dec 2026 (run 15, commit 944a532, loss 56.5% of the starting policy, ceiling 75%; [evid/exposure-s15/final_gate.txt](evid/exposure-s15/final_gate.txt)). Still open before the form goes in: the official harness on a fresh clone, the full BAND room export, and the video of the room, the handoff and the result. Submissions close 21 Dec 2026, 17:00 UTC.
+Stage 1 passed our gate on 17 Dec 2026 (run 15, commit 944a532, loss 56.5% of the starting policy, ceiling 75%; [evid/exposure-s15/final_gate.txt](evid/exposure-s15/final_gate.txt)). That tree is `stage-1/` here, with the band's commits, not a copy made afterwards. A fresh clone on 18 Dec 2026 (`python -m harness check --track exposure`, kit `eaa253c`) reports one problem: `room.json`. Still open before the form: the full BAND room download, and the video of the room, the handoff and the result. Band's daemon was not running, so the download was not taken. Submissions close 21 Dec 2026, 17:00 UTC.
 
 The PDF the form asks for is [`presentation/dark-factory.pdf`](presentation/dark-factory.pdf). The last slide has the 17 Dec stage, the bad result from run 10, and the token cost of the passing room. The room video is not filmed. Rebuild with the commands at the top of `presentation/build_deck.py`. The form text is [`presentation/description.md`](presentation/description.md), with the same numbers.
 
