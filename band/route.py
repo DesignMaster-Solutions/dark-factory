@@ -508,6 +508,16 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
                     + self._current_commit())
             await turn.tools.send_message(await self._for_review(room_id, turn.tools, note),
                                           mentions=[{"id": self._ids["checker"]}])
+        elif self._seat == "planner":
+            # Exposure run 20, stage 2: the Planner timed out on the final PASSED and nobody closed; the room sat idle
+            # for 4 h. The next item or the close comes from the verdicts, as for a Planner turn that names no seat.
+            try:
+                report = closing_report((await self._whole_room(turn.tools, room_id))["data"], self._ids)
+            except Exception:  # an unreadable room keeps the stock notice; the room cap still ends it
+                log.exception("planner timeout: room unreadable")
+                report = None
+            if report:
+                await turn.tools.send_message(report[0], mentions=[{"id": report[1]}])
 
     def _current_commit(self) -> str:
         # Room 553573ac: a stopped turn posted no revision, so every review asked for it again.
@@ -878,8 +888,14 @@ if __name__ == "__main__":  # self-check with the replies seen in the room on 5 
     asyncio.run(chk._report_timeout("r", tturn))
     assert told[0] == "stock" and told[1] == (TIMEOUT_NOTE, [{"id": ids["planner"]}]), told
     assert verdict(TIMEOUT_NOTE) is None  # so closing_report answers it with VERDICT_ASK
+    # Exposure run 20, stage 2: the Planner timed out on the final PASSED and the room sat idle for 4 h.
+    told.clear()
+    ptools = type("X", (), {"send_message": staticmethod(lambda c, mentions=None: asyncio.sleep(0, told.append((c, mentions)))),
+                            "fetch_room_context": staticmethod(lambda **k: asyncio.sleep(0, {"data": svc}))})()
+    asyncio.run(RoutingOpencodeAdapter._report_timeout(nud, "r", type("T", (), {"tools": ptools})()))
+    assert told[0] == "stock" and told[1][0].startswith("Job closed. Checker verdicts") and told[1][1] == [{"id": "person"}], told
     told.clear(); asyncio.run(RoutingOpencodeAdapter._report_timeout(nud, "r", tturn))
-    assert told == ["stock"], told  # a Planner timeout keeps the stock notice only
+    assert told == ["stock"], told  # nothing to report: the stock notice only
     told.clear()
     builder = RoutingOpencodeAdapter.__new__(RoutingOpencodeAdapter)
     builder._seat, builder._ids, builder.config = "builder", ids, chk.config
