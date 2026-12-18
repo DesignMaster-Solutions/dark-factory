@@ -80,6 +80,12 @@ if [ "$rc" -ne 0 ]; then
       }
       # The statement under test shows the request that was refused; run 11 guessed at it four times.
       /^> .*"/ && !/resp\.status_code/ { sub(/^> +/, ""); print "Request: " substr($0, 1, 400) }
+      # A call made below the test (a helper, the harness) is shown only in its own frame; run 17 tuned
+      # serialization for 4 h while the reset hung and the room saw only the timeout.
+      frame { frame = 0; s = $0; sub(/^ +/, "", s)
+              if (s == "???") line = "In: " at; else if (s ~ /\("\//) line = "Request: " substr(s, 1, 400); else line = ""
+              if (line != "" && !seen[line]++) print line }
+      /^[^ >E].*\.py:[0-9]+: in [A-Za-z_]/ && !/site-packages|\/lib\/python/ { at = $0; sub(/^.*\//, "", at); frame = 1 }
       /^resp = <Response \[/ { print substr($0, 1, 250) }
       # The summary line cuts the message; the E line has the whole assertion (Exposure run 3).
       /^E +[A-Za-z_.0-9]*(Error|assert)/ { sub(/^E +/, ""); print substr($0, 1, 600) }

@@ -222,6 +222,42 @@ exit 1
         self.assertNotIn("team-token", result.stdout)
         self.assertNotIn("Case: expected", result.stdout)  # a helper's arguments, not the case
 
+    def test_stage_gate_names_the_call_that_timed_out(self):
+        # Exposure run 17, stage 1: the reset hung and the room saw only "httpx.ReadTimeout".
+        # The Builder tuned serialization for four hours.
+        repo = self.practice_repo()
+        self.write_script(".venv/bin/python", """
+while [ "$1" != --out ]; do shift; done
+mkdir -p "$2"
+cat > "$2/stage-1.log" <<'LOG'
+>       refused = reset(body, raw=True)
+challenges/x/conftest.py:67:
+/kit/harness/plugin.py:179: in _reset
+    ???
+/usr/local/lib/python3.12/site-packages/httpx/_api.py:304: in post
+    return request(
+challenges/x/world_1.py:441: in __init__
+    service.reset(reset)
+challenges/x/world_1.py:365: in reset
+    resp = self.client.post("/_test/reset", json=body, timeout=10)
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1144: in post
+    return self.request(
+E           httpx.ReadTimeout: timed out
+FAILED challenges/x/test_sample.py::test_a_quarter - httpx.ReadTimeout: timed out
+ERROR challenges/x/test_sample.py::test_a_scan - httpx.ReadTimeout: timed out
+LOG
+echo "claimed stage: none"
+exit 1
+""")
+        result = subprocess.run(["sh", str(repo / "check.sh"), "1"], cwd=self.root,
+                                env=dict(os.environ, DF_TRACK="toy", DF_KIT=str(self.root)),
+                                capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('Request: resp = self.client.post("/_test/reset", json=body, timeout=10)\n', result.stdout)
+        self.assertIn("In: plugin.py:179: in _reset\n", result.stdout)
+        self.assertNotIn("site-packages", result.stdout)
+        self.assertNotIn("__init__", result.stdout)
+
     def test_stage_gate_relays_why_the_harness_could_not_start(self):
         # Exposure run 15, stage 2: Docker had no network left and the room saw only "Check exit: 3".
         repo = self.practice_repo()
