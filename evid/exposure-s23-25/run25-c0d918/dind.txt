@@ -1,0 +1,4 @@
+b8f6f8019d0cddc63571233db26fb1969ed9c657ab833e42fd91ee61d02c2c77
+docker tcp://127.0.0.1:62661 (df-dind-90130)
+create try 1 rc=1 at 11:24:08
+create try 2 rc=124 at 11:26:08
