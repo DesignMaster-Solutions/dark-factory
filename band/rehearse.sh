@@ -46,7 +46,11 @@ up=1
 for i in {1..90}; do docker info > /dev/null 2>&1 && { up=0; break; }; sleep 1; done
 (( up == 0 )) || { print -r -- "dedicated Docker daemon $DIND never answered at $DOCKER_HOST" >> "$R/dind.txt"; exit 1; }
 print -r -- "docker $DOCKER_HOST ($DIND)" >> "$R/dind.txt"
-timeout 60 uv run python new_room.py > "$R/create.txt" 2>&1
+# Exposure runs 23 and 24 (19 Dec): app.band.ai answered 502 / hung on room creation and both runs ended in 4 min.
+for try in 1 2 3; do
+  timeout 60 uv run python new_room.py > "$R/create.txt" 2>&1 && break
+  print -r -- "create try $try rc=$? at $(date +%T)" >> "$R/dind.txt"; sleep 60
+done
 ROOM=$(awk '/^room /{print $2}' "$R/create.txt")
 [[ -n "$ROOM" ]]
 W=${DF_WS:-$(mktemp -d)}  # DF_WS: an existing job folder (toy practice, R1155)
