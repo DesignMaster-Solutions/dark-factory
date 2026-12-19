@@ -1,0 +1,9 @@
+Checking revision: aa6c015804b46696954662b58bacb2ea780fec4a
+highest contiguous stage: 1
+claimed stage: 1 on the shipped checks
+QUARTER 1 kept every rule, loss 71929400 is 100.0% of the starting policy's 71929400, slowest answer 0.29 s
+QUARTER 2 kept every rule, loss 71666129 is 100.0% of the starting policy's 71666129, slowest answer 0.27 s
+QUARTER 3 kept every rule, loss 79355806 is 100.0% of the starting policy's 79355806, slowest answer 0.29 s
+Loss: 100.0% of the starting policy's on average, lower is better, at most 75% is accepted
+BLOCKED: every rule held, and the plans still lose too much. Plan better than the starting policy.
+Check exit: 1

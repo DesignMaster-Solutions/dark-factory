@@ -1,0 +1,6 @@
+2026-12-19 13:05:27 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.error room=f9056251-f82b-4c8a-98fb-c851a1d19dde session=ses_d713b50beffe466nq6OJ3zsQVy error=APIError
+2026-12-19 13:05:27 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=f9056251-f82b-4c8a-98fb-c851a1d19dde (text=75 chars, error=True, replied=False)
+2026-12-19 13:06:06 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.error room=f9056251-f82b-4c8a-98fb-c851a1d19dde session=ses_d713b50beffe466nq6OJ3zsQVy error=APIError
+2026-12-19 13:06:06 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=f9056251-f82b-4c8a-98fb-c851a1d19dde (text=75 chars, error=True, replied=False)
+2026-12-19 13:07:01 [INFO] band.adapters.opencode.adapter: OpenCode turn: session.error room=f9056251-f82b-4c8a-98fb-c851a1d19dde session=ses_d713b50beffe466nq6OJ3zsQVy error=APIError
+2026-12-19 13:07:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=f9056251-f82b-4c8a-98fb-c851a1d19dde (text=75 chars, error=True, replied=False)

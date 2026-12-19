@@ -729,6 +729,29 @@ class StartupTests(unittest.TestCase):
                 asyncio.run(adapter._report_tool_result(SimpleNamespace(turn=turn, tools=tools), "bash", ran, "0"))
         adapter._abort_turn.assert_awaited_once()
 
+    def test_model_api_error_replays_the_turn_instead_of_posting(self):
+        # Exposure run 26: the seat model answered APIError three times in 2 min; each empty Checker turn posted
+        # "No explicit review verdict" and two asks ended the job. An outage is not a verdict: wait and replay.
+        adapter = route.RoutingOpencodeAdapter.__new__(route.RoutingOpencodeAdapter)
+        adapter._seat, adapter._ids = "checker", IDS
+        adapter.config = SimpleNamespace(fallback_send_agent_text=True, directory=str(self.root))
+        adapter.on_message = AsyncMock()
+        msg = SimpleNamespace(sender_id="b", content="review")
+        tools = SimpleNamespace(turn=SimpleNamespace(replied=False), send_message=AsyncMock(), send_event=AsyncMock(),
+                                send_failure=AsyncMock())
+        adapter._calls = {"room": (msg, tools, (), {})}
+        turn = SimpleNamespace(text_parts={}, pending_mentions=[], tools=tools, last_error_message="APIError")
+
+        async def replay():
+            await adapter._deliver_fallback_text("room", turn)
+            await adapter._api_retry_task
+
+        with patch.dict(route.os.environ, DF_JOB=self.dispatch), patch.object(route, "API_WAIT", 0):
+            asyncio.run(replay())
+        tools.send_message.assert_not_awaited()
+        tools.send_failure.assert_not_awaited()
+        adapter.on_message.assert_awaited_once_with(msg, tools, room_id="room")
+
     def test_dirty_checkout_goes_back_to_builder_without_a_git_read(self):
         # Exposure run 9 (1ce7b13d): Builder timed out with an uncommitted edit. The gate blocked before printing a
         # revision and Checker never ran git rev-parse HEAD, so three reviews read as "no verdict" and ended the job.

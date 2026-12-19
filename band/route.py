@@ -246,7 +246,10 @@ DENIED_NOTE = ("My build turn stopped after repeated denied commands; no success
 # Exposure run 8 (8c6426f7): Checker reran the failing job check 12+ times a turn without replying, three timeouts.
 # Exposure run 21: an 8 min stage-2 check fit twice in a 20 min turn, so 3 never came; one failure on HEAD decides.
 RERUN_LIMIT = 1
-TIMEOUT_NOTE = "No verdict yet: my turn hit its time limit before the check finished. @Planner"
+# Exposure run 26: three APIError turns in 2 min posted "no verdict" twice and ended the job. A model outage
+# posts nothing; the same turn is replayed every API_WAIT s, API_RETRIES times in a row (about 1 h).
+API_WAIT, API_RETRIES = 120, 30
+TIMEOUT_NOTE ="No verdict yet: my turn hit its time limit before the check finished. @Planner"
 TAMPER_NOTE = "No verdict counts: offline.sh, the judge, was changed during my turn and was restored from the repo. @Planner"
 GATE = Path(__file__).resolve().parent.parent / "gate" / "offline.sh"
 UNCLEAR_NOTE = "No explicit review verdict. Request a clear decision from Checker. @Planner"
@@ -530,9 +533,30 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             head = ""  # the note still goes to review, without a revision
         return f"\nCurrent commit: {head}" if re.fullmatch("[a-f0-9]{40}", head) else ""
 
+    async def _after_api_error(self, room_id: str):
+        await asyncio.sleep(API_WAIT)
+        msg, tools, a, k = self._calls[room_id]
+        for _ in range(60):  # the failed turn may still be closing
+            try:
+                return await self.on_message(msg, tools, *a, room_id=room_id, **k)
+            except InputNotAccepted:
+                await asyncio.sleep(1)
+        log.warning("api retry gave up room=%s: the room still had an active turn after 60 s", room_id)
+
     async def _deliver_fallback_text(self, room_id, turn):
         if self._seat == "builder" and getattr(turn, "denied", 0) >= DENY_LIMIT and not turn.tools.turn.replied:
-            turn.text_parts = {"denied": DENIED_NOTE + self._current_commit()}
+            turn.text_parts = {"denied": DENIED_NOTE + self._current_commit()}  # an abort, not an outage: never replayed
+        retries = self.__dict__.setdefault("_api_retries", {})
+        empty = not turn.tools.turn.replied and not any(p.strip() for p in turn.text_parts.values())
+        if getattr(turn, "last_error_message", None) and empty and not getattr(turn, "review_outputs", None):
+            if room_id in self._calls and retries.get(room_id, 0) < API_RETRIES:
+                retries[room_id] = retries.get(room_id, 0) + 1
+                log.warning("%s turn failed on the model API (%s); replay %d in %d s", self._seat,
+                            turn.last_error_message, retries[room_id], API_WAIT)
+                self._api_retry_task = asyncio.create_task(self._after_api_error(room_id))  # kept: see _nudge_task
+                return
+        else:
+            retries.pop(room_id, None)
         if self._seat == "planner" and getattr(self, "_mute", 0) and not turn.tools.turn.replied:
             self._mute -= 1  # R1043: DF_MUTE_PLANNER=N drops the first N Planner texts, to see the nudge in a live room
             turn.text_parts = {}
