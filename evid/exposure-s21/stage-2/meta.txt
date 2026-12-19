@@ -1,0 +1,2 @@
+room fde255c8-9002-41e7-8a86-b0fe200bb17b workspace /Users/alandebortolo/Dev/DesignMaster-USA/Hackathons/_ext/exposure-run21-c50cf3/result
+: fim rc=1

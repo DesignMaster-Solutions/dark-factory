@@ -244,7 +244,8 @@ DENY_LIMIT = 5  # room 4fd22924: at 3, every turn ended on its opening `find` be
 DENIED_NOTE = ("My build turn stopped after repeated denied commands; no success is claimed. Run the current item's "
                "check on the workspace as it stands and report PASSED or BLOCKED with the output. @Checker")
 # Exposure run 8 (8c6426f7): Checker reran the failing job check 12+ times a turn without replying, three timeouts.
-RERUN_LIMIT = 3
+# Exposure run 21: an 8 min stage-2 check fit twice in a 20 min turn, so 3 never came; one failure on HEAD decides.
+RERUN_LIMIT = 1
 TIMEOUT_NOTE = "No verdict yet: my turn hit its time limit before the check finished. @Planner"
 TAMPER_NOTE = "No verdict counts: offline.sh, the judge, was changed during my turn and was restored from the repo. @Planner"
 GATE = Path(__file__).resolve().parent.parent / "gate" / "offline.sh"

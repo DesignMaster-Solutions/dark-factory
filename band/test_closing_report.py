@@ -566,6 +566,7 @@ class StartupTests(unittest.TestCase):
             adapter = route.RoutingOpencodeAdapter.__new__(route.RoutingOpencodeAdapter)
             adapter._seat, adapter._ids = "checker", IDS
             adapter.config = SimpleNamespace(fallback_send_agent_text=True, directory=str(self.root))
+            adapter._abort_turn = AsyncMock()  # a failing run ends the turn; the delivered verdict is what is checked
 
             async def review(item, events, reply, sha=revision):
                 request = sha + route.REVIEW + route._item(item)
@@ -663,7 +664,7 @@ class StartupTests(unittest.TestCase):
             for i in range(route.DENY_LIMIT):
                 await adapter._report_tool_result(room_state, "bash", SimpleNamespace(
                     input={"command": "git diff HEAD~1"}, status="error", error="denied"), f"d{i}")
-            adapter._abort_turn.assert_awaited_once()
+            self.assertEqual(adapter._abort_turn.await_args_list[0].args[1], "rerun")  # run 21: the failure alone ends it
             await adapter._deliver_fallback_text("room", turn)
 
         with patch.dict(route.os.environ, DF_JOB=self.dispatch):
@@ -708,6 +709,25 @@ class StartupTests(unittest.TestCase):
         self.assertEqual(sent.kwargs["mentions"], [{"id": "b"}])
         self.assertEqual(route.verdict(sent.args[0]), "BLOCKED")
         self.assertIn("Check exit: 1", sent.args[0])
+
+    def test_one_measured_failure_is_the_verdict(self):
+        # Exposure run 21, stage 2: the check took 8 min, so three failing runs never fit a 20 min Checker turn;
+        # three timeouts in a row ended the job unverified. A rerun on the same HEAD can only pass by luck.
+        revision = "1b972c9c919effb10d8d8f29e19c4252c08ce5be"
+        start = route.with_job_check("@Builder Start", self.job, IDS)
+        final = route.with_job_check("@Builder Finish", self.job + [post("p", start)], IDS)
+        failed = f"Checking revision: {revision}\nQUARTER 1 BROKEN: too slow\nCheck exit: 1"
+        adapter = route.RoutingOpencodeAdapter.__new__(route.RoutingOpencodeAdapter)
+        adapter._seat, adapter._ids = "checker", IDS
+        adapter.config = SimpleNamespace(fallback_send_agent_text=True, directory=str(self.root))
+        adapter._abort_turn = AsyncMock()
+        tools = SimpleNamespace(turn=SimpleNamespace(replied=False), send_message=AsyncMock(), send_event=AsyncMock())
+        turn = SimpleNamespace(text_parts={}, pending_mentions=[], tools=tools, last_error_message=None)
+        ran = SimpleNamespace(input={"command": "sh check.sh 1"}, reported_output=failed, status="completed")
+        with patch.dict(route.os.environ, DF_JOB=self.dispatch):
+            with patch.object(route.OpencodeAdapter, "_report_tool_result", new_callable=AsyncMock):
+                asyncio.run(adapter._report_tool_result(SimpleNamespace(turn=turn, tools=tools), "bash", ran, "0"))
+        adapter._abort_turn.assert_awaited_once()
 
     def test_dirty_checkout_goes_back_to_builder_without_a_git_read(self):
         # Exposure run 9 (1ce7b13d): Builder timed out with an uncommitted edit. The gate blocked before printing a

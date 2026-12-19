@@ -1,0 +1,39 @@
+Checking revision: 363e70191d580ee1b11c6d9c659470510ec800b9
+highest contiguous stage: 2
+claimed stage: 2 on the shipped checks
+QUARTER 1 BROKEN: WorldError: POST /deployments/d116/scans: no response within 1 s
+What the service was told about c74543f78e6ff7148d3ef3178ba49d12 in this quarter, in order:
+  (the service was killed and started again on day 1)
+  POST /tokens {"role": "scanner", "token": "c74543f78e6ff7148d3ef3178ba49d12", "day": 15}
+  POST /deployments/d116/scans {"day": 71, "packages": [{"ecosystem": "crane", "package": "lib007", "version": "3.2-2"}, {"ecosystem": "crane", "package": "lib011", "version": "1.0-3"}, {"ecosystem": "plain", "package": "lib001", "version": "1.5.1"}, {"ecosystem": "plain", "package": "lib008", "version": "1.0.2"}, {"ecosystem": "plain", "package": "lib013", "version": "2.1.3"}, {"ecosystem": "plai
+The service's own log at that moment:
+  --- container logs (df-svc-26ac901bda77) ---
+  exposure listening on 0.0.0.0:8080
+  exposure listening on 0.0.0.0:8080
+QUARTER 2 BROKEN: WorldError: POST /deployments/d035/scans: no response within 1 s
+What the service was told about 98f36fe16ded416e3f75ff3eb0bc3c38 in this quarter, in order:
+  (the service was killed and started again on day 20)
+  POST /tokens {"role": "scanner", "token": "98f36fe16ded416e3f75ff3eb0bc3c38", "day": 30}
+  POST /deployments/d035/scans {"day": 67, "packages": [{"ecosystem": "crane", "package": "lib004", "version": "2.0-4"}, {"ecosystem": "crane", "package": "lib032", "version": "1.1-2"}, {"ecosystem": "heron", "package": "lib007", "version": "1!0.3rc1"}, {"ecosystem": "heron", "package": "lib027", "version": "2.1.post1"}, {"ecosystem": "plain", "package": "lib001", "version": "1.3.6"}, {"ecosystem"
+The service's own log at that moment:
+  --- container logs (df-svc-04c02ae24e8a) ---
+  exposure listening on 0.0.0.0:8080
+  exposure listening on 0.0.0.0:8080
+QUARTER 3 BROKEN: WorldError: POST /deployments/d165/scans: no response within 1 s
+What the service was told about 4fc50b9581fca7f4047fe44b283d6915 in this quarter, in order:
+  (the service was killed and started again on day 35)
+  POST /tokens {"role": "scanner", "token": "4fc50b9581fca7f4047fe44b283d6915", "day": 40}
+  POST /deployments/d165/scans {"day": 66, "packages": [{"ecosystem": "crane", "package": "lib004", "version": "1.5-2"}, {"ecosystem": "crane", "package": "lib012", "version": "3.1-1"}, {"ecosystem": "crane", "package": "lib024", "version": "0:1.4~rc1-1"}, {"ecosystem": "plain", "package": "lib001", "version": "2.1.8"}, {"ecosystem": "plain", "package": "lib005", "version": "1.2.13"}, {"ecosystem"
+The service's own log at that moment:
+  --- container logs (df-svc-15ed52ad3fd4) ---
+  exposure listening on 0.0.0.0:8080
+  exposure listening on 0.0.0.0:8080
+QUARTER 1 started on stage 1 BROKEN: WorldError: POST /deployments/d193/scans: no response within 1 s
+What the service was told about c74543f78e6ff7148d3ef3178ba49d12 in this quarter, in order:
+  POST /tokens {"role": "scanner", "token": "c74543f78e6ff7148d3ef3178ba49d12", "day": 15}
+  (moved to stage 2 by export and import on day 30)
+  POST /deployments/d193/scans {"day": 84, "packages": [{"package": "lib001", "version": "1.3.18"}, {"package": "lib003", "version": "1.4.2"}, {"package": "lib004", "version": "1.5.3"}, {"package": "lib005", "version": "1.2.4"}, {"package": "lib009", "version": "1.6.1"}, {"package": "lib011", "version": "1.2.1"}, {"package": "lib015", "version": "2.1.2"}, {"package": "lib019", "version": "1.0.11"}
+The service's own log at that moment:
+  --- container logs (df-svc-0a45f8e288b6) ---
+  exposure listening on 0.0.0.0:8080
+Check exit: 1

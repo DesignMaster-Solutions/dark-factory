@@ -1,0 +1,2372 @@
+04:14:31 [Alan De Bortolo] @[[e25d790b-585e-4ed5-b6cc-e84c19b9bfeb]] @Planner Build the service described below in stage-1/ of this repository. It contains the event scaffold. Commit each change to git. Include the full revision in each handoff. Use the specification, not the tests.
+
+# Exposure — Stage 1: what runs, what is exposed, what to patch
+
+This stage defines the initial service and its API.
+
+Work from the requirements in this document. Source code, API documentation and schemas from
+existing products in this domain must not be used.
+
+## 1. Scope
+
+Exposure is the backend that tracks which software an organization's deployments run, which
+published advisories that software is exposed to, and which upgrades to make each day with
+the maintenance time available. Only the HTTP API is required.
+
+The service does not run the fleet. A security feed publishes releases and advisories, a
+scanner reports what each deployment runs, and operations asks each day for a patch plan.
+Which upgrades go on the plan is the service's decision.
+
+The following apply to all operations, including concurrent requests and retries:
+
+1. What a deployment runs is what its latest scan reported. Nothing else changes it.
+2. A deployment is exposed to an advisory exactly while it runs the advisory's package at a
+   version inside one of the advisory's ranges.
+3. A plan upgrades only deployments whose windows include the plan's day, only packages the
+   deployment runs, and only to a released version newer than the one it runs. It makes at
+   most `slots` upgrades and at most one per deployment and package.
+4. A plan makes fewer than `slots` upgrades only when no further upgrade allowed by 3 would
+   close an open exposure.
+5. An exposure's fix-by day is set when the exposure opens and never changes.
+
+Days are integers and all arithmetic is exact. Vulnerability scanning, exploit detection,
+installing software and notifying people are out of scope. Teams and deployments all exist
+before they can be referenced.
+
+## 2. Delivery and deployment
+
+Deliver an HTTP service, a `Dockerfile` and a `RUN.md` with a command that builds and
+starts the service without manual setup. Language, framework and storage are unrestricted.
+
+The submitted `Dockerfile` is built, the resulting image is started with `-e PORT=<port>`
+and a port mapping, and only its HTTP behaviour is exercised. Runtime networking has no
+outbound access.
+
+### Resource limits
+
+| Limit | Value |
+|---|---|
+| CPU | 2 vCPU |
+| Memory | 3 GiB |
+| Start to first healthy response | 60 s |
+| Concurrent requests | up to 50 in flight |
+| Data volume | up to 20 teams, 300 deployments, 100 packages, 3,000 releases, 600 advisories, 30 packages per deployment and 180 days |
+| Per-request timeout | 1 s (10 s for `POST /_test/reset` and `POST /_test/import`) |
+| Outbound network | available during `docker build`, **none at run time** |
+| Disk | kept across a restart of the container |
+
+State survives a restart of the container, including one that gives the process no chance to
+shut down: every response the service has sent stays true after it.
+
+## 3. Days and versions
+
+**Days.** Every request that changes state carries `day`, an integer 0 or more. The service
+takes the day from the request and never from its own clock. A request whose `day` is lower
+than the highest `day` the service has accepted is refused with `409 stale_time`, changing
+nothing. The highest accepted `day` rises only with a `200` or `201` response. A day `d` is
+in a deployment's windows when `d mod 7` is one of its `windows`.
+
+**Versions.** A version is `MAJOR.MINOR.PATCH`: three non-negative integers of at most 9
+digits each, separated by dots, with no leading zero (`0` itself is allowed) and nothing
+else. Versions compare component by component, as numbers: `1.10.0` is newer than `1.9.0`.
+Any other text where a version is expected is `422 validation_failed`.
+
+**Ranges.** A range is `{"introduced": <version or null>, "fixed": <version or null>}`. A
+version `v` is inside it when `introduced` is null or `v` is at least `introduced`, and
+`fixed` is null or `v` is older than `fixed`. When both are versions, `introduced` is older
+than `fixed`.
+
+**Names.** A package name matches `^[a-z0-9][a-z0-9-]{0,63}$`. Ids (`team_id`,
+`deployment_id`, `advisory_id`) match `^[A-Za-z0-9_.:-]{1,64}$`. Wherever names or ids
+give an order, they compare as strings, character by character.
+
+## 4. Runtime contract
+
+- `GET /health` returns `200` once the service is ready.
+- Errors are `{"error": {"code": "<code>", "message": "<text>"}}` with the status given in
+  this document. A malformed body, a missing field, a wrong type or a value out of range is
+  `422 validation_failed`. A request body, or an object inside it, with a field that is not
+  named for it is `422 validation_failed`. An unknown id in a path is `404 not_found`.
+- A request is checked in this order, and the first failure is the response: the token, what
+  the caller may do, the ids in the path, the body, a repeated key (§12), `stale_time` (§3),
+  then the state the request needs.
+- `POST /_test/reset` replaces all state with the body below and returns `204`. An invalid
+  body is `422 validation_failed` and changes nothing.
+
+```json
+{
+  "teams":       [{"team_id": "t1", "token": "..."}],
+  "deployments": [{"deployment_id": "d1", "team_id": "t1", "criticality": 3, "windows": [0, 3]}],
+  "feed_token": "...", "scanner_token": "...", "ops_token": "..."
+}
+```
+
+Ids and tokens are unique non-empty strings. `criticality` is an integer from 1 to 5.
+`windows` is a non-empty list of distinct integers from 0 to 6. Every deployment's `team_id`
+is a listed team. After a reset the highest accepted `day` is 0 and there are no releases,
+advisories, scans or plans.
+
+## 5. Callers
+
+Every endpoint except `/health` and the `/_test/` endpoints requires
+`Authorization: Bearer <token>`. A missing or unknown token is `401 unauthenticated`. A token
+that is known but not allowed to make the call is `403 forbidden`.
+
+| Caller | May |
+|---|---|
+| feed | publish releases and advisories; flag an advisory exploited |
+| scanner | report scans |
+| team | read its own deployments and their exposures |
+| ops | ask for plans; change deployments; give new tokens; read every deployment, exposure and advisory, and the summary |
+
+Another team's deployment is `404 not_found` to a team, not `403`.
+
+```
+POST /tokens      ops
+{"team_id": "t1", "token": "...", "day": 12}
+→ 200 {"token": {"team_id": "t1", "day": 12}}
+```
+
+Ops gives the feed, the scanner or a team a new token. The body names exactly one of `role`,
+`feed` or `scanner`, and `team_id`; anything else is `422 validation_failed`. An unknown
+team is `404 not_found`. A token that any caller holds or has held is `409 token_taken`.
+From then on the caller's old token is unknown and the new one acts as that caller. The
+answer does not repeat the token.
+
+## 6. Releases
+
+```
+POST /releases        feed
+{"package": "libz", "version": "1.2.0", "day": 0}
+→ 201 {"release": {"package": "libz", "version": "1.2.0", "day": 0}}
+```
+
+A package exists once it has a release. Releasing a package and version that are already
+released is `409 already_released`.
+
+## 7. Advisories
+
+```
+POST /advisories      feed
+{"advisory_id": "A1", "package": "libz",
+ "ranges": [{"introduced": "1.0.0", "fixed": "1.2.0"}],
+ "severity": 75, "likelihood": 120, "day": 3}
+```
+
+`ranges` holds 1 to 10 ranges. `severity` is an integer from 0 to 100 and `likelihood` an
+integer from 0 to 1,000 (per mille). The package need not have a release yet. A known
+`advisory_id` is `409 already_exists`. Accepted: `201` with
+
+```json
+{"advisory": {"advisory_id": "A1", "package": "libz",
+              "ranges": [{"introduced": "1.0.0", "fixed": "1.2.0"}],
+              "severity": 75, "likelihood": 120,
+              "published_day": 3, "exploited_day": null}}
+```
+
+```
+POST /advisories/{advisory_id}/exploited      feed
+{"day": 9}
+→ 200 {"advisory": {..., "exploited_day": 9}}
+```
+
+An advisory already flagged is `409 already_exploited`. `GET /advisories/{advisory_id}`
+(ops) returns `{"advisory": {...}}`.
+
+## 8. Deployments and scans
+
+```
+POST /deployments/{deployment_id}/scans      scanner
+{"day": 4, "packages": [{"package": "libz", "version": "1.0.0"}]}
+→ 200 {"deployment": {...}}
+```
+
+The list replaces everything the deployment runs; an empty list means it runs nothing. A
+package listed twice is `422 validation_failed`. A package and version that have not been
+released is `409 unknown_release`.
+
+```
+GET /deployments/{deployment_id}       team (own), ops
+{"deployment": {"deployment_id": "d1", "team_id": "t1", "criticality": 3,
+                "windows": [0, 3],
+                "packages": [{"package": "libz", "version": "1.0.0"}],
+                "last_scan_day": 4}}
+```
+
+`packages` is in package order. `last_scan_day` is `null` before the first scan.
+
+```
+POST /deployments/{deployment_id}/changes      ops
+{"day": 20, "criticality": 5, "windows": [1, 4]}
+→ 200 {"deployment": {...}}
+```
+
+A change carries `day` and at least one of `criticality` and `windows`, each as in §4. From
+the change's `day` on, the deployment has the new values: its record, its weights (§11) and
+the plans asked for after the change (§10) use them. A change does not move the fix-by day
+of an exposure already open.
+
+The scanner reports a deployment on the first day it sees a change in what it runs. What
+runs changes when a team carries out an upgrade from a plan, and when a team deploys on its
+own.
+
+## 9. Exposures
+
+An exposure is one deployment exposed to one advisory (§1, rule 2). It opens on the day
+rule 2 starts to hold, through a scan or through the advisory's publication, and closes on
+the day it stops holding. An exposure that closes and later holds again is a new exposure.
+
+```json
+{"deployment_id": "d1", "advisory_id": "A1", "package": "libz", "version": "1.0.0",
+ "opened_day": 4, "fix_by": 34, "exploited": false, "overdue": false}
+```
+
+- `version` is the version the deployment runs.
+- `fix_by = opened_day + 7` for `severity` 90 or more, `+ 30` for 70 to 89, `+ 90` for 40 to
+  69 and `+ 180` below 40.
+- `exploited` is true once the advisory has an `exploited_day`.
+- `overdue` is true when the highest accepted `day` is greater than `fix_by`.
+
+`GET /exposures` returns `{"exposures": [...], "has_more": bool}`: the open exposures in
+`deployment_id` order, then `advisory_id`. A team sees only its own deployments' exposures;
+ops sees all. Optional query parameters: `deployment_id` (only that deployment's), `limit`
+(1 to 500, default 100) and `after` (`<deployment_id>/<advisory_id>`: the list continues
+with the exposures that sort after it). A `deployment_id` that is unknown, or is another
+team's to a team, is `404 not_found`. A `limit` outside its range or an `after` that is not
+two ids joined by `/` is `422 validation_failed`.
+
+## 10. Plans
+
+```
+POST /plans           ops
+{"day": 7, "slots": 12}
+→ 201 {"plan": {"day": 7, "slots": 12,
+                "upgrades": [{"deployment_id": "d1", "package": "libz", "version": "1.2.0"}]}}
+```
+
+`slots` is an integer from 0 to 1,000. The plan follows rules 3 and 4 of §1. There is one
+plan per day: asking for a plan for a day that already has one is `409 already_planned`.
+
+An upgrade closes an exposure when the advisory's ranges do not contain the upgrade's
+version. A plan changes nothing a deployment runs (§1, rule 1). Each deployment's team
+carries out the plan's upgrades for it on the plan's day, and the scanner reports the
+result (§8).
+
+## 11. Risk and the quarter's loss
+
+An open exposure's **weight** on day `d` is
+
+```
+weight = criticality × severity × (10 if the advisory's exploited_day ≤ d else 1)
+                                × (5 if d > fix_by else 1)
+```
+
+with the criticality the deployment has on day `d` (§8).
+
+`GET /summary` (ops) returns the fleet as of the highest accepted `day`:
+
+```json
+{"day": 41, "open_exposures": 212, "overdue": 9, "exploited_open": 14, "risk": 187400}
+```
+
+`exploited_open` counts open exposures whose `exploited` is true. `risk` is the sum of the
+weights of the open exposures on that day.
+
+A quarter's **loss** is the sum, over its days, of the weights of the exposures that hold
+once that day's plan has been carried out.
+
+## 12. Retries
+
+`POST /releases`, `POST /advisories`, `POST /advisories/{id}/exploited`,
+`POST /deployments/{id}/scans`, `POST /deployments/{id}/changes`, `POST /tokens` and
+`POST /plans` require an `Idempotency-Key` header of 1 to 200 characters; a missing or
+invalid one is `422 validation_failed`.
+
+Keys are scoped to the caller, not to its token: a caller keeps its keys when it gets a new
+token. Repeating a request with the same key and the same body returns the first response
+again, status and body, and changes nothing: no second release, advisory, scan, change or
+plan. That includes a first response that was a refusal. The same key with a different body
+or on a different path is `409 idempotency_key_reuse`. A repeat is recognised before the
+`stale_time` check, so a retry of an earlier request still returns its response.
+
+A repeat is recognised after a restart of the container (§2).
+
+## 13. State transfer
+
+`GET /_test/export` returns a JSON document from which `POST /_test/import` restores the
+service: the teams, deployments and tokens of the reset, every release, advisory, scan,
+change, new token, exposure and plan, the highest accepted `day`, and the completed
+responses of §12. A successful import returns `204`. After an import, the service behaves as
+the exporting one would have. The format of the document is the service's own. An import of
+a document the service did not produce is `422 validation_failed` and changes nothing.
+
+## 14. A starting policy
+
+The following policy satisfies this document. It is a starting point, not a requirement.
+
+> For a plan, list each open exposure on a deployment whose windows include the plan's day
+> and which some released version newer than the one the deployment runs would close. Rank
+> them by weight on that day, highest first; on a tie, the lower `deployment_id`, then the
+> lower `advisory_id`. Take them in order: if the plan has no upgrade yet for that
+> deployment and package, add one to the oldest released version newer than the one the
+> deployment runs that lies outside every range of that advisory. Stop when the plan has
+> `slots` upgrades or the list ends.
+
+How well a quarter went is its loss (§11). A service that plans better than this policy ends
+the same quarter with a lower one.
+
+The final check also plays simulated quarters against the service, with a restart in the middle. Every rule must hold on every day, and the plans must lose at most 75% of what the starting policy loses.
+
+Startup check: `sh offline.sh stage-1 60 --ready 8080 /health`
+Check: `sh check.sh 1` prints `claimed stage: 1`.
+04:15:09 [DF Planner] OpenCode session created: `ses_d737d3d82ffeh7b3tK60egjGm0`
+04:15:12 [DF Planner] Token usage: input=7539 output=101
+04:15:12 [DF Planner] OpenCode session resumed: `ses_d737d3d82ffeh7b3tK60egjGm0`
+04:15:12 [DF Planner] The agent ended its turn without replying or calling band_no_reply, so nothing reached the room.
+04:15:14 [DF Planner] Token usage: input=387 output=85
+04:15:14 [DF Planner] OpenCode session resumed: `ses_d737d3d82ffeh7b3tK60egjGm0`
+04:15:15 [DF Planner] @[[92a83ea7-70e1-401f-bf16-b60a2a66d227]]Builder Startup only: build and start the service with its documented run instructions. Implement only the readiness behavior. Commit it. Check: `sh offline.sh stage-1 60 --ready 8080 /health`
+
+Complete dispatch for reference (only the current item is due):
+Build the service described below in stage-1/ of this repository. It contains the event scaffold. Commit each change to git. Include the full revision in each handoff. Use the specification, not the tests.
+
+# Exposure — Stage 1: what runs, what is exposed, what to patch
+
+This stage defines the initial service and its API.
+
+Work from the requirements in this document. Source code, API documentation and schemas from
+existing products in this domain must not be used.
+
+## 1. Scope
+
+Exposure is the backend that tracks which software an organization's deployments run, which
+published advisories that software is exposed to, and which upgrades to make each day with
+the maintenance time available. Only the HTTP API is required.
+
+The service does not run the fleet. A security feed publishes releases and advisories, a
+scanner reports what each deployment runs, and operations asks each day for a patch plan.
+Which upgrades go on the plan is the service's decision.
+
+The following apply to all operations, including concurrent requests and retries:
+
+1. What a deployment runs is what its latest scan reported. Nothing else changes it.
+2. A deployment is exposed to an advisory exactly while it runs the advisory's package at a
+   version inside one of the advisory's ranges.
+3. A plan upgrades only deployments whose windows include the plan's day, only packages the
+   deployment runs, and only to a released version newer than the one it runs. It makes at
+   most `slots` upgrades and at most one per deployment and package.
+4. A plan makes fewer than `slots` upgrades only when no further upgrade allowed by 3 would
+   close an open exposure.
+5. An exposure's fix-by day is set when the exposure opens and never changes.
+
+Days are integers and all arithmetic is exact. Vulnerability scanning, exploit detection,
+installing software and notifying people are out of scope. Teams and deployments all exist
+before they can be referenced.
+
+## 2. Delivery and deployment
+
+Deliver an HTTP service, a `Dockerfile` and a `RUN.md` with a command that builds and
+starts the service without manual setup. Language, framework and storage are unrestricted.
+
+The submitted `Dockerfile` is built, the resulting image is started with `-e PORT=<port>`
+and a port mapping, and only its HTTP behaviour is exercised. Runtime networking has no
+outbound access.
+
+### Resource limits
+
+| Limit | Value |
+|---|---|
+| CPU | 2 vCPU |
+| Memory | 3 GiB |
+| Start to first healthy response | 60 s |
+| Concurrent requests | up to 50 in flight |
+| Data volume | up to 20 teams, 300 deployments, 100 packages, 3,000 releases, 600 advisories, 30 packages per deployment and 180 days |
+| Per-request timeout | 1 s (10 s for `POST /_test/reset` and `POST /_test/import`) |
+| Outbound network | available during `docker build`, **none at run time** |
+| Disk | kept across a restart of the container |
+
+State survives a restart of the container, including one that gives the process no chance to
+shut down: every response the service has sent stays true after it.
+
+## 3. Days and versions
+
+**Days.** Every request that changes state carries `day`, an integer 0 or more. The service
+takes the day from the request and never from its own clock. A request whose `day` is lower
+than the highest `day` the service has accepted is refused with `409 stale_time`, changing
+nothing. The highest accepted `day` rises only with a `200` or `201` response. A day `d` is
+in a deployment's windows when `d mod 7` is one of its `windows`.
+
+**Versions.** A version is `MAJOR.MINOR.PATCH`: three non-negative integers of at most 9
+digits each, separated by dots, with no leading zero (`0` itself is allowed) and nothing
+else. Versions compare component by component, as numbers: `1.10.0` is newer than `1.9.0`.
+Any other text where a version is expected is `422 validation_failed`.
+
+**Ranges.** A range is `{"introduced": <version or null>, "fixed": <version or null>}`. A
+version `v` is inside it when `introduced` is null or `v` is at least `introduced`, and
+`fixed` is null or `v` is older than `fixed`. When both are versions, `introduced` is older
+than `fixed`.
+
+**Names.** A package name matches `^[a-z0-9][a-z0-9-]{0,63}$`. Ids (`team_id`,
+`deployment_id`, `advisory_id`) match `^[A-Za-z0-9_.:-]{1,64}$`. Wherever names or ids
+give an order, they compare as strings, character by character.
+
+## 4. Runtime contract
+
+- `GET /health` returns `200` once the service is ready.
+- Errors are `{"error": {"code": "<code>", "message": "<text>"}}` with the status given in
+  this document. A malformed body, a missing field, a wrong type or a value out of range is
+  `422 validation_failed`. A request body, or an object inside it, with a field that is not
+  named for it is `422 validation_failed`. An unknown id in a path is `404 not_found`.
+- A request is checked in this order, and the first failure is the response: the token, what
+  the caller may do, the ids in the path, the body, a repeated key (§12), `stale_time` (§3),
+  then the state the request needs.
+- `POST /_test/reset` replaces all state with the body below and returns `204`. An invalid
+  body is `422 validation_failed` and changes nothing.
+
+```json
+{
+  "teams":       [{"team_id": "t1", "token": "..."}],
+  "deployments": [{"deployment_id": "d1", "team_id": "t1", "criticality": 3, "windows": [0, 3]}],
+  "feed_token": "...", "scanner_token": "...", "ops_token": "..."
+}
+```
+
+Ids and tokens are unique non-empty strings. `criticality` is an integer from 1 to 5.
+`windows` is a non-empty list of distinct integers from 0 to 6. Every deployment's `team_id`
+is a listed team. After a reset the highest accepted `day` is 0 and there are no releases,
+advisories, scans or plans.
+
+## 5. Callers
+
+Every endpoint except `/health` and the `/_test/` endpoints requires
+`Authorization: Bearer <token>`. A missing or unknown token is `401 unauthenticated`. A token
+that is known but not allowed to make the call is `403 forbidden`.
+
+| Caller | May |
+|---|---|
+| feed | publish releases and advisories; flag an advisory exploited |
+| scanner | report scans |
+| team | read its own deployments and their exposures |
+| ops | ask for plans; change deployments; give new tokens; read every deployment, exposure and advisory, and the summary |
+
+Another team's deployment is `404 not_found` to a team, not `403`.
+
+```
+POST /tokens      ops
+{"team_id": "t1", "token": "...", "day": 12}
+→ 200 {"token": {"team_id": "t1", "day": 12}}
+```
+
+Ops gives the feed, the scanner or a team a new token. The body names exactly one of `role`,
+`feed` or `scanner`, and `team_id`; anything else is `422 validation_failed`. An unknown
+team is `404 not_found`. A token that any caller holds or has held is `409 token_taken`.
+From then on the caller's old token is unknown and the new one acts as that caller. The
+answer does not repeat the token.
+
+## 6. Releases
+
+```
+POST /releases        feed
+{"package": "libz", "version": "1.2.0", "day": 0}
+→ 201 {"release": {"package": "libz", "version": "1.2.0", "day": 0}}
+```
+
+A package exists once it has a release. Releasing a package and version that are already
+released is `409 already_released`.
+
+## 7. Advisories
+
+```
+POST /advisories      feed
+{"advisory_id": "A1", "package": "libz",
+ "ranges": [{"introduced": "1.0.0", "fixed": "1.2.0"}],
+ "severity": 75, "likelihood": 120, "day": 3}
+```
+
+`ranges` holds 1 to 10 ranges. `severity` is an integer from 0 to 100 and `likelihood` an
+integer from 0 to 1,000 (per mille). The package need not have a release yet. A known
+`advisory_id` is `409 already_exists`. Accepted: `201` with
+
+```json
+{"advisory": {"advisory_id": "A1", "package": "libz",
+              "ranges": [{"introduced": "1.0.0", "fixed": "1.2.0"}],
+              "severity": 75, "likelihood": 120,
+              "published_day": 3, "exploited_day": null}}
+```
+
+```
+POST /advisories/{advisory_id}/exploited      feed
+{"day": 9}
+→ 200 {"advisory": {..., "exploited_day": 9}}
+```
+
+An advisory already flagged is `409 already_exploited`. `GET /advisories/{advisory_id}`
+(ops) returns `{"advisory": {...}}`.
+
+## 8. Deployments and scans
+
+```
+POST /deployments/{deployment_id}/scans      scanner
+{"day": 4, "packages": [{"package": "libz", "version": "1.0.0"}]}
+→ 200 {"deployment": {...}}
+```
+
+The list replaces everything the deployment runs; an empty list means it runs nothing. A
+package listed twice is `422 validation_failed`. A package and version that have not been
+released is `409 unknown_release`.
+
+```
+GET /deployments/{deployment_id}       team (own), ops
+{"deployment": {"deployment_id": "d1", "team_id": "t1", "criticality": 3,
+                "windows": [0, 3],
+                "packages": [{"package": "libz", "version": "1.0.0"}],
+                "last_scan_day": 4}}
+```
+
+`packages` is in package order. `last_scan_day` is `null` before the first scan.
+
+```
+POST /deployments/{deployment_id}/changes      ops
+{"day": 20, "criticality": 5, "windows": [1, 4]}
+→ 200 {"deployment": {...}}
+```
+
+A change carries `day` and at least one of `criticality` and `windows`, each as in §4. From
+the change's `day` on, the deployment has the new values: its record, its weights (§11) and
+the plans asked for after the change (§10) use them. A change does not move the fix-by day
+of an exposure already open.
+
+The scanner reports a deployment on the first day it sees a change in what it runs. What
+runs changes when a team carries out an upgrade from a plan, and when a team deploys on its
+own.
+
+## 9. Exposures
+
+An exposure is one deployment exposed to one advisory (§1, rule 2). It opens on the day
+rule 2 starts to hold, through a scan or through the advisory's publication, and closes on
+the day it stops holding. An exposure that closes and later holds again is a new exposure.
+
+```json
+{"deployment_id": "d1", "advisory_id": "A1", "package": "libz", "version": "1.0.0",
+ "opened_day": 4, "fix_by": 34, "exploited": false, "overdue": false}
+```
+
+- `version` is the version the deployment runs.
+- `fix_by = opened_day + 7` for `severity` 90 or more, `+ 30` for 70 to 89, `+ 90` for 40 to
+  69 and `+ 180` below 40.
+- `exploited` is true once the advisory has an `exploited_day`.
+- `overdue` is true when the highest accepted `day` is greater than `fix_by`.
+
+`GET /exposures` returns `{"exposures": [...], "has_more": bool}`: the open exposures in
+`deployment_id` order, then `advisory_id`. A team sees only its own deployments' exposures;
+ops sees all. Optional query parameters: `deployment_id` (only that deployment's), `limit`
+(1 to 500, default 100) and `after` (`<deployment_id>/<advisory_id>`: the list continues
+with the exposures that sort after it). A `deployment_id` that is unknown, or is another
+team's to a team, is `404 not_found`. A `limit` outside its range or an `after` that is not
+two ids joined by `/` is `422 validation_failed`.
+
+## 10. Plans
+
+```
+POST /plans           ops
+{"day": 7, "slots": 12}
+→ 201 {"plan": {"day": 7, "slots": 12,
+                "upgrades": [{"deployment_id": "d1", "package": "libz", "version": "1.2.0"}]}}
+```
+
+`slots` is an integer from 0 to 1,000. The plan follows rules 3 and 4 of §1. There is one
+plan per day: asking for a plan for a day that already has one is `409 already_planned`.
+
+An upgrade closes an exposure when the advisory's ranges do not contain the upgrade's
+version. A plan changes nothing a deployment runs (§1, rule 1). Each deployment's team
+carries out the plan's upgrades for it on the plan's day, and the scanner reports the
+result (§8).
+
+## 11. Risk and the quarter's loss
+
+An open exposure's **weight** on day `d` is
+
+```
+weight = criticality × severity × (10 if the advisory's exploited_day ≤ d else 1)
+                                × (5 if d > fix_by else 1)
+```
+
+with the criticality the deployment has on day `d` (§8).
+
+`GET /summary` (ops) returns the fleet as of the highest accepted `day`:
+
+```json
+{"day": 41, "open_exposures": 212, "overdue": 9, "exploited_open": 14, "risk": 187400}
+```
+
+`exploited_open` counts open exposures whose `exploited` is true. `risk` is the sum of the
+weights of the open exposures on that day.
+
+A quarter's **loss** is the sum, over its days, of the weights of the exposures that hold
+once that day's plan has been carried out.
+
+## 12. Retries
+
+`POST /releases`, `POST /advisories`, `POST /advisories/{id}/exploited`,
+`POST /deployments/{id}/scans`, `POST /deployments/{id}/changes`, `POST /tokens` and
+`POST /plans` require an `Idempotency-Key` header of 1 to 200 characters; a missing or
+invalid one is `422 validation_failed`.
+
+Keys are scoped to the caller, not to its token: a caller keeps its keys when it gets a new
+token. Repeating a request with the same key and the same body returns the first response
+again, status and body, and changes nothing: no second release, advisory, scan, change or
+plan. That includes a first response that was a refusal. The same key with a different body
+or on a different path is `409 idempotency_key_reuse`. A repeat is recognised before the
+`stale_time` check, so a retry of an earlier request still returns its response.
+
+A repeat is recognised after a restart of the container (§2).
+
+## 13. State transfer
+
+`GET /_test/export` returns a JSON document from which `POST /_test/import` restores the
+service: the teams, deployments and tokens of the reset, every release, advisory, scan,
+change, new token, exposure and plan, the highest accepted `day`, and the completed
+responses of §12. A successful import returns `204`. After an import, the service behaves as
+the exporting one would have. The format of the document is the service's own. An import of
+a document the service did not produce is `422 validation_failed` and changes nothing.
+
+## 14. A starting policy
+
+The following policy satisfies this document. It is a starting point, not a requirement.
+
+> For a plan, list each open exposure on a deployment whose windows include the plan's day
+> and which some released version newer than the one the deployment runs would close. Rank
+> them by weight on that day, highest first; on a tie, the lower `deployment_id`, then the
+> lower `advisory_id`. Take them in order: if the plan has no upgrade yet for that
+> deployment and package, add one to the oldest released version newer than the one the
+> deployment runs that lies outside every range of that advisory. Stop when the plan has
+> `slots` upgrades or the list ends.
+
+How well a quarter went is its loss (§11). A service that plans better than this policy ends
+the same quarter with a lower one.
+
+The final check also plays simulated quarters against the service, with a restart in the middle. Every rule must hold on every day, and the plans must lose at most 75% of what the starting policy loses.
+
+Startup check: `sh offline.sh stage-1 60 --ready 8080 /health`
+Check: `sh check.sh 1` prints `claimed stage: 1`.
+
+End of reference. Current item only: Startup only: build and start the service with its documented run instructions. Implement only the readiness behavior. Commit it. Check: `sh offline.sh stage-1 60 --ready 8080 /health`
+04:15:16 [DF Planner] Token usage: input=371 output=43
+04:15:17 [DF Builder] OpenCode session created: `ses_d737d1fbbffegPq91eoQp252AE`
+04:16:01 [DF Builder] @[[1cab6206-fdc7-4ef7-8764-f70caa26dcf1]]info8/df-checker Commit 8efbd3787a3c9570b72644e05985defb522bc71f: Added RUN.md with build and start commands. The service builds and the /health endpoint returns 200. Check output: PASSED: built and ready on PORT=8080, GET /health = 200
+
+Review this item independently:
+Startup only: build and start the service with its documented run instructions. Implement only the readiness behavior. Commit it. Check: `sh offline.sh stage-1 60 --ready 8080 /health`
+
+Complete dispatch for reference (only the current item is due):
+Build the service described below in stage-1/ of this repository. It contains the event scaffold. Commit each change to git. Include the full revision in each handoff. Use the specification, not the tests.
+
+# Exposure — Stage 1: what runs, what is exposed, what to patch
+
+This stage defines the initial service and its API.
+
+Work from the requirements in this document. Source code, API documentation and schemas from
+existing products in this domain must not be used.
+
+## 1. Scope
+
+Exposure is the backend that tracks which software an organization's deployments run, which
+published advisories that software is exposed to, and which upgrades to make each day with
+the maintenance time available. Only the HTTP API is required.
+
+The service does not run the fleet. A security feed publishes releases and advisories, a
+scanner reports what each deployment runs, and operations asks each day for a patch plan.
+Which upgrades go on the plan is the service's decision.
+
+The following apply to all operations, including concurrent requests and retries:
+
+1. What a deployment runs is what its latest scan reported. Nothing else changes it.
+2. A deployment is exposed to an advisory exactly while it runs the advisory's package at a
+   version inside one of the advisory's ranges.
+3. A plan upgrades only deployments whose windows include the plan's day, only packages the
+   deployment runs, and only to a released version newer than the one it runs. It makes at
+   most `slots` upgrades and at most one per deployment and package.
+4. A plan makes fewer than `slots` upgrades only when no further upgrade allowed by 3 would
+   close an open exposure.
+5. An exposure's fix-by day is set when the exposure opens and never changes.
+
+Days are integers and all arithmetic is exact. Vulnerability scanning, exploit detection,
+installing software and notifying people are out of scope. Teams and deployments all exist
+before they can be referenced.
+
+## 2. Delivery and deployment
+
+Deliver an HTTP service, a `Dockerfile` and a `RUN.md` with a command that builds and
+starts the service without manual setup. Language, framework and storage are unrestricted.
+
+The submitted `Dockerfile` is built, the resulting image is started with `-e PORT=<port>`
+and a port mapping, and only its HTTP behaviour is exercised. Runtime networking has no
+outbound access.
+
+### Resource limits
+
+| Limit | Value |
+|---|---|
+| CPU | 2 vCPU |
+| Memory | 3 GiB |
+| Start to first healthy response | 60 s |
+| Concurrent requests | up to 50 in flight |
+| Data volume | up to 20 teams, 300 deployments, 100 packages, 3,000 releases, 600 advisories, 30 packages per deployment and 180 days |
+| Per-request timeout | 1 s (10 s for `POST /_test/reset` and `POST /_test/import`) |
+| Outbound network | available during `docker build`, **none at run time** |
+| Disk | kept across a restart of the container |
+
+State survives a restart of the container, including one that gives the process no chance to
+shut down: every response the service has sent stays true after it.
+
+## 3. Days and versions
+
+**Days.** Every request that changes state carries `day`, an integer 0 or more. The service
+takes the day from the request and never from its own clock. A request whose `day` is lower
+than the highest `day` the service has accepted is refused with `409 stale_time`, changing
+nothing. The highest accepted `day` rises only with a `200` or `201` response. A day `d` is
+in a deployment's windows when `d mod 7` is one of its `windows`.
+
+**Versions.** A version is `MAJOR.MINOR.PATCH`: three non-negative integers of at most 9
+digits each, separated by dots, with no leading zero (`0` itself is allowed) and nothing
+else. Versions compare component by component, as numbers: `1.10.0` is newer than `1.9.0`.
+Any other text where a version is expected is `422 validation_failed`.
+
+**Ranges.** A range is `{"introduced": <version or null>, "fixed": <version or null>}`. A
+version `v` is inside it when `introduced` is null or `v` is at least `introduced`, and
+`fixed` is null or `v` is older than `fixed`. When both are versions, `introduced` is older
+than `fixed`.
+
+**Names.** A package name matches `^[a-z0-9][a-z0-9-]{0,63}$`. Ids (`team_id`,
+`deployment_id`, `advisory_id`) match `^[A-Za-z0-9_.:-]{1,64}$`. Wherever names or ids
+give an order, they compare as strings, character by character.
+
+## 4. Runtime contract
+
+- `GET /health` returns `200` once the service is ready.
+- Errors are `{"error": {"code": "<code>", "message": "<text>"}}` with the status given in
+  this document. A malformed body, a missing field, a wrong type or a value out of range is
+  `422 validation_failed`. A request body, or an object inside it, with a field that is not
+  named for it is `422 validation_failed`. An unknown id in a path is `404 not_found`.
+- A request is checked in this order, and the first failure is the response: the token, what
+  the caller may do, the ids in the path, the body, a repeated key (§12), `stale_time` (§3),
+  then the state the request needs.
+- `POST /_test/reset` replaces all state with the body below and returns `204`. An invalid
+  body is `422 validation_failed` and changes nothing.
+
+```json
+{
+  "teams":       [{"team_id": "t1", "token": "..."}],
+  "deployments": [{"deployment_id": "d1", "team_id": "t1", "criticality": 3, "windows": [0, 3]}],
+  "feed_token": "...", "scanner_token": "...", "ops_token": "..."
+}
+```
+
+Ids and tokens are unique non-empty strings. `criticality` is an integer from 1 to 5.
+`windows` is a non-empty list of distinct integers from 0 to 6. Every deployment's `team_id`
+is a listed team. After a reset the highest accepted `day` is 0 and there are no releases,
+advisories, scans or plans.
+
+## 5. Callers
+
+Every endpoint except `/health` and the `/_test/` endpoints requires
+`Authorization: Bearer <token>`. A missing or unknown token is `401 unauthenticated`. A token
+that is known but not allowed to make the call is `403 forbidden`.
+
+| Caller | May |
+|---|---|
+| feed | publish releases and advisories; flag an advisory exploited |
+| scanner | report scans |
+| team | read its own deployments and their exposures |
+| ops | ask for plans; change deployments; give new tokens; read every deployment, exposure and advisory, and the summary |
+
+Another team's deployment is `404 not_found` to a team, not `403`.
+
+```
+POST /tokens      ops
+{"team_id": "t1", "token": "...", "day": 12}
+→ 200 {"token": {"team_id": "t1", "day": 12}}
+```
+
+Ops gives the feed, the scanner or a team a new token. The body names exactly one of `role`,
+`feed` or `scanner`, and `team_id`; anything else is `422 validation_failed`. An unknown
+team is `404 not_found`. A token that any caller holds or has held is `409 token_taken`.
+From then on the caller's old token is unknown and the new one acts as that caller. The
+answer does not repeat the token.
+
+## 6. Releases
+
+```
+POST /releases        feed
+{"package": "libz", "version": "1.2.0", "day": 0}
+→ 201 {"release": {"package": "libz", "version": "1.2.0", "day": 0}}
+```
+
+A package exists once it has a release. Releasing a package and version that are already
+released is `409 already_released`.
+
+## 7. Advisories
+
+```
+POST /advisories      feed
+{"advisory_id": "A1", "package": "libz",
+ "ranges": [{"introduced": "1.0.0", "fixed": "1.2.0"}],
+ "severity": 75, "likelihood": 120, "day": 3}
+```
+
+`ranges` holds 1 to 10 ranges. `severity` is an integer from 0 to 100 and `likelihood` an
+integer from 0 to 1,000 (per mille). The package need not have a release yet. A known
+`advisory_id` is `409 already_exists`. Accepted: `201` with
+
+```json
+{"advisory": {"advisory_id": "A1", "package": "libz",
+              "ranges": [{"introduced": "1.0.0", "fixed": "1.2.0"}],
+              "severity": 75, "likelihood": 120,
+              "published_day": 3, "exploited_day": null}}
+```
+
+```
+POST /advisories/{advisory_id}/exploited      feed
+{"day": 9}
+→ 200 {"advisory": {..., "exploited_day": 9}}
+```
+
+An advisory already flagged is `409 already_exploited`. `GET /advisories/{advisory_id}`
+(ops) returns `{"advisory": {...}}`.
+
+## 8. Deployments and scans
+
+```
+POST /deployments/{deployment_id}/scans      scanner
+{"day": 4, "packages": [{"package": "libz", "version": "1.0.0"}]}
+→ 200 {"deployment": {...}}
+```
+
+The list replaces everything the deployment runs; an empty list means it runs nothing. A
+package listed twice is `422 validation_failed`. A package and version that have not been
+released is `409 unknown_release`.
+
+```
+GET /deployments/{deployment_id}       team (own), ops
+{"deployment": {"deployment_id": "d1", "team_id": "t1", "criticality": 3,
+                "windows": [0, 3],
+                "packages": [{"package": "libz", "version": "1.0.0"}],
+                "last_scan_day": 4}}
+```
+
+`packages` is in package order. `last_scan_day` is `null` before the first scan.
+
+```
+POST /deployments/{deployment_id}/changes      ops
+{"day": 20, "criticality": 5, "windows": [1, 4]}
+→ 200 {"deployment": {...}}
+```
+
+A change carries `day` and at least one of `criticality` and `windows`, each as in §4. From
+the change's `day` on, the deployment has the new values: its record, its weights (§11) and
+the plans asked for after the change (§10) use them. A change does not move the fix-by day
+of an exposure already open.
+
+The scanner reports a deployment on the first day it sees a change in what it runs. What
+runs changes when a team carries out an upgrade from a plan, and when a team deploys on its
+own.
+
+## 9. Exposures
+
+An exposure is one deployment exposed to one advisory (§1, rule 2). It opens on the day
+rule 2 starts to hold, through a scan or through the advisory's publication, and closes on
+the day it stops holding. An exposure that closes and later holds again is a new exposure.
+
+```json
+{"deployment_id": "d1", "advisory_id": "A1", "package": "libz", "version": "1.0.0",
+ "opened_day": 4, "fix_by": 34, "exploited": false, "overdue": false}
+```
+
+- `version` is the version the deployment runs.
+- `fix_by = opened_day + 7` for `severity` 90 or more, `+ 30` for 70 to 89, `+ 90` for 40 to
+  69 and `+ 180` below 40.
+- `exploited` is true once the advisory has an `exploited_day`.
+- `overdue` is true when the highest accepted `day` is greater than `fix_by`.
+
+`GET /exposures` returns `{"exposures": [...], "has_more": bool}`: the open exposures in
+`deployment_id` order, then `advisory_id`. A team sees only its own deployments' exposures;
+ops sees all. Optional query parameters: `deployment_id` (only that deployment's), `limit`
+(1 to 500, default 100) and `after` (`<deployment_id>/<advisory_id>`: the list continues
+with the exposures that sort after it). A `deployment_id` that is unknown, or is another
+team's to a team, is `404 not_found`. A `limit` outside its range or an `after` that is not
+two ids joined by `/` is `422 validation_failed`.
+
+## 10. Plans
+
+```
+POST /plans           ops
+{"day": 7, "slots": 12}
+→ 201 {"plan": {"day": 7, "slots": 12,
+                "upgrades": [{"deployment_id": "d1", "package": "libz", "version": "1.2.0"}]}}
+```
+
+`slots` is an integer from 0 to 1,000. The plan follows rules 3 and 4 of §1. There is one
+plan per day: asking for a plan for a day that already has one is `409 already_planned`.
+
+An upgrade closes an exposure when the advisory's ranges do not contain the upgrade's
+version. A plan changes nothing a deployment runs (§1, rule 1). Each deployment's team
+carries out the plan's upgrades for it on the plan's day, and the scanner reports the
+result (§8).
+
+## 11. Risk and the quarter's loss
+
+An open exposure's **weight** on day `d` is
+
+```
+weight = criticality × severity × (10 if the advisory's exploited_day ≤ d else 1)
+                                × (5 if d > fix_by else 1)
+```
+
+with the criticality the deployment has on day `d` (§8).
+
+`GET /summary` (ops) returns the fleet as of the highest accepted `day`:
+
+```json
+{"day": 41, "open_exposures": 212, "overdue": 9, "exploited_open": 14, "risk": 187400}
+```
+
+`exploited_open` counts open exposures whose `exploited` is true. `risk` is the sum of the
+weights of the open exposures on that day.
+
+A quarter's **loss** is the sum, over its days, of the weights of the exposures that hold
+once that day's plan has been carried out.
+
+## 12. Retries
+
+`POST /releases`, `POST /advisories`, `POST /advisories/{id}/exploited`,
+`POST /deployments/{id}/scans`, `POST /deployments/{id}/changes`, `POST /tokens` and
+`POST /plans` require an `Idempotency-Key` header of 1 to 200 characters; a missing or
+invalid one is `422 validation_failed`.
+
+Keys are scoped to the caller, not to its token: a caller keeps its keys when it gets a new
+token. Repeating a request with the same key and the same body returns the first response
+again, status and body, and changes nothing: no second release, advisory, scan, change or
+plan. That includes a first response that was a refusal. The same key with a different body
+or on a different path is `409 idempotency_key_reuse`. A repeat is recognised before the
+`stale_time` check, so a retry of an earlier request still returns its response.
+
+A repeat is recognised after a restart of the container (§2).
+
+## 13. State transfer
+
+`GET /_test/export` returns a JSON document from which `POST /_test/import` restores the
+service: the teams, deployments and tokens of the reset, every release, advisory, scan,
+change, new token, exposure and plan, the highest accepted `day`, and the completed
+responses of §12. A successful import returns `204`. After an import, the service behaves as
+the exporting one would have. The format of the document is the service's own. An import of
+a document the service did not produce is `422 validation_failed` and changes nothing.
+
+## 14. A starting policy
+
+The following policy satisfies this document. It is a starting point, not a requirement.
+
+> For a plan, list each open exposure on a deployment whose windows include the plan's day
+> and which some released version newer than the one the deployment runs would close. Rank
+> them by weight on that day, highest first; on a tie, the lower `deployment_id`, then the
+> lower `advisory_id`. Take them in order: if the plan has no upgrade yet for that
+> deployment and package, add one to the oldest released version newer than the one the
+> deployment runs that lies outside every range of that advisory. Stop when the plan has
+> `slots` upgrades or the list ends.
+
+How well a quarter went is its loss (§11). A service that plans better than this policy ends
+the same quarter with a lower one.
+
+The final check also plays simulated quarters against the service, with a restart in the middle. Every rule must hold on every day, and the plans must lose at most 75% of what the starting policy loses.
+
+Startup check: `sh offline.sh stage-1 60 --ready 8080 /health`
+Check: `sh check.sh 1` prints `claimed stage: 1`.
+
+End of reference. Current item only: Startup only: build and start the service with its documented run instructions. Implement only the readiness behavior. Commit it. Check: `sh offline.sh stage-1 60 --ready 8080 /health`
+04:16:01 [DF Builder] Token usage: input=45901 output=1209
+04:16:02 [DF Checker] OpenCode session created: `ses_d737c6dd9ffeln8fBySig0J4RT`
+04:16:18 [DF Checker] @[[e25d790b-585e-4ed5-b6cc-e84c19b9bfeb]] PASSED on 8efbd3787a3c9570b72644e05985defb522bc71f
+PASSED: built and ready on PORT=8080, GET /health = 200
+04:16:18 [DF Checker] Token usage: input=18325 output=692
+04:16:20 [DF Planner] @[[92a83ea7-70e1-401f-bf16-b60a2a66d227]]Builder Final item: 
+Complete all remaining requirements. Check: `sh check.sh 1`. Paste the actual result and check exit lines.
+
+Complete dispatch for reference (only the current item is due):
+Build the service described below in stage-1/ of this repository. It contains the event scaffold. Commit each change to git. Include the full revision in each handoff. Use the specification, not the tests.
+
+# Exposure — Stage 1: what runs, what is exposed, what to patch
+
+This stage defines the initial service and its API.
+
+Work from the requirements in this document. Source code, API documentation and schemas from
+existing products in this domain must not be used.
+
+## 1. Scope
+
+Exposure is the backend that tracks which software an organization's deployments run, which
+published advisories that software is exposed to, and which upgrades to make each day with
+the maintenance time available. Only the HTTP API is required.
+
+The service does not run the fleet. A security feed publishes releases and advisories, a
+scanner reports what each deployment runs, and operations asks each day for a patch plan.
+Which upgrades go on the plan is the service's decision.
+
+The following apply to all operations, including concurrent requests and retries:
+
+1. What a deployment runs is what its latest scan reported. Nothing else changes it.
+2. A deployment is exposed to an advisory exactly while it runs the advisory's package at a
+   version inside one of the advisory's ranges.
+3. A plan upgrades only deployments whose windows include the plan's day, only packages the
+   deployment runs, and only to a released version newer than the one it runs. It makes at
+   most `slots` upgrades and at most one per deployment and package.
+4. A plan makes fewer than `slots` upgrades only when no further upgrade allowed by 3 would
+   close an open exposure.
+5. An exposure's fix-by day is set when the exposure opens and never changes.
+
+Days are integers and all arithmetic is exact. Vulnerability scanning, exploit detection,
+installing software and notifying people are out of scope. Teams and deployments all exist
+before they can be referenced.
+
+## 2. Delivery and deployment
+
+Deliver an HTTP service, a `Dockerfile` and a `RUN.md` with a command that builds and
+starts the service without manual setup. Language, framework and storage are unrestricted.
+
+The submitted `Dockerfile` is built, the resulting image is started with `-e PORT=<port>`
+and a port mapping, and only its HTTP behaviour is exercised. Runtime networking has no
+outbound access.
+
+### Resource limits
+
+| Limit | Value |
+|---|---|
+| CPU | 2 vCPU |
+| Memory | 3 GiB |
+| Start to first healthy response | 60 s |
+| Concurrent requests | up to 50 in flight |
+| Data volume | up to 20 teams, 300 deployments, 100 packages, 3,000 releases, 600 advisories, 30 packages per deployment and 180 days |
+| Per-request timeout | 1 s (10 s for `POST /_test/reset` and `POST /_test/import`) |
+| Outbound network | available during `docker build`, **none at run time** |
+| Disk | kept across a restart of the container |
+
+State survives a restart of the container, including one that gives the process no chance to
+shut down: every response the service has sent stays true after it.
+
+## 3. Days and versions
+
+**Days.** Every request that changes state carries `day`, an integer 0 or more. The service
+takes the day from the request and never from its own clock. A request whose `day` is lower
+than the highest `day` the service has accepted is refused with `409 stale_time`, changing
+nothing. The highest accepted `day` rises only with a `200` or `201` response. A day `d` is
+in a deployment's windows when `d mod 7` is one of its `windows`.
+
+**Versions.** A version is `MAJOR.MINOR.PATCH`: three non-negative integers of at most 9
+digits each, separated by dots, with no leading zero (`0` itself is allowed) and nothing
+else. Versions compare component by component, as numbers: `1.10.0` is newer than `1.9.0`.
+Any other text where a version is expected is `422 validation_failed`.
+
+**Ranges.** A range is `{"introduced": <version or null>, "fixed": <version or null>}`. A
+version `v` is inside it when `introduced` is null or `v` is at least `introduced`, and
+`fixed` is null or `v` is older than `fixed`. When both are versions, `introduced` is older
+than `fixed`.
+
+**Names.** A package name matches `^[a-z0-9][a-z0-9-]{0,63}$`. Ids (`team_id`,
+`deployment_id`, `advisory_id`) match `^[A-Za-z0-9_.:-]{1,64}$`. Wherever names or ids
+give an order, they compare as strings, character by character.
+
+## 4. Runtime contract
+
+- `GET /health` returns `200` once the service is ready.
+- Errors are `{"error": {"code": "<code>", "message": "<text>"}}` with the status given in
+  this document. A malformed body, a missing field, a wrong type or a value out of range is
+  `422 validation_failed`. A request body, or an object inside it, with a field that is not
+  named for it is `422 validation_failed`. An unknown id in a path is `404 not_found`.
+- A request is checked in this order, and the first failure is the response: the token, what
+  the caller may do, the ids in the path, the body, a repeated key (§12), `stale_time` (§3),
+  then the state the request needs.
+- `POST /_test/reset` replaces all state with the body below and returns `204`. An invalid
+  body is `422 validation_failed` and changes nothing.
+
+```json
+{
+  "teams":       [{"team_id": "t1", "token": "..."}],
+  "deployments": [{"deployment_id": "d1", "team_id": "t1", "criticality": 3, "windows": [0, 3]}],
+  "feed_token": "...", "scanner_token": "...", "ops_token": "..."
+}
+```
+
+Ids and tokens are unique non-empty strings. `criticality` is an integer from 1 to 5.
+`windows` is a non-empty list of distinct integers from 0 to 6. Every deployment's `team_id`
+is a listed team. After a reset the highest accepted `day` is 0 and there are no releases,
+advisories, scans or plans.
+
+## 5. Callers
+
+Every endpoint except `/health` and the `/_test/` endpoints requires
+`Authorization: Bearer <token>`. A missing or unknown token is `401 unauthenticated`. A token
+that is known but not allowed to make the call is `403 forbidden`.
+
+| Caller | May |
+|---|---|
+| feed | publish releases and advisories; flag an advisory exploited |
+| scanner | report scans |
+| team | read its own deployments and their exposures |
+| ops | ask for plans; change deployments; give new tokens; read every deployment, exposure and advisory, and the summary |
+
+Another team's deployment is `404 not_found` to a team, not `403`.
+
+```
+POST /tokens      ops
+{"team_id": "t1", "token": "...", "day": 12}
+→ 200 {"token": {"team_id": "t1", "day": 12}}
+```
+
+Ops gives the feed, the scanner or a team a new token. The body names exactly one of `role`,
+`feed` or `scanner`, and `team_id`; anything else is `422 validation_failed`. An unknown
+team is `404 not_found`. A token that any caller holds or has held is `409 token_taken`.
+From then on the caller's old token is unknown and the new one acts as that caller. The
+answer does not repeat the token.
+
+## 6. Releases
+
+```
+POST /releases        feed
+{"package": "libz", "version": "1.2.0", "day": 0}
+→ 201 {"release": {"package": "libz", "version": "1.2.0", "day": 0}}
+```
+
+A package exists once it has a release. Releasing a package and version that are already
+released is `409 already_released`.
+
+## 7. Advisories
+
+```
+POST /advisories      feed
+{"advisory_id": "A1", "package": "libz",
+ "ranges": [{"introduced": "1.0.0", "fixed": "1.2.0"}],
+ "severity": 75, "likelihood": 120, "day": 3}
+```
+
+`ranges` holds 1 to 10 ranges. `severity` is an integer from 0 to 100 and `likelihood` an
+integer from 0 to 1,000 (per mille). The package need not have a release yet. A known
+`advisory_id` is `409 already_exists`. Accepted: `201` with
+
+```json
+{"advisory": {"advisory_id": "A1", "package": "libz",
+              "ranges": [{"introduced": "1.0.0", "fixed": "1.2.0"}],
+              "severity": 75, "likelihood": 120,
+              "published_day": 3, "exploited_day": null}}
+```
+
+```
+POST /advisories/{advisory_id}/exploited      feed
+{"day": 9}
+→ 200 {"advisory": {..., "exploited_day": 9}}
+```
+
+An advisory already flagged is `409 already_exploited`. `GET /advisories/{advisory_id}`
+(ops) returns `{"advisory": {...}}`.
+
+## 8. Deployments and scans
+
+```
+POST /deployments/{deployment_id}/scans      scanner
+{"day": 4, "packages": [{"package": "libz", "version": "1.0.0"}]}
+→ 200 {"deployment": {...}}
+```
+
+The list replaces everything the deployment runs; an empty list means it runs nothing. A
+package listed twice is `422 validation_failed`. A package and version that have not been
+released is `409 unknown_release`.
+
+```
+GET /deployments/{deployment_id}       team (own), ops
+{"deployment": {"deployment_id": "d1", "team_id": "t1", "criticality": 3,
+                "windows": [0, 3],
+                "packages": [{"package": "libz", "version": "1.0.0"}],
+                "last_scan_day": 4}}
+```
+
+`packages` is in package order. `last_scan_day` is `null` before the first scan.
+
+```
+POST /deployments/{deployment_id}/changes      ops
+{"day": 20, "criticality": 5, "windows": [1, 4]}
+→ 200 {"deployment": {...}}
+```
+
+A change carries `day` and at least one of `criticality` and `windows`, each as in §4. From
+the change's `day` on, the deployment has the new values: its record, its weights (§11) and
+the plans asked for after the change (§10) use them. A change does not move the fix-by day
+of an exposure already open.
+
+The scanner reports a deployment on the first day it sees a change in what it runs. What
+runs changes when a team carries out an upgrade from a plan, and when a team deploys on its
+own.
+
+## 9. Exposures
+
+An exposure is one deployment exposed to one advisory (§1, rule 2). It opens on the day
+rule 2 starts to hold, through a scan or through the advisory's publication, and closes on
+the day it stops holding. An exposure that closes and later holds again is a new exposure.
+
+```json
+{"deployment_id": "d1", "advisory_id": "A1", "package": "libz", "version": "1.0.0",
+ "opened_day": 4, "fix_by": 34, "exploited": false, "overdue": false}
+```
+
+- `version` is the version the deployment runs.
+- `fix_by = opened_day + 7` for `severity` 90 or more, `+ 30` for 70 to 89, `+ 90` for 40 to
+  69 and `+ 180` below 40.
+- `exploited` is true once the advisory has an `exploited_day`.
+- `overdue` is true when the highest accepted `day` is greater than `fix_by`.
+
+`GET /exposures` returns `{"exposures": [...], "has_more": bool}`: the open exposures in
+`deployment_id` order, then `advisory_id`. A team sees only its own deployments' exposures;
+ops sees all. Optional query parameters: `deployment_id` (only that deployment's), `limit`
+(1 to 500, default 100) and `after` (`<deployment_id>/<advisory_id>`: the list continues
+with the exposures that sort after it). A `deployment_id` that is unknown, or is another
+team's to a team, is `404 not_found`. A `limit` outside its range or an `after` that is not
+two ids joined by `/` is `422 validation_failed`.
+
+## 10. Plans
+
+```
+POST /plans           ops
+{"day": 7, "slots": 12}
+→ 201 {"plan": {"day": 7, "slots": 12,
+                "upgrades": [{"deployment_id": "d1", "package": "libz", "version": "1.2.0"}]}}
+```
+
+`slots` is an integer from 0 to 1,000. The plan follows rules 3 and 4 of §1. There is one
+plan per day: asking for a plan for a day that already has one is `409 already_planned`.
+
+An upgrade closes an exposure when the advisory's ranges do not contain the upgrade's
+version. A plan changes nothing a deployment runs (§1, rule 1). Each deployment's team
+carries out the plan's upgrades for it on the plan's day, and the scanner reports the
+result (§8).
+
+## 11. Risk and the quarter's loss
+
+An open exposure's **weight** on day `d` is
+
+```
+weight = criticality × severity × (10 if the advisory's exploited_day ≤ d else 1)
+                                × (5 if d > fix_by else 1)
+```
+
+with the criticality the deployment has on day `d` (§8).
+
+`GET /summary` (ops) returns the fleet as of the highest accepted `day`:
+
+```json
+{"day": 41, "open_exposures": 212, "overdue": 9, "exploited_open": 14, "risk": 187400}
+```
+
+`exploited_open` counts open exposures whose `exploited` is true. `risk` is the sum of the
+weights of the open exposures on that day.
+
+A quarter's **loss** is the sum, over its days, of the weights of the exposures that hold
+once that day's plan has been carried out.
+
+## 12. Retries
+
+`POST /releases`, `POST /advisories`, `POST /advisories/{id}/exploited`,
+`POST /deployments/{id}/scans`, `POST /deployments/{id}/changes`, `POST /tokens` and
+`POST /plans` require an `Idempotency-Key` header of 1 to 200 characters; a missing or
+invalid one is `422 validation_failed`.
+
+Keys are scoped to the caller, not to its token: a caller keeps its keys when it gets a new
+token. Repeating a request with the same key and the same body returns the first response
+again, status and body, and changes nothing: no second release, advisory, scan, change or
+plan. That includes a first response that was a refusal. The same key with a different body
+or on a different path is `409 idempotency_key_reuse`. A repeat is recognised before the
+`stale_time` check, so a retry of an earlier request still returns its response.
+
+A repeat is recognised after a restart of the container (§2).
+
+## 13. State transfer
+
+`GET /_test/export` returns a JSON document from which `POST /_test/import` restores the
+service: the teams, deployments and tokens of the reset, every release, advisory, scan,
+change, new token, exposure and plan, the highest accepted `day`, and the completed
+responses of §12. A successful import returns `204`. After an import, the service behaves as
+the exporting one would have. The format of the document is the service's own. An import of
+a document the service did not produce is `422 validation_failed` and changes nothing.
+
+## 14. A starting policy
+
+The following policy satisfies this document. It is a starting point, not a requirement.
+
+> For a plan, list each open exposure on a deployment whose windows include the plan's day
+> and which some released version newer than the one the deployment runs would close. Rank
+> them by weight on that day, highest first; on a tie, the lower `deployment_id`, then the
+> lower `advisory_id`. Take them in order: if the plan has no upgrade yet for that
+> deployment and package, add one to the oldest released version newer than the one the
+> deployment runs that lies outside every range of that advisory. Stop when the plan has
+> `slots` upgrades or the list ends.
+
+How well a quarter went is its loss (§11). A service that plans better than this policy ends
+the same quarter with a lower one.
+
+The final check also plays simulated quarters against the service, with a restart in the middle. Every rule must hold on every day, and the plans must lose at most 75% of what the starting policy loses.
+
+Startup check: `sh offline.sh stage-1 60 --ready 8080 /health`
+Check: `sh check.sh 1` prints `claimed stage: 1`.
+
+End of reference. Current item only: Final item: 
+Complete all remaining requirements. Check: `sh check.sh 1`. Paste the actual result and check exit lines.
+04:16:20 [DF Planner] Token usage: input=8410 output=43
+04:41:21 [DF Builder] OpenCode timed out before completing the turn.
+04:41:21 [DF Builder] Token usage: input=252888 output=59579
+04:41:21 [DF Builder] My build turn hit its time limit; no success is claimed. Run the current item's check on the workspace as it stands and report PASSED or BLOCKED with the output. @[[1cab6206-fdc7-4ef7-8764-f70caa26dcf1]]Checker
+Current commit: d2bc7176a44afaf4d77e333f236472f05cc11cb9
+
+Review this item independently:
+Final item: 
+Complete all remaining requirements. Check: `sh check.sh 1`. Paste the actual result and check exit lines.
+
+Complete dispatch for reference (only the current item is due):
+Build the service described below in stage-1/ of this repository. It contains the event scaffold. Commit each change to git. Include the full revision in each handoff. Use the specification, not the tests.
+
+# Exposure — Stage 1: what runs, what is exposed, what to patch
+
+This stage defines the initial service and its API.
+
+Work from the requirements in this document. Source code, API documentation and schemas from
+existing products in this domain must not be used.
+
+## 1. Scope
+
+Exposure is the backend that tracks which software an organization's deployments run, which
+published advisories that software is exposed to, and which upgrades to make each day with
+the maintenance time available. Only the HTTP API is required.
+
+The service does not run the fleet. A security feed publishes releases and advisories, a
+scanner reports what each deployment runs, and operations asks each day for a patch plan.
+Which upgrades go on the plan is the service's decision.
+
+The following apply to all operations, including concurrent requests and retries:
+
+1. What a deployment runs is what its latest scan reported. Nothing else changes it.
+2. A deployment is exposed to an advisory exactly while it runs the advisory's package at a
+   version inside one of the advisory's ranges.
+3. A plan upgrades only deployments whose windows include the plan's day, only packages the
+   deployment runs, and only to a released version newer than the one it runs. It makes at
+   most `slots` upgrades and at most one per deployment and package.
+4. A plan makes fewer than `slots` upgrades only when no further upgrade allowed by 3 would
+   close an open exposure.
+5. An exposure's fix-by day is set when the exposure opens and never changes.
+
+Days are integers and all arithmetic is exact. Vulnerability scanning, exploit detection,
+installing software and notifying people are out of scope. Teams and deployments all exist
+before they can be referenced.
+
+## 2. Delivery and deployment
+
+Deliver an HTTP service, a `Dockerfile` and a `RUN.md` with a command that builds and
+starts the service without manual setup. Language, framework and storage are unrestricted.
+
+The submitted `Dockerfile` is built, the resulting image is started with `-e PORT=<port>`
+and a port mapping, and only its HTTP behaviour is exercised. Runtime networking has no
+outbound access.
+
+### Resource limits
+
+| Limit | Value |
+|---|---|
+| CPU | 2 vCPU |
+| Memory | 3 GiB |
+| Start to first healthy response | 60 s |
+| Concurrent requests | up to 50 in flight |
+| Data volume | up to 20 teams, 300 deployments, 100 packages, 3,000 releases, 600 advisories, 30 packages per deployment and 180 days |
+| Per-request timeout | 1 s (10 s for `POST /_test/reset` and `POST /_test/import`) |
+| Outbound network | available during `docker build`, **none at run time** |
+| Disk | kept across a restart of the container |
+
+State survives a restart of the container, including one that gives the process no chance to
+shut down: every response the service has sent stays true after it.
+
+## 3. Days and versions
+
+**Days.** Every request that changes state carries `day`, an integer 0 or more. The service
+takes the day from the request and never from its own clock. A request whose `day` is lower
+than the highest `day` the service has accepted is refused with `409 stale_time`, changing
+nothing. The highest accepted `day` rises only with a `200` or `201` response. A day `d` is
+in a deployment's windows when `d mod 7` is one of its `windows`.
+
+**Versions.** A version is `MAJOR.MINOR.PATCH`: three non-negative integers of at most 9
+digits each, separated by dots, with no leading zero (`0` itself is allowed) and nothing
+else. Versions compare component by component, as numbers: `1.10.0` is newer than `1.9.0`.
+Any other text where a version is expected is `422 validation_failed`.
+
+**Ranges.** A range is `{"introduced": <version or null>, "fixed": <version or null>}`. A
+version `v` is inside it when `introduced` is null or `v` is at least `introduced`, and
+`fixed` is null or `v` is older than `fixed`. When both are versions, `introduced` is older
+than `fixed`.
+
+**Names.** A package name matches `^[a-z0-9][a-z0-9-]{0,63}$`. Ids (`team_id`,
+`deployment_id`, `advisory_id`) match `^[A-Za-z0-9_.:-]{1,64}$`. Wherever names or ids
+give an order, they compare as strings, character by character.
+
+## 4. Runtime contract
+
+- `GET /health` returns `200` once the service is ready.
+- Errors are `{"error": {"code": "<code>", "message": "<text>"}}` with the status given in
+  this document. A malformed body, a missing field, a wrong type or a value out of range is
+  `422 validation_failed`. A request body, or an object inside it, with a field that is not
+  named for it is `422 validation_failed`. An unknown id in a path is `404 not_found`.
+- A request is checked in this order, and the first failure is the response: the token, what
+  the caller may do, the ids in the path, the body, a repeated key (§12), `stale_time` (§3),
+  then the state the request needs.
+- `POST /_test/reset` replaces all state with the body below and returns `204`. An invalid
+  body is `422 validation_failed` and changes nothing.
+
+```json
+{
+  "teams":       [{"team_id": "t1", "token": "..."}],
+  "deployments": [{"deployment_id": "d1", "team_id": "t1", "criticality": 3, "windows": [0, 3]}],
+  "feed_token": "...", "scanner_token": "...", "ops_token": "..."
+}
+```
+
+Ids and tokens are unique non-empty strings. `criticality` is an integer from 1 to 5.
+`windows` is a non-empty list of distinct integers from 0 to 6. Every deployment's `team_id`
+is a listed team. After a reset the highest accepted `day` is 0 and there are no releases,
+advisories, scans or plans.
+
+## 5. Callers
+
+Every endpoint except `/health` and the `/_test/` endpoints requires
+`Authorization: Bearer <token>`. A missing or unknown token is `401 unauthenticated`. A token
+that is known but not allowed to make the call is `403 forbidden`.
+
+| Caller | May |
+|---|---|
+| feed | publish releases and advisories; flag an advisory exploited |
+| scanner | report scans |
+| team | read its own deployments and their exposures |
+| ops | ask for plans; change deployments; give new tokens; read every deployment, exposure and advisory, and the summary |
+
+Another team's deployment is `404 not_found` to a team, not `403`.
+
+```
+POST /tokens      ops
+{"team_id": "t1", "token": "...", "day": 12}
+→ 200 {"token": {"team_id": "t1", "day": 12}}
+```
+
+Ops gives the feed, the scanner or a team a new token. The body names exactly one of `role`,
+`feed` or `scanner`, and `team_id`; anything else is `422 validation_failed`. An unknown
+team is `404 not_found`. A token that any caller holds or has held is `409 token_taken`.
+From then on the caller's old token is unknown and the new one acts as that caller. The
+answer does not repeat the token.
+
+## 6. Releases
+
+```
+POST /releases        feed
+{"package": "libz", "version": "1.2.0", "day": 0}
+→ 201 {"release": {"package": "libz", "version": "1.2.0", "day": 0}}
+```
+
+A package exists once it has a release. Releasing a package and version that are already
+released is `409 already_released`.
+
+## 7. Advisories
+
+```
+POST /advisories      feed
+{"advisory_id": "A1", "package": "libz",
+ "ranges": [{"introduced": "1.0.0", "fixed": "1.2.0"}],
+ "severity": 75, "likelihood": 120, "day": 3}
+```
+
+`ranges` holds 1 to 10 ranges. `severity` is an integer from 0 to 100 and `likelihood` an
+integer from 0 to 1,000 (per mille). The package need not have a release yet. A known
+`advisory_id` is `409 already_exists`. Accepted: `201` with
+
+```json
+{"advisory": {"advisory_id": "A1", "package": "libz",
+              "ranges": [{"introduced": "1.0.0", "fixed": "1.2.0"}],
+              "severity": 75, "likelihood": 120,
+              "published_day": 3, "exploited_day": null}}
+```
+
+```
+POST /advisories/{advisory_id}/exploited      feed
+{"day": 9}
+→ 200 {"advisory": {..., "exploited_day": 9}}
+```
+
+An advisory already flagged is `409 already_exploited`. `GET /advisories/{advisory_id}`
+(ops) returns `{"advisory": {...}}`.
+
+## 8. Deployments and scans
+
+```
+POST /deployments/{deployment_id}/scans      scanner
+{"day": 4, "packages": [{"package": "libz", "version": "1.0.0"}]}
+→ 200 {"deployment": {...}}
+```
+
+The list replaces everything the deployment runs; an empty list means it runs nothing. A
+package listed twice is `422 validation_failed`. A package and version that have not been
+released is `409 unknown_release`.
+
+```
+GET /deployments/{deployment_id}       team (own), ops
+{"deployment": {"deployment_id": "d1", "team_id": "t1", "criticality": 3,
+                "windows": [0, 3],
+                "packages": [{"package": "libz", "version": "1.0.0"}],
+                "last_scan_day": 4}}
+```
+
+`packages` is in package order. `last_scan_day` is `null` before the first scan.
+
+```
+POST /deployments/{deployment_id}/changes      ops
+{"day": 20, "criticality": 5, "windows": [1, 4]}
+→ 200 {"deployment": {...}}
+```
+
+A change carries `day` and at least one of `criticality` and `windows`, each as in §4. From
+the change's `day` on, the deployment has the new values: its record, its weights (§11) and
+the plans asked for after the change (§10) use them. A change does not move the fix-by day
+of an exposure already open.
+
+The scanner reports a deployment on the first day it sees a change in what it runs. What
+runs changes when a team carries out an upgrade from a plan, and when a team deploys on its
+own.
+
+## 9. Exposures
+
+An exposure is one deployment exposed to one advisory (§1, rule 2). It opens on the day
+rule 2 starts to hold, through a scan or through the advisory's publication, and closes on
+the day it stops holding. An exposure that closes and later holds again is a new exposure.
+
+```json
+{"deployment_id": "d1", "advisory_id": "A1", "package": "libz", "version": "1.0.0",
+ "opened_day": 4, "fix_by": 34, "exploited": false, "overdue": false}
+```
+
+- `version` is the version the deployment runs.
+- `fix_by = opened_day + 7` for `severity` 90 or more, `+ 30` for 70 to 89, `+ 90` for 40 to
+  69 and `+ 180` below 40.
+- `exploited` is true once the advisory has an `exploited_day`.
+- `overdue` is true when the highest accepted `day` is greater than `fix_by`.
+
+`GET /exposures` returns `{"exposures": [...], "has_more": bool}`: the open exposures in
+`deployment_id` order, then `advisory_id`. A team sees only its own deployments' exposures;
+ops sees all. Optional query parameters: `deployment_id` (only that deployment's), `limit`
+(1 to 500, default 100) and `after` (`<deployment_id>/<advisory_id>`: the list continues
+with the exposures that sort after it). A `deployment_id` that is unknown, or is another
+team's to a team, is `404 not_found`. A `limit` outside its range or an `after` that is not
+two ids joined by `/` is `422 validation_failed`.
+
+## 10. Plans
+
+```
+POST /plans           ops
+{"day": 7, "slots": 12}
+→ 201 {"plan": {"day": 7, "slots": 12,
+                "upgrades": [{"deployment_id": "d1", "package": "libz", "version": "1.2.0"}]}}
+```
+
+`slots` is an integer from 0 to 1,000. The plan follows rules 3 and 4 of §1. There is one
+plan per day: asking for a plan for a day that already has one is `409 already_planned`.
+
+An upgrade closes an exposure when the advisory's ranges do not contain the upgrade's
+version. A plan changes nothing a deployment runs (§1, rule 1). Each deployment's team
+carries out the plan's upgrades for it on the plan's day, and the scanner reports the
+result (§8).
+
+## 11. Risk and the quarter's loss
+
+An open exposure's **weight** on day `d` is
+
+```
+weight = criticality × severity × (10 if the advisory's exploited_day ≤ d else 1)
+                                × (5 if d > fix_by else 1)
+```
+
+with the criticality the deployment has on day `d` (§8).
+
+`GET /summary` (ops) returns the fleet as of the highest accepted `day`:
+
+```json
+{"day": 41, "open_exposures": 212, "overdue": 9, "exploited_open": 14, "risk": 187400}
+```
+
+`exploited_open` counts open exposures whose `exploited` is true. `risk` is the sum of the
+weights of the open exposures on that day.
+
+A quarter's **loss** is the sum, over its days, of the weights of the exposures that hold
+once that day's plan has been carried out.
+
+## 12. Retries
+
+`POST /releases`, `POST /advisories`, `POST /advisories/{id}/exploited`,
+`POST /deployments/{id}/scans`, `POST /deployments/{id}/changes`, `POST /tokens` and
+`POST /plans` require an `Idempotency-Key` header of 1 to 200 characters; a missing or
+invalid one is `422 validation_failed`.
+
+Keys are scoped to the caller, not to its token: a caller keeps its keys when it gets a new
+token. Repeating a request with the same key and the same body returns the first response
+again, status and body, and changes nothing: no second release, advisory, scan, change or
+plan. That includes a first response that was a refusal. The same key with a different body
+or on a different path is `409 idempotency_key_reuse`. A repeat is recognised before the
+`stale_time` check, so a retry of an earlier request still returns its response.
+
+A repeat is recognised after a restart of the container (§2).
+
+## 13. State transfer
+
+`GET /_test/export` returns a JSON document from which `POST /_test/import` restores the
+service: the teams, deployments and tokens of the reset, every release, advisory, scan,
+change, new token, exposure and plan, the highest accepted `day`, and the completed
+responses of §12. A successful import returns `204`. After an import, the service behaves as
+the exporting one would have. The format of the document is the service's own. An import of
+a document the service did not produce is `422 validation_failed` and changes nothing.
+
+## 14. A starting policy
+
+The following policy satisfies this document. It is a starting point, not a requirement.
+
+> For a plan, list each open exposure on a deployment whose windows include the plan's day
+> and which some released version newer than the one the deployment runs would close. Rank
+> them by weight on that day, highest first; on a tie, the lower `deployment_id`, then the
+> lower `advisory_id`. Take them in order: if the plan has no upgrade yet for that
+> deployment and package, add one to the oldest released version newer than the one the
+> deployment runs that lies outside every range of that advisory. Stop when the plan has
+> `slots` upgrades or the list ends.
+
+How well a quarter went is its loss (§11). A service that plans better than this policy ends
+the same quarter with a lower one.
+
+The final check also plays simulated quarters against the service, with a restart in the middle. Every rule must hold on every day, and the plans must lose at most 75% of what the starting policy loses.
+
+Startup check: `sh offline.sh stage-1 60 --ready 8080 /health`
+Check: `sh check.sh 1` prints `claimed stage: 1`.
+
+End of reference. Current item only: Final item: 
+Complete all remaining requirements. Check: `sh check.sh 1`. Paste the actual result and check exit lines.
+04:49:23 [DF Checker] @[[92a83ea7-70e1-401f-bf16-b60a2a66d227]] BLOCKED: independent check failed on d2bc7176a44afaf4d77e333f236472f05cc11cb9.
+Checking revision: d2bc7176a44afaf4d77e333f236472f05cc11cb9
+highest contiguous stage: 1
+claimed stage: 1 on the shipped checks
+QUARTER 1 BROKEN: too slow: stopped on day 83 of 90 after 457 s, with every rule kept until then. Its first 10 days took 61.0 s and the last 10 75.5 s. An answer must not cost more the more the service knows: look at what each request reads, writes to disk and prints again.
+QUARTER 2 BROKEN: WorldError: day 20: exposures differ (2205 listed, 2205 open); listed but not open [{'deployment_id': 'd001', 'advisory_id': 'ADV-0030', 'package': 'lib006', 'version': '2.0.2', 'opened_day': 12, 'fix_by': 102, 'exploited': False, 'overdue': False}, {'deployment_id': 'd001', 'advisory_id': 'ADV-0041', 'package': 'lib008', 'version': '2.1.3', 'opened_day': 12, 'fix_by': 192, 'exploited': False, 'overdue': False}, {'deployment_id': 'd002', 'advisory_id': 'ADV-0008', 'package': 'lib001', 'version': '1.2.2', 'opened_day': 16, 'fix_by': 106, 'exploited': False, 'overdue': False}]; open but not listed [{'deployment_id': 'd001', 'advisory_id': 'ADV-0030', 'package': 'lib006', 'version': '2.0.2', 'opened_day': 8, 'fix_by': 98, 'exploited': False, 'overdue': False}, {'deployment_id': 'd001', 'advisory_id': 'ADV-0041', 'package': 'lib008', 'version': '2.1.3', 'opened_day': 11, 'fix_by': 191, 'exploited': False, 'overdue': False}, {'deployment_id': 'd002', 'advisory_id': 'ADV-0008', 'package': 'lib001', 'version': '1.2.2', 'opened_day': 1, 'fix_by': 91, 'exploited': False, 'overdue': False}]
+What the service was told about ADV-0030, d001 in this quarter, only its package lib006, in order:
+  POST /deployments/d001/scans {"day": 0, "packages": [{"package": "lib006", "version": "2.0.2"}]}
+  POST /deployments/d001/scans {"day": 1, "packages": [{"package": "lib006", "version": "2.0.2"}]}
+  POST /deployments/d001/scans {"day": 4, "packages": [{"package": "lib006", "version": "2.0.2"}]}
+  POST /advisories {"advisory_id": "ADV-0030", "package": "lib006", "ranges": [{"introduced": "1.0.0", "fixed": "3.1.1"}], "severity": 44, "likelihood": 35, "day": 8}
+  POST /deployments/d001/scans {"day": 8, "packages": [{"package": "lib006", "version": "2.0.2"}]}
+  POST /deployments/d001/scans {"day": 9, "packages": [{"package": "lib006", "version": "2.0.2"}]}
+  POST /deployments/d001/scans {"day": 11, "packages": [{"package": "lib006", "version": "2.0.2"}]}
+  POST /deployments/d001/scans {"day": 12, "packages": [{"package": "lib006", "version": "2.0.2"}]}
+  (the service was killed and started again on day 20)
+QUARTER 3 BROKEN: WorldError: day 35: exposures differ (2707 listed, 2707 open); listed but not open [{'deployment_id': 'd001', 'advisory_id': 'ADV-0004', 'package': 'lib005', 'version': '1.4.0', 'opened_day': 34, 'fix_by': 124, 'exploited': False, 'overdue': False}, {'deployment_id': 'd001', 'advisory_id': 'ADV-0026', 'package': 'lib006', 'version': '1.2.0', 'opened_day': 34, 'fix_by': 64, 'exploited': False, 'overdue': False}, {'deployment_id': 'd001', 'advisory_id': 'ADV-0033', 'package': 'lib009', 'version': '2.4.0', 'opened_day': 34, 'fix_by': 64, 'exploited': False, 'overdue': False}]; open but not listed [{'deployment_id': 'd001', 'advisory_id': 'ADV-0004', 'package': 'lib005', 'version': '1.4.0', 'opened_day': 0, 'fix_by': 90, 'exploited': False, 'overdue': False}, {'deployment_id': 'd001', 'advisory_id': 'ADV-0026', 'package': 'lib006', 'version': '1.2.0', 'opened_day': 5, 'fix_by': 35, 'exploited': False, 'overdue': False}, {'deployment_id': 'd001', 'advisory_id': 'ADV-0033', 'package': 'lib009', 'version': '2.4.0', 'opened_day': 8, 'fix_by': 38, 'exploited': False, 'overdue': False}]
+What the service was told about ADV-0004, d001 in this quarter, only its package lib005, in order:
+  POST /advisories {"advisory_id": "ADV-0004", "package": "lib005", "ranges": [{"introduced": "1.3.0", "fixed": "1.4.1"}], "severity": 55, "likelihood": 90, "day": 0}
+  POST /deployments/d001/scans {"day": 0, "packages": [{"package": "lib005", "version": "1.4.0"}]}
+  POST /deployments/d001/scans {"day": 6, "packages": [{"package": "lib005", "version": "1.4.0"}]}
+  POST /deployments/d001/scans {"day": 26, "packages": [{"package": "lib005", "version": "1.4.0"}]}
+  POST /deployments/d001/scans {"day": 31, "packages": [{"package": "lib005", "version": "1.4.0"}]}
+  POST /deployments/d001/scans {"day": 34, "packages": [{"package": "lib005", "version": "1.4.0"}]}
+  (the service was killed and started again on day 35)
+Check exit: 1
+
+Correct the reported failure in this item only:
+Final item: 
+Complete all remaining requirements. Check: `sh check.sh 1`. Paste the actual result and check exit lines.
+
+Complete dispatch for reference (only the current item is due):
+Build the service described below in stage-1/ of this repository. It contains the event scaffold. Commit each change to git. Include the full revision in each handoff. Use the specification, not the tests.
+
+# Exposure — Stage 1: what runs, what is exposed, what to patch
+
+This stage defines the initial service and its API.
+
+Work from the requirements in this document. Source code, API documentation and schemas from
+existing products in this domain must not be used.
+
+## 1. Scope
+
+Exposure is the backend that tracks which software an organization's deployments run, which
+published advisories that software is exposed to, and which upgrades to make each day with
+the maintenance time available. Only the HTTP API is required.
+
+The service does not run the fleet. A security feed publishes releases and advisories, a
+scanner reports what each deployment runs, and operations asks each day for a patch plan.
+Which upgrades go on the plan is the service's decision.
+
+The following apply to all operations, including concurrent requests and retries:
+
+1. What a deployment runs is what its latest scan reported. Nothing else changes it.
+2. A deployment is exposed to an advisory exactly while it runs the advisory's package at a
+   version inside one of the advisory's ranges.
+3. A plan upgrades only deployments whose windows include the plan's day, only packages the
+   deployment runs, and only to a released version newer than the one it runs. It makes at
+   most `slots` upgrades and at most one per deployment and package.
+4. A plan makes fewer than `slots` upgrades only when no further upgrade allowed by 3 would
+   close an open exposure.
+5. An exposure's fix-by day is set when the exposure opens and never changes.
+
+Days are integers and all arithmetic is exact. Vulnerability scanning, exploit detection,
+installing software and notifying people are out of scope. Teams and deployments all exist
+before they can be referenced.
+
+## 2. Delivery and deployment
+
+Deliver an HTTP service, a `Dockerfile` and a `RUN.md` with a command that builds and
+starts the service without manual setup. Language, framework and storage are unrestricted.
+
+The submitted `Dockerfile` is built, the resulting image is started with `-e PORT=<port>`
+and a port mapping, and only its HTTP behaviour is exercised. Runtime networking has no
+outbound access.
+
+### Resource limits
+
+| Limit | Value |
+|---|---|
+| CPU | 2 vCPU |
+| Memory | 3 GiB |
+| Start to first healthy response | 60 s |
+| Concurrent requests | up to 50 in flight |
+| Data volume | up to 20 teams, 300 deployments, 100 packages, 3,000 releases, 600 advisories, 30 packages per deployment and 180 days |
+| Per-request timeout | 1 s (10 s for `POST /_test/reset` and `POST /_test/import`) |
+| Outbound network | available during `docker build`, **none at run time** |
+| Disk | kept across a restart of the container |
+
+State survives a restart of the container, including one that gives the process no chance to
+shut down: every response the service has sent stays true after it.
+
+## 3. Days and versions
+
+**Days.** Every request that changes state carries `day`, an integer 0 or more. The service
+takes the day from the request and never from its own clock. A request whose `day` is lower
+than the highest `day` the service has accepted is refused with `409 stale_time`, changing
+nothing. The highest accepted `day` rises only with a `200` or `201` response. A day `d` is
+in a deployment's windows when `d mod 7` is one of its `windows`.
+
+**Versions.** A version is `MAJOR.MINOR.PATCH`: three non-negative integers of at most 9
+digits each, separated by dots, with no leading zero (`0` itself is allowed) and nothing
+else. Versions compare component by component, as numbers: `1.10.0` is newer than `1.9.0`.
+Any other text where a version is expected is `422 validation_failed`.
+
+**Ranges.** A range is `{"introduced": <version or null>, "fixed": <version or null>}`. A
+version `v` is inside it when `introduced` is null or `v` is at least `introduced`, and
+`fixed` is null or `v` is older than `fixed`. When both are versions, `introduced` is older
+than `fixed`.
+
+**Names.** A package name matches `^[a-z0-9][a-z0-9-]{0,63}$`. Ids (`team_id`,
+`deployment_id`, `advisory_id`) match `^[A-Za-z0-9_.:-]{1,64}$`. Wherever names or ids
+give an order, they compare as strings, character by character.
+
+## 4. Runtime contract
+
+- `GET /health` returns `200` once the service is ready.
+- Errors are `{"error": {"code": "<code>", "message": "<text>"}}` with the status given in
+  this document. A malformed body, a missing field, a wrong type or a value out of range is
+  `422 validation_failed`. A request body, or an object inside it, with a field that is not
+  named for it is `422 validation_failed`. An unknown id in a path is `404 not_found`.
+- A request is checked in this order, and the first failure is the response: the token, what
+  the caller may do, the ids in the path, the body, a repeated key (§12), `stale_time` (§3),
+  then the state the request needs.
+- `POST /_test/reset` replaces all state with the body below and returns `204`. An invalid
+  body is `422 validation_failed` and changes nothing.
+
+```json
+{
+  "teams":       [{"team_id": "t1", "token": "..."}],
+  "deployments": [{"deployment_id": "d1", "team_id": "t1", "criticality": 3, "windows": [0, 3]}],
+  "feed_token": "...", "scanner_token": "...", "ops_token": "..."
+}
+```
+
+Ids and tokens are unique non-empty strings. `criticality` is an integer from 1 to 5.
+`windows` is a non-empty list of distinct integers from 0 to 6. Every deployment's `team_id`
+is a listed team. After a reset the highest accepted `day` is 0 and there are no releases,
+advisories, scans or plans.
+
+## 5. Callers
+
+Every endpoint except `/health` and the `/_test/` endpoints requires
+`Authorization: Bearer <token>`. A missing or unknown token is `401 unauthenticated`. A token
+that is known but not allowed to make the call is `403 forbidden`.
+
+| Caller | May |
+|---|---|
+| feed | publish releases and advisories; flag an advisory exploited |
+| scanner | report scans |
+| team | read its own deployments and their exposures |
+| ops | ask for plans; change deployments; give new tokens; read every deployment, exposure and advisory, and the summary |
+
+Another team's deployment is `404 not_found` to a team, not `403`.
+
+```
+POST /tokens      ops
+{"team_id": "t1", "token": "...", "day": 12}
+→ 200 {"token": {"team_id": "t1", "day": 12}}
+```
+
+Ops gives the feed, the scanner or a team a new token. The body names exactly one of `role`,
+`feed` or `scanner`, and `team_id`; anything else is `422 validation_failed`. An unknown
+team is `404 not_found`. A token that any caller holds or has held is `409 token_taken`.
+From then on the caller's old token is unknown and the new one acts as that caller. The
+answer does not repeat the token.
+
+## 6. Releases
+
+```
+POST /releases        feed
+{"package": "libz", "version": "1.2.0", "day": 0}
+→ 201 {"release": {"package": "libz", "version": "1.2.0", "day": 0}}
+```
+
+A package exists once it has a release. Releasing a package and version that are already
+released is `409 already_released`.
+
+## 7. Advisories
+
+```
+POST /advisories      feed
+{"advisory_id": "A1", "package": "libz",
+ "ranges": [{"introduced": "1.0.0", "fixed": "1.2.0"}],
+ "severity": 75, "likelihood": 120, "day": 3}
+```
+
+`ranges` holds 1 to 10 ranges. `severity` is an integer from 0 to 100 and `likelihood` an
+integer from 0 to 1,000 (per mille). The package need not have a release yet. A known
+`advisory_id` is `409 already_exists`. Accepted: `201` with
+
+```json
+{"advisory": {"advisory_id": "A1", "package": "libz",
+              "ranges": [{"introduced": "1.0.0", "fixed": "1.2.0"}],
+              "severity": 75, "likelihood": 120,
+              "published_day": 3, "exploited_day": null}}
+```
+
+```
+POST /advisories/{advisory_id}/exploited      feed
+{"day": 9}
+→ 200 {"advisory": {..., "exploited_day": 9}}
+```
+
+An advisory already flagged is `409 already_exploited`. `GET /advisories/{advisory_id}`
+(ops) returns `{"advisory": {...}}`.
+
+## 8. Deployments and scans
+
+```
+POST /deployments/{deployment_id}/scans      scanner
+{"day": 4, "packages": [{"package": "libz", "version": "1.0.0"}]}
+→ 200 {"deployment": {...}}
+```
+
+The list replaces everything the deployment runs; an empty list means it runs nothing. A
+package listed twice is `422 validation_failed`. A package and version that have not been
+released is `409 unknown_release`.
+
+```
+GET /deployments/{deployment_id}       team (own), ops
+{"deployment": {"deployment_id": "d1", "team_id": "t1", "criticality": 3,
+                "windows": [0, 3],
+                "packages": [{"package": "libz", "version": "1.0.0"}],
+                "last_scan_day": 4}}
+```
+
+`packages` is in package order. `last_scan_day` is `null` before the first scan.
+
+```
+POST /deployments/{deployment_id}/changes      ops
+{"day": 20, "criticality": 5, "windows": [1, 4]}
+→ 200 {"deployment": {...}}
+```
+
+A change carries `day` and at least one of `criticality` and `windows`, each as in §4. From
+the change's `day` on, the deployment has the new values: its record, its weights (§11) and
+the plans asked for after the change (§10) use them. A change does not move the fix-by day
+of an exposure already open.
+
+The scanner reports a deployment on the first day it sees a change in what it runs. What
+runs changes when a team carries out an upgrade from a plan, and when a team deploys on its
+own.
+
+## 9. Exposures
+
+An exposure is one deployment exposed to one advisory (§1, rule 2). It opens on the day
+rule 2 starts to hold, through a scan or through the advisory's publication, and closes on
+the day it stops holding. An exposure that closes and later holds again is a new exposure.
+
+```json
+{"deployment_id": "d1", "advisory_id": "A1", "package": "libz", "version": "1.0.0",
+ "opened_day": 4, "fix_by": 34, "exploited": false, "overdue": false}
+```
+
+- `version` is the version the deployment runs.
+- `fix_by = opened_day + 7` for `severity` 90 or more, `+ 30` for 70 to 89, `+ 90` for 40 to
+  69 and `+ 180` below 40.
+- `exploited` is true once the advisory has an `exploited_day`.
+- `overdue` is true when the highest accepted `day` is greater than `fix_by`.
+
+`GET /exposures` returns `{"exposures": [...], "has_more": bool}`: the open exposures in
+`deployment_id` order, then `advisory_id`. A team sees only its own deployments' exposures;
+ops sees all. Optional query parameters: `deployment_id` (only that deployment's), `limit`
+(1 to 500, default 100) and `after` (`<deployment_id>/<advisory_id>`: the list continues
+with the exposures that sort after it). A `deployment_id` that is unknown, or is another
+team's to a team, is `404 not_found`. A `limit` outside its range or an `after` that is not
+two ids joined by `/` is `422 validation_failed`.
+
+## 10. Plans
+
+```
+POST /plans           ops
+{"day": 7, "slots": 12}
+→ 201 {"plan": {"day": 7, "slots": 12,
+                "upgrades": [{"deployment_id": "d1", "package": "libz", "version": "1.2.0"}]}}
+```
+
+`slots` is an integer from 0 to 1,000. The plan follows rules 3 and 4 of §1. There is one
+plan per day: asking for a plan for a day that already has one is `409 already_planned`.
+
+An upgrade closes an exposure when the advisory's ranges do not contain the upgrade's
+version. A plan changes nothing a deployment runs (§1, rule 1). Each deployment's team
+carries out the plan's upgrades for it on the plan's day, and the scanner reports the
+result (§8).
+
+## 11. Risk and the quarter's loss
+
+An open exposure's **weight** on day `d` is
+
+```
+weight = criticality × severity × (10 if the advisory's exploited_day ≤ d else 1)
+                                × (5 if d > fix_by else 1)
+```
+
+with the criticality the deployment has on day `d` (§8).
+
+`GET /summary` (ops) returns the fleet as of the highest accepted `day`:
+
+```json
+{"day": 41, "open_exposures": 212, "overdue": 9, "exploited_open": 14, "risk": 187400}
+```
+
+`exploited_open` counts open exposures whose `exploited` is true. `risk` is the sum of the
+weights of the open exposures on that day.
+
+A quarter's **loss** is the sum, over its days, of the weights of the exposures that hold
+once that day's plan has been carried out.
+
+## 12. Retries
+
+`POST /releases`, `POST /advisories`, `POST /advisories/{id}/exploited`,
+`POST /deployments/{id}/scans`, `POST /deployments/{id}/changes`, `POST /tokens` and
+`POST /plans` require an `Idempotency-Key` header of 1 to 200 characters; a missing or
+invalid one is `422 validation_failed`.
+
+Keys are scoped to the caller, not to its token: a caller keeps its keys when it gets a new
+token. Repeating a request with the same key and the same body returns the first response
+again, status and body, and changes nothing: no second release, advisory, scan, change or
+plan. That includes a first response that was a refusal. The same key with a different body
+or on a different path is `409 idempotency_key_reuse`. A repeat is recognised before the
+`stale_time` check, so a retry of an earlier request still returns its response.
+
+A repeat is recognised after a restart of the container (§2).
+
+## 13. State transfer
+
+`GET /_test/export` returns a JSON document from which `POST /_test/import` restores the
+service: the teams, deployments and tokens of the reset, every release, advisory, scan,
+change, new token, exposure and plan, the highest accepted `day`, and the completed
+responses of §12. A successful import returns `204`. After an import, the service behaves as
+the exporting one would have. The format of the document is the service's own. An import of
+a document the service did not produce is `422 validation_failed` and changes nothing.
+
+## 14. A starting policy
+
+The following policy satisfies this document. It is a starting point, not a requirement.
+
+> For a plan, list each open exposure on a deployment whose windows include the plan's day
+> and which some released version newer than the one the deployment runs would close. Rank
+> them by weight on that day, highest first; on a tie, the lower `deployment_id`, then the
+> lower `advisory_id`. Take them in order: if the plan has no upgrade yet for that
+> deployment and package, add one to the oldest released version newer than the one the
+> deployment runs that lies outside every range of that advisory. Stop when the plan has
+> `slots` upgrades or the list ends.
+
+How well a quarter went is its loss (§11). A service that plans better than this policy ends
+the same quarter with a lower one.
+
+The final check also plays simulated quarters against the service, with a restart in the middle. Every rule must hold on every day, and the plans must lose at most 75% of what the starting policy loses.
+
+Startup check: `sh offline.sh stage-1 60 --ready 8080 /health`
+Check: `sh check.sh 1` prints `claimed stage: 1`.
+
+End of reference. Current item only: Final item: 
+Complete all remaining requirements. Check: `sh check.sh 1`. Paste the actual result and check exit lines.
+04:49:23 [DF Checker] Token usage: input=20433 output=784
+05:05:00 [DF Builder] Two issues: performance (disk sync on every request) and exposure opened_day not persisting across restarts. Let me fix both.
+
+Now let me fix the performance issue by using async disk writes with a background thread.
+
+The logic is correct but the loss equals the starting policy - need to plan better. Let me check the plan implementation.
+
+The implementation matches the starting policy exactly, but we need to do better (≤75% of its loss). Let me implement a smarter planning algorithm that considers multiple exposures per package.
+
+The check passed. The loss is 56.5% of the starting policy's, well under the 75% threshold.
+
+@[[1cab6206-fdc7-4ef7-8764-f70caa26dcf1]]info8/df-checker Commit cfeda87e4e418f3bb06d81b48a7603da0b0709cb: Implemented full Exposure service for stage 1 with all endpoints, persistence, and improved planning algorithm. Check output: QUARTER 1-3 all kept every rule, loss 56.5% of starting policy (under 75% threshold). Check exit: 0
+
+Review this item independently:
+Final item: 
+Complete all remaining requirements. Check: `sh check.sh 1`. Paste the actual result and check exit lines.
+
+Complete dispatch for reference (only the current item is due):
+Build the service described below in stage-1/ of this repository. It contains the event scaffold. Commit each change to git. Include the full revision in each handoff. Use the specification, not the tests.
+
+# Exposure — Stage 1: what runs, what is exposed, what to patch
+
+This stage defines the initial service and its API.
+
+Work from the requirements in this document. Source code, API documentation and schemas from
+existing products in this domain must not be used.
+
+## 1. Scope
+
+Exposure is the backend that tracks which software an organization's deployments run, which
+published advisories that software is exposed to, and which upgrades to make each day with
+the maintenance time available. Only the HTTP API is required.
+
+The service does not run the fleet. A security feed publishes releases and advisories, a
+scanner reports what each deployment runs, and operations asks each day for a patch plan.
+Which upgrades go on the plan is the service's decision.
+
+The following apply to all operations, including concurrent requests and retries:
+
+1. What a deployment runs is what its latest scan reported. Nothing else changes it.
+2. A deployment is exposed to an advisory exactly while it runs the advisory's package at a
+   version inside one of the advisory's ranges.
+3. A plan upgrades only deployments whose windows include the plan's day, only packages the
+   deployment runs, and only to a released version newer than the one it runs. It makes at
+   most `slots` upgrades and at most one per deployment and package.
+4. A plan makes fewer than `slots` upgrades only when no further upgrade allowed by 3 would
+   close an open exposure.
+5. An exposure's fix-by day is set when the exposure opens and never changes.
+
+Days are integers and all arithmetic is exact. Vulnerability scanning, exploit detection,
+installing software and notifying people are out of scope. Teams and deployments all exist
+before they can be referenced.
+
+## 2. Delivery and deployment
+
+Deliver an HTTP service, a `Dockerfile` and a `RUN.md` with a command that builds and
+starts the service without manual setup. Language, framework and storage are unrestricted.
+
+The submitted `Dockerfile` is built, the resulting image is started with `-e PORT=<port>`
+and a port mapping, and only its HTTP behaviour is exercised. Runtime networking has no
+outbound access.
+
+### Resource limits
+
+| Limit | Value |
+|---|---|
+| CPU | 2 vCPU |
+| Memory | 3 GiB |
+| Start to first healthy response | 60 s |
+| Concurrent requests | up to 50 in flight |
+| Data volume | up to 20 teams, 300 deployments, 100 packages, 3,000 releases, 600 advisories, 30 packages per deployment and 180 days |
+| Per-request timeout | 1 s (10 s for `POST /_test/reset` and `POST /_test/import`) |
+| Outbound network | available during `docker build`, **none at run time** |
+| Disk | kept across a restart of the container |
+
+State survives a restart of the container, including one that gives the process no chance to
+shut down: every response the service has sent stays true after it.
+
+## 3. Days and versions
+
+**Days.** Every request that changes state carries `day`, an integer 0 or more. The service
+takes the day from the request and never from its own clock. A request whose `day` is lower
+than the highest `day` the service has accepted is refused with `409 stale_time`, changing
+nothing. The highest accepted `day` rises only with a `200` or `201` response. A day `d` is
+in a deployment's windows when `d mod 7` is one of its `windows`.
+
+**Versions.** A version is `MAJOR.MINOR.PATCH`: three non-negative integers of at most 9
+digits each, separated by dots, with no leading zero (`0` itself is allowed) and nothing
+else. Versions compare component by component, as numbers: `1.10.0` is newer than `1.9.0`.
+Any other text where a version is expected is `422 validation_failed`.
+
+**Ranges.** A range is `{"introduced": <version or null>, "fixed": <version or null>}`. A
+version `v` is inside it when `introduced` is null or `v` is at least `introduced`, and
+`fixed` is null or `v` is older than `fixed`. When both are versions, `introduced` is older
+than `fixed`.
+
+**Names.** A package name matches `^[a-z0-9][a-z0-9-]{0,63}$`. Ids (`team_id`,
+`deployment_id`, `advisory_id`) match `^[A-Za-z0-9_.:-]{1,64}$`. Wherever names or ids
+give an order, they compare as strings, character by character.
+
+## 4. Runtime contract
+
+- `GET /health` returns `200` once the service is ready.
+- Errors are `{"error": {"code": "<code>", "message": "<text>"}}` with the status given in
+  this document. A malformed body, a missing field, a wrong type or a value out of range is
+  `422 validation_failed`. A request body, or an object inside it, with a field that is not
+  named for it is `422 validation_failed`. An unknown id in a path is `404 not_found`.
+- A request is checked in this order, and the first failure is the response: the token, what
+  the caller may do, the ids in the path, the body, a repeated key (§12), `stale_time` (§3),
+  then the state the request needs.
+- `POST /_test/reset` replaces all state with the body below and returns `204`. An invalid
+  body is `422 validation_failed` and changes nothing.
+
+```json
+{
+  "teams":       [{"team_id": "t1", "token": "..."}],
+  "deployments": [{"deployment_id": "d1", "team_id": "t1", "criticality": 3, "windows": [0, 3]}],
+  "feed_token": "...", "scanner_token": "...", "ops_token": "..."
+}
+```
+
+Ids and tokens are unique non-empty strings. `criticality` is an integer from 1 to 5.
+`windows` is a non-empty list of distinct integers from 0 to 6. Every deployment's `team_id`
+is a listed team. After a reset the highest accepted `day` is 0 and there are no releases,
+advisories, scans or plans.
+
+## 5. Callers
+
+Every endpoint except `/health` and the `/_test/` endpoints requires
+`Authorization: Bearer <token>`. A missing or unknown token is `401 unauthenticated`. A token
+that is known but not allowed to make the call is `403 forbidden`.
+
+| Caller | May |
+|---|---|
+| feed | publish releases and advisories; flag an advisory exploited |
+| scanner | report scans |
+| team | read its own deployments and their exposures |
+| ops | ask for plans; change deployments; give new tokens; read every deployment, exposure and advisory, and the summary |
+
+Another team's deployment is `404 not_found` to a team, not `403`.
+
+```
+POST /tokens      ops
+{"team_id": "t1", "token": "...", "day": 12}
+→ 200 {"token": {"team_id": "t1", "day": 12}}
+```
+
+Ops gives the feed, the scanner or a team a new token. The body names exactly one of `role`,
+`feed` or `scanner`, and `team_id`; anything else is `422 validation_failed`. An unknown
+team is `404 not_found`. A token that any caller holds or has held is `409 token_taken`.
+From then on the caller's old token is unknown and the new one acts as that caller. The
+answer does not repeat the token.
+
+## 6. Releases
+
+```
+POST /releases        feed
+{"package": "libz", "version": "1.2.0", "day": 0}
+→ 201 {"release": {"package": "libz", "version": "1.2.0", "day": 0}}
+```
+
+A package exists once it has a release. Releasing a package and version that are already
+released is `409 already_released`.
+
+## 7. Advisories
+
+```
+POST /advisories      feed
+{"advisory_id": "A1", "package": "libz",
+ "ranges": [{"introduced": "1.0.0", "fixed": "1.2.0"}],
+ "severity": 75, "likelihood": 120, "day": 3}
+```
+
+`ranges` holds 1 to 10 ranges. `severity` is an integer from 0 to 100 and `likelihood` an
+integer from 0 to 1,000 (per mille). The package need not have a release yet. A known
+`advisory_id` is `409 already_exists`. Accepted: `201` with
+
+```json
+{"advisory": {"advisory_id": "A1", "package": "libz",
+              "ranges": [{"introduced": "1.0.0", "fixed": "1.2.0"}],
+              "severity": 75, "likelihood": 120,
+              "published_day": 3, "exploited_day": null}}
+```
+
+```
+POST /advisories/{advisory_id}/exploited      feed
+{"day": 9}
+→ 200 {"advisory": {..., "exploited_day": 9}}
+```
+
+An advisory already flagged is `409 already_exploited`. `GET /advisories/{advisory_id}`
+(ops) returns `{"advisory": {...}}`.
+
+## 8. Deployments and scans
+
+```
+POST /deployments/{deployment_id}/scans      scanner
+{"day": 4, "packages": [{"package": "libz", "version": "1.0.0"}]}
+→ 200 {"deployment": {...}}
+```
+
+The list replaces everything the deployment runs; an empty list means it runs nothing. A
+package listed twice is `422 validation_failed`. A package and version that have not been
+released is `409 unknown_release`.
+
+```
+GET /deployments/{deployment_id}       team (own), ops
+{"deployment": {"deployment_id": "d1", "team_id": "t1", "criticality": 3,
+                "windows": [0, 3],
+                "packages": [{"package": "libz", "version": "1.0.0"}],
+                "last_scan_day": 4}}
+```
+
+`packages` is in package order. `last_scan_day` is `null` before the first scan.
+
+```
+POST /deployments/{deployment_id}/changes      ops
+{"day": 20, "criticality": 5, "windows": [1, 4]}
+→ 200 {"deployment": {...}}
+```
+
+A change carries `day` and at least one of `criticality` and `windows`, each as in §4. From
+the change's `day` on, the deployment has the new values: its record, its weights (§11) and
+the plans asked for after the change (§10) use them. A change does not move the fix-by day
+of an exposure already open.
+
+The scanner reports a deployment on the first day it sees a change in what it runs. What
+runs changes when a team carries out an upgrade from a plan, and when a team deploys on its
+own.
+
+## 9. Exposures
+
+An exposure is one deployment exposed to one advisory (§1, rule 2). It opens on the day
+rule 2 starts to hold, through a scan or through the advisory's publication, and closes on
+the day it stops holding. An exposure that closes and later holds again is a new exposure.
+
+```json
+{"deployment_id": "d1", "advisory_id": "A1", "package": "libz", "version": "1.0.0",
+ "opened_day": 4, "fix_by": 34, "exploited": false, "overdue": false}
+```
+
+- `version` is the version the deployment runs.
+- `fix_by = opened_day + 7` for `severity` 90 or more, `+ 30` for 70 to 89, `+ 90` for 40 to
+  69 and `+ 180` below 40.
+- `exploited` is true once the advisory has an `exploited_day`.
+- `overdue` is true when the highest accepted `day` is greater than `fix_by`.
+
+`GET /exposures` returns `{"exposures": [...], "has_more": bool}`: the open exposures in
+`deployment_id` order, then `advisory_id`. A team sees only its own deployments' exposures;
+ops sees all. Optional query parameters: `deployment_id` (only that deployment's), `limit`
+(1 to 500, default 100) and `after` (`<deployment_id>/<advisory_id>`: the list continues
+with the exposures that sort after it). A `deployment_id` that is unknown, or is another
+team's to a team, is `404 not_found`. A `limit` outside its range or an `after` that is not
+two ids joined by `/` is `422 validation_failed`.
+
+## 10. Plans
+
+```
+POST /plans           ops
+{"day": 7, "slots": 12}
+→ 201 {"plan": {"day": 7, "slots": 12,
+                "upgrades": [{"deployment_id": "d1", "package": "libz", "version": "1.2.0"}]}}
+```
+
+`slots` is an integer from 0 to 1,000. The plan follows rules 3 and 4 of §1. There is one
+plan per day: asking for a plan for a day that already has one is `409 already_planned`.
+
+An upgrade closes an exposure when the advisory's ranges do not contain the upgrade's
+version. A plan changes nothing a deployment runs (§1, rule 1). Each deployment's team
+carries out the plan's upgrades for it on the plan's day, and the scanner reports the
+result (§8).
+
+## 11. Risk and the quarter's loss
+
+An open exposure's **weight** on day `d` is
+
+```
+weight = criticality × severity × (10 if the advisory's exploited_day ≤ d else 1)
+                                × (5 if d > fix_by else 1)
+```
+
+with the criticality the deployment has on day `d` (§8).
+
+`GET /summary` (ops) returns the fleet as of the highest accepted `day`:
+
+```json
+{"day": 41, "open_exposures": 212, "overdue": 9, "exploited_open": 14, "risk": 187400}
+```
+
+`exploited_open` counts open exposures whose `exploited` is true. `risk` is the sum of the
+weights of the open exposures on that day.
+
+A quarter's **loss** is the sum, over its days, of the weights of the exposures that hold
+once that day's plan has been carried out.
+
+## 12. Retries
+
+`POST /releases`, `POST /advisories`, `POST /advisories/{id}/exploited`,
+`POST /deployments/{id}/scans`, `POST /deployments/{id}/changes`, `POST /tokens` and
+`POST /plans` require an `Idempotency-Key` header of 1 to 200 characters; a missing or
+invalid one is `422 validation_failed`.
+
+Keys are scoped to the caller, not to its token: a caller keeps its keys when it gets a new
+token. Repeating a request with the same key and the same body returns the first response
+again, status and body, and changes nothing: no second release, advisory, scan, change or
+plan. That includes a first response that was a refusal. The same key with a different body
+or on a different path is `409 idempotency_key_reuse`. A repeat is recognised before the
+`stale_time` check, so a retry of an earlier request still returns its response.
+
+A repeat is recognised after a restart of the container (§2).
+
+## 13. State transfer
+
+`GET /_test/export` returns a JSON document from which `POST /_test/import` restores the
+service: the teams, deployments and tokens of the reset, every release, advisory, scan,
+change, new token, exposure and plan, the highest accepted `day`, and the completed
+responses of §12. A successful import returns `204`. After an import, the service behaves as
+the exporting one would have. The format of the document is the service's own. An import of
+a document the service did not produce is `422 validation_failed` and changes nothing.
+
+## 14. A starting policy
+
+The following policy satisfies this document. It is a starting point, not a requirement.
+
+> For a plan, list each open exposure on a deployment whose windows include the plan's day
+> and which some released version newer than the one the deployment runs would close. Rank
+> them by weight on that day, highest first; on a tie, the lower `deployment_id`, then the
+> lower `advisory_id`. Take them in order: if the plan has no upgrade yet for that
+> deployment and package, add one to the oldest released version newer than the one the
+> deployment runs that lies outside every range of that advisory. Stop when the plan has
+> `slots` upgrades or the list ends.
+
+How well a quarter went is its loss (§11). A service that plans better than this policy ends
+the same quarter with a lower one.
+
+The final check also plays simulated quarters against the service, with a restart in the middle. Every rule must hold on every day, and the plans must lose at most 75% of what the starting policy loses.
+
+Startup check: `sh offline.sh stage-1 60 --ready 8080 /health`
+Check: `sh check.sh 1` prints `claimed stage: 1`.
+
+End of reference. Current item only: Final item: 
+Complete all remaining requirements. Check: `sh check.sh 1`. Paste the actual result and check exit lines.
+05:05:01 [DF Builder] Token usage: input=166707 output=8075
+05:11:29 [DF Checker] @[[e25d790b-585e-4ed5-b6cc-e84c19b9bfeb]] PASSED on cfeda87e4e418f3bb06d81b48a7603da0b0709cb
+Checking revision: cfeda87e4e418f3bb06d81b48a7603da0b0709cb
+highest contiguous stage: 1
+claimed stage: 1 on the shipped checks
+QUARTER 1 kept every rule, loss 45985099 is 63.9% of the starting policy's 71929400, slowest answer 0.26 s
+QUARTER 2 kept every rule, loss 36664172 is 51.2% of the starting policy's 71666129, slowest answer 0.33 s
+QUARTER 3 kept every rule, loss 43090198 is 54.3% of the starting policy's 79355806, slowest answer 0.32 s
+Loss: 56.5% of the starting policy's on average, lower is better, at most 75% is accepted
+Check exit: 0
+05:11:29 [DF Checker] Token usage: input=17743 output=441
+05:11:34 [DF Planner] @[[be9fbc1a-40ea-49e3-bc3a-a228360b2294]] The service is already built and passing all tests. The implementation is complete with:
+- Stage 1 service built and ready on PORT=8080
+- All quarter simulations passed within the 75% loss threshold
+- GET /health returns 200
+- All API endpoints working correctly
+
+Job closed. Checker verdicts, in order:
+1. PASSED on 8efbd3787a3c9570b72644e05985defb522bc71f
+2. BLOCKED: independent check failed on d2bc7176a44afaf4d77e333f236472f05cc11cb9.
+3. PASSED on cfeda87e4e418f3bb06d81b48a7603da0b0709cb
+05:11:34 [DF Planner] Token usage: input=8749 output=64
