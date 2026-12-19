@@ -1,0 +1,11 @@
+Checking revision: 67f8b1821779aac6df782c153e6a1702c3dd55f4
+highest contiguous stage: 2
+claimed stage: 2 on the shipped checks
+QUARTER 1 BROKEN: WorldError: POST /plans {'day': 0, 'slots': 18} repeated with its key answered (401, {'error': {'code': 'unauthenticated', 'message': 'unauthenticated'}}), first (201, {'plan': {'day': 0, 'slots': 18, 'upgrades': [{'deployment_id': 'd017', 'ecosystem': 'wren', 'package': 'lib002', 'version': '2.1.1'}, {'deployment_id': 'd120', 'ecosystem': 'wren', 'package': 'lib002', 'version': '2.1.1'}, {'deployment_id': 'd024', 'ecosystem': 'wren', 'package': 'lib002', 'version': '2.1.1'}, {'deployment_id': 'd025', 'ecosystem': 'wren', 'package': 'lib002', 'version': '2.1.1'}, {'deployment_id': 'd067', 'ecosystem': 'wren', 'package': 'lib002', 'version': '2.1.1'}, {'deployment_id': 'd144', 'ecosystem': 'wren', 'package': 'lib002', 'version': '2.1.1'}, {'deployment_id': 'd044', 'ecosystem': 'wren', 'package': 'lib002', 'version': '2.1.1'}, {'deployment_id': 'd092', 'ecosystem': 'wren', 'package': 'lib002', 'version': '2.1.1'}, {'deployment_id': 'd171', 'ecosystem': 'wren', 'package': 'lib002', 'version': '2.1.1'}, {'deployment_id': 'd101', 'ecosystem': 'wren', 'package': 'lib002', 'version': '2.1.1'}, {'deployment_id': 'd186', 'ecosystem': 'wren', 'package': 'lib002', 'version': '2.1.1'}, {'deployment_id': 'd162', 'ecosystem': 'wren', 'package': 'lib002', 'version': '2.1.1'}, {'deployment_id': 'd177', 'ecosystem': 'wren', 'package': 'lib002', 'version': '2.1.1'}, {'deployment_id': 'd185', 'ecosystem': 'wren', 'package': 'lib002', 'version': '2.1.1'}, {'deployment_id': 'd134', 'ecosystem': 'plain', 'pac
+What the service was told about 528bb6427dc61666b1ccb5e6a53009cb in this quarter, in order:
+  POST /plans {"day": 0, "slots": 18}
+  (the service was killed and started again on day 1)
+QUARTER 2 kept every rule, loss 20837982 is 62.1% of the starting policy's 33545621, slowest answer 0.29 s
+QUARTER 3 kept every rule, loss 27343884 is 50.1% of the starting policy's 54541659, slowest answer 0.38 s
+QUARTER 1 started on stage 1 kept every rule, slowest answer 0.32 s
+Check exit: 1

@@ -9,3 +9,16 @@ with every rule kept, loss 56.5% of the starting policy (at most 75%), slowest a
 
 Tokens (input / output): Planner 25,484 / 336 · Builder 882,986 / 87,978 · Checker 177,298 / 31,160.
 2 Builder turns hit the 25 min OpenCode limit.
+
+## Stage 2 — passed in the room, refused by the final gate
+
+The Checker passed `67f8b18` at 18:31 (shipped checks through stage 2, loss 59.0%). The Planner's turn then
+hit its 5 min limit and nobody posted the close, so the room sat idle until its 8 h cap (fixed in `838ec7e`:
+a Planner timeout now posts the close or the next item from the verdicts).
+
+At the cap the final gate checked the same commit and refused it: on quarter 1 the service was killed on
+day 1, and the repeated `POST /plans` with its key answered `401 unauthenticated` instead of the first
+answer. The service writes its state to disk in the background, so a kill right after a write sometimes
+loses it; the Checker's run had been lucky (`stage-2/final_gate.txt`). The submission stays on stage 1.
+
+Tokens (input / output): Planner 22,207 / 513 · Builder 469,899 / 75,394 · Checker 73,915 / 1,503.
