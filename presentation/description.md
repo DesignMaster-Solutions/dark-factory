@@ -1,6 +1,6 @@
 # Project description (submission form)
 
-The Exposure numbers below are from run 15 (17 Dec 2026) and run 10. The room export is `room.json` in the repository. The room video is https://youtu.be/CmYg3BL5skg. The form upload is not done.
+The Exposure numbers below are from run 15 (17 Dec 2026) and run 10. The room export is `room.json` in the repository. The room video is https://youtu.be/CmYg3BL5skg. The form was submitted on 18 Dec 2026.
 
 ## Title (80 characters at most)
 

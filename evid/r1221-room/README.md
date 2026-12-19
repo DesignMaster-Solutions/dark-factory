@@ -37,4 +37,4 @@ python -m harness run --track exposure --repo <repo> --stage 1 --mode isolated
 
 Stage 1: pass, 8/8. Highest contiguous stage: 1. Isolated mode. Exit 0. Stage 2 is not in this repository.
 
-The room video is https://youtu.be/CmYg3BL5skg. The form is not submitted.
+The room video is https://youtu.be/CmYg3BL5skg. The form was submitted on 18 Dec 2026.
