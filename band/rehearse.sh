@@ -60,12 +60,13 @@ closed=1
 dump_fails=0
 while (( SECONDS < MAX )); do
   # Exposure run 4 (c3674bac): one dump over 45 s ended the room through set -e. A failed read keeps the
-  # last timeline and retries; six in a row (about 5 min) end the watch and go to the final checks.
+  # last timeline and retries; 18 in a row (about 15 min) end the watch and go to the final checks.
+  # Exposure run 22: a BAND API blip failed six reads in 3 min and cut the room 2 h 20 min before its cap.
   if timeout 45 uv run python live.py dump "$ROOM" > "$R/room.next" 2> "$R/dump.err"; then
     mv "$R/room.next" "$R/room.txt"; dump_fails=0
   else
     print -r -- "dump rc=$? at $(date +%T)" >> "$R/dump-fails.txt"
-    (( ++dump_fails < 6 )) || break
+    (( ++dump_fails < 18 )) || break
     sleep 10; continue
   fi
   # A terminal blocker is a failed run. Keep the final checks and cleanup below.
