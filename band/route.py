@@ -460,10 +460,18 @@ class RoutingOpencodeAdapter(OpencodeAdapter):
             if cmd == "git status --short && git rev-parse HEAD":
                 # checked_reply requires the output to be exactly one full revision.
                 cmd = "git rev-parse HEAD"
+            output = state.reported_output if state.status == "completed" else None
+            if cmd and cmd.startswith("git rev-parse HEAD && ") and isinstance(output, str):
+                # Exposure run 27, stage 2: the Git read and the check in one call; split them at the revision line.
+                cmd = cmd.removeprefix("git rev-parse HEAD && ")
+                sha, _, output = output.partition("\n")
+                if re.fullmatch("[a-f0-9]{40}", sha):
+                    turn.review_outputs = {**getattr(turn, "review_outputs", {}), "git rev-parse HEAD": sha + "\n"}
+                else:
+                    cmd = None  # not a revision first: an unknown shape stays unmeasured
             if cmd and cmd in ("git rev-parse HEAD", probe.group(1), job_check(os.environ["DF_JOB"])):
                 if not hasattr(turn, "review_outputs"):
                     turn.review_outputs = {}
-                output = state.reported_output if state.status == "completed" else None
                 turn.review_outputs[cmd] = output if isinstance(output, str) else ""
                 # only a failing run counts: a green check still needs the reviewer's own PASSED
                 if cmd != "git rev-parse HEAD" and not turn.review_outputs[cmd].rstrip().endswith(("Check exit: 0", "= 200")):

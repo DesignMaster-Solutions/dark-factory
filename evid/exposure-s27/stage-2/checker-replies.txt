@@ -1,0 +1,6 @@
+2026-12-20 07:02:02 [INFO] df.route: checker reply before review rules: 'Working tree is clean and stage-2 exists. Now running the check command.\n\nPASSED. Check output:\n\n```\nChecking revision: 2b43a362149a0a04192ec99334a9696f03437c03\nPASSED: built and ready on PORT=8080, GET /health = 200\n```\n\nstage-2 is a clean copy of stage-1 at commit `2b43a362149a0a04192ec99334a9696f'
+2026-12-20 07:02:02 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=9a96724e-d03f-42e4-b3ea-93e343fc4065 (text=75 chars, error=False, replied=False)
+2026-12-20 07:02:52 [INFO] df.route: checker reply before review rules: 'PASSED\nChecking revision: 2b43a362149a0a04192ec99334a9696f03437c03\nPASSED: built and ready on PORT=8080, GET /health = 200'
+2026-12-20 07:02:52 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=9a96724e-d03f-42e4-b3ea-93e343fc4065 (text=75 chars, error=False, replied=False)
+2026-12-20 07:03:23 [INFO] df.route: checker reply before review rules: 'PASSED\nChecking revision: 2b43a362149a0a04192ec99334a9696f03437c03\nPASSED: built and ready on PORT=8080, GET /health = 200'
+2026-12-20 07:03:23 [INFO] band.adapters.opencode.adapter: OpenCode turn: delivering fallback room=9a96724e-d03f-42e4-b3ea-93e343fc4065 (text=75 chars, error=False, replied=False)

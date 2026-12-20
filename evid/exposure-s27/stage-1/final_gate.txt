@@ -1,0 +1,8 @@
+Checking revision: 80006984bb375e9bc2785e3819332f82e4920a45
+highest contiguous stage: 1
+claimed stage: 1 on the shipped checks
+QUARTER 1 kept every rule, loss 45985099 is 63.9% of the starting policy's 71929400, slowest answer 0.09 s
+QUARTER 2 kept every rule, loss 36664172 is 51.2% of the starting policy's 71666129, slowest answer 0.09 s
+QUARTER 3 kept every rule, loss 43090198 is 54.3% of the starting policy's 79355806, slowest answer 0.10 s
+Loss: 56.5% of the starting policy's on average, lower is better, at most 75% is accepted
+Check exit: 0

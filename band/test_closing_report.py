@@ -592,6 +592,9 @@ class StartupTests(unittest.TestCase):
             # The gate's own revision line stands in for a separate Git read in the same turn.
             text, to = await review(final, [(integration, success)], "PASSED")
             self.assertEqual((route.verdict(text), to), ("PASSED", "p"))
+            # Exposure run 27, stage 2: the Git read and the check in one call; the measured PASSED became "no verdict".
+            text, to = await review(final, [(f"git rev-parse HEAD && {integration}", f"{revision}\n{success}")], "PASSED")
+            self.assertEqual((route.verdict(text), to), ("PASSED", "p"))
             text, to = await review(final, [(integration, success)], "PASSED", "f" * 40)
             self.assertEqual((route.verdict(text), to), ("BLOCKED", "b"))
             for evidence in [[], [head, (self.probe, ready)], [(integration, "PASSED\nclaimed stage: 1\nCheck exit: 0")],
