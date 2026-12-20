@@ -1,13 +1,10 @@
-# Build and Run
+# Exposure — Stage 1
 
-## Build
-```bash
-docker build -t exposure-stage1 .
+Build and start the service with no manual setup and no outbound network at run time:
+
+```sh
+docker build --network none -t exposure-stage-1 stage-1/
+docker run -d --name exposure-stage-1 -e PORT=8080 -p 8080:8080 exposure-stage-1
 ```
 
-## Run
-```bash
-docker run -d --name exposure-stage1 -e PORT=8080 -p 8080:8080 exposure-stage1
-```
-
-The service will be available at `http://localhost:8080` and the health endpoint at `http://localhost:8080/health`.
+The service binds `PORT` (default `8080`) and answers `GET /health` with `200` once ready.

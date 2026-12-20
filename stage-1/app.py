@@ -1,427 +1,239 @@
-"""Exposure service implementation."""
+"""Exposure service - stage 1.
+
+Tracks which software deployments run, which published advisories they are
+exposed to, and which upgrades to make each day. Pure stdlib HTTP service so it
+builds and runs with no outbound network at run time.
+"""
 from __future__ import annotations
 
 import json
 import os
 import re
-import uuid
-from dataclasses import dataclass, field
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any
 from urllib.parse import urlparse, parse_qs
 
+PACKAGE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+ID_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$")
 
-@dataclass
-class Version:
-    major: int
-    minor: int
-    patch: int
+STATE_PATH = "/app/state.json"
+SEP = "\x00"
 
-    def __lt__(self, other: "Version") -> bool:
-        return (self.major, self.minor, self.patch) < (other.major, other.minor, other.patch)
-
-    def __le__(self, other: "Version") -> bool:
-        return (self.major, self.minor, self.patch) <= (other.major, other.minor, other.patch)
-
-    def __eq__(self, other: object) -> bool:
-        if not isinstance(other, Version):
-            return False
-        return (self.major, self.minor, self.patch) == (other.major, other.minor, other.patch)
-
-    def __hash__(self) -> int:
-        return hash((self.major, self.minor, self.patch))
-
-    def __str__(self) -> str:
-        return f"{self.major}.{self.minor}.{self.patch}"
-
-    @classmethod
-    def parse(cls, s: str) -> "Version | None":
-        if not re.fullmatch(r"(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})", s):
-            return None
-        parts = s.split(".")
-        return cls(int(parts[0]), int(parts[1]), int(parts[2]))
+state_lock = threading.Lock()
 
 
-@dataclass
-class Range:
-    introduced: Version | None
-    fixed: Version | None
-
-    def contains(self, version: Version) -> bool:
-        if self.introduced is not None and version < self.introduced:
-            return False
-        if self.fixed is not None and version >= self.fixed:
-            return False
-        return True
-
-    def to_dict(self) -> dict:
-        return {
-            "introduced": str(self.introduced) if self.introduced else None,
-            "fixed": str(self.fixed) if self.fixed else None,
-        }
-
-    @classmethod
-    def from_dict(cls, d: dict) -> "Range | None":
-        introduced = Version.parse(d["introduced"]) if d.get("introduced") else None
-        fixed = Version.parse(d["fixed"]) if d.get("fixed") else None
-        if introduced is not None and fixed is not None and not (introduced < fixed):
-            return None
-        return cls(introduced, fixed)
-
-
-@dataclass
-class Release:
-    package: str
-    version: Version
-    day: int
-
-    def to_dict(self) -> dict:
-        return {"package": self.package, "version": str(self.version), "day": self.day}
-
-
-@dataclass
-class Advisory:
-    advisory_id: str
-    package: str
-    ranges: list[Range]
-    severity: int
-    likelihood: int
-    published_day: int
-    exploited_day: int | None = None
-
-    def to_dict(self) -> dict:
-        return {
-            "advisory_id": self.advisory_id,
-            "package": self.package,
-            "ranges": [r.to_dict() for r in self.ranges],
-            "severity": self.severity,
-            "likelihood": self.likelihood,
-            "published_day": self.published_day,
-            "exploited_day": self.exploited_day,
-        }
-
-    def contains_version(self, version: Version) -> bool:
-        return any(r.contains(version) for r in self.ranges)
-
-
-@dataclass
-class Deployment:
-    deployment_id: str
-    team_id: str
-    criticality: int
-    windows: list[int]
-    packages: dict[str, Version] = field(default_factory=dict)
-    last_scan_day: int | None = None
-    criticality_history: list[tuple[int, int]] = field(default_factory=list)
-    windows_history: list[tuple[int, list[int]]] = field(default_factory=list)
-
-    def get_criticality_on_day(self, day: int) -> int:
-        for d, c in reversed(self.criticality_history):
-            if d <= day:
-                return c
-        return self.criticality
-
-    def get_windows_on_day(self, day: int) -> list[int]:
-        for d, w in reversed(self.windows_history):
-            if d <= day:
-                return w
-        return self.windows
-
-    def is_in_window(self, day: int) -> bool:
-        return (day % 7) in self.get_windows_on_day(day)
-
-    def to_dict(self, day: int | None = None) -> dict:
-        if day is None:
-            day = STATE["highest_day"]
-        packages = [{"package": k, "version": str(v)} for k, v in sorted(self.packages.items())]
-        return {
-            "deployment_id": self.deployment_id,
-            "team_id": self.team_id,
-            "criticality": self.get_criticality_on_day(day),
-            "windows": self.get_windows_on_day(day),
-            "packages": packages,
-            "last_scan_day": self.last_scan_day,
-        }
-
-
-@dataclass
-class Exposure:
-    deployment_id: str
-    advisory_id: str
-    package: str
-    version: Version
-    opened_day: int
-    fix_by: int
-    exploited: bool
-    overdue: bool
-
-    def to_dict(self) -> dict:
-        return {
-            "deployment_id": self.deployment_id,
-            "advisory_id": self.advisory_id,
-            "package": self.package,
-            "version": str(self.version),
-            "opened_day": self.opened_day,
-            "fix_by": self.fix_by,
-            "exploited": self.exploited,
-            "overdue": self.overdue,
-        }
-
-    def sort_key(self) -> tuple[str, str]:
-        return (self.deployment_id, self.advisory_id)
-
-
-@dataclass
-class Plan:
-    day: int
-    slots: int
-    upgrades: list[dict]
-
-    def to_dict(self) -> dict:
-        return {"day": self.day, "slots": self.slots, "upgrades": self.upgrades}
-
-
-@dataclass
-class Team:
-    team_id: str
-    token: str
-
-
-STATE_FILE = "/data/state.json"
-
-STATE: dict[str, Any] = {
-    "teams": {},
-    "deployments": {},
-    "releases": {},
-    "releases_by_package": {},
-    "advisories": {},
-    "exposures": {},
-    "plans": {},
-    "feed_token": "",
-    "scanner_token": "",
-    "ops_token": "",
-    "highest_day": 0,
-    "idempotency_keys": {},
-    "all_tokens_ever": set(),
-}
-
-
-def save_state():
-    data = {
-        "teams": {tid: {"team_id": t.team_id, "token": t.token} for tid, t in STATE["teams"].items()},
-        "deployments": {
-            did: {
-                "deployment_id": d.deployment_id,
-                "team_id": d.team_id,
-                "criticality": d.criticality,
-                "windows": d.windows,
-                "packages": {k: str(v) for k, v in d.packages.items()},
-                "last_scan_day": d.last_scan_day,
-                "criticality_history": d.criticality_history,
-                "windows_history": d.windows_history,
-            }
-            for did, d in STATE["deployments"].items()
-        },
-        "releases": {k: r.to_dict() for k, r in STATE["releases"].items()},
-        "advisories": {k: a.to_dict() for k, a in STATE["advisories"].items()},
-        "exposure_keys": {
-            did: {aid: {"o": exp.opened_day, "f": exp.fix_by} for aid, exp in exps.items()}
-            for did, exps in STATE["exposures"].items()
-        },
-        "feed_token": STATE["feed_token"],
-        "scanner_token": STATE["scanner_token"],
-        "ops_token": STATE["ops_token"],
-        "highest_day": STATE["highest_day"],
+def new_state():
+    return {
+        "version": 1,
+        "highest_day": 0,
+        "teams": [],
+        "deployments": [],
+        "changes": {},
+        "feed_token": None,
+        "scanner_token": None,
+        "ops_token": None,
+        "tokens": {},
+        "kinds": {},
+        "releases": {},
+        "advisories": {},
+        "scans": {},
+        "open_exposures": {},
+        "plans": {},
+        "idempotency": {},
+        "all_tokens": [],
     }
-    os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
-    tmp = STATE_FILE + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(data, f, separators=(",", ":"))
-    os.replace(tmp, STATE_FILE)
+
+
+state = new_state()
 
 
 def load_state():
-    if not os.path.exists(STATE_FILE):
-        return
-    with open(STATE_FILE, "r") as f:
-        data = json.load(f)
-
-    STATE["teams"] = {tid: Team(t["team_id"], t["token"]) for tid, t in data.get("teams", {}).items()}
-    STATE["deployments"] = {}
-    for did, d in data.get("deployments", {}).items():
-        dep = Deployment(
-            deployment_id=d["deployment_id"],
-            team_id=d["team_id"],
-            criticality=d.get("criticality", 1),
-            windows=d.get("windows", [0]),
-        )
-        dep.packages = {k: Version.parse(v) for k, v in d.get("packages", {}).items()}
-        dep.last_scan_day = d.get("last_scan_day")
-        dep.criticality_history = d.get("criticality_history", [])
-        dep.windows_history = d.get("windows_history", [])
-        highest_day = data.get("highest_day", 0)
-        dep.criticality = dep.get_criticality_on_day(highest_day)
-        dep.windows = dep.get_windows_on_day(highest_day)
-        STATE["deployments"][did] = dep
-
-    STATE["releases"] = {k: Release(r["package"], Version.parse(r["version"]), r["day"]) for k, r in data.get("releases", {}).items()}
-    STATE["releases_by_package"] = {}
-    for r in STATE["releases"].values():
-        if r.package not in STATE["releases_by_package"]:
-            STATE["releases_by_package"][r.package] = []
-        STATE["releases_by_package"][r.package].append(r)
-    for pkg_releases in STATE["releases_by_package"].values():
-        pkg_releases.sort(key=lambda r: r.version)
-    STATE["advisories"] = {}
-    for k, a in data.get("advisories", {}).items():
-        ranges = [Range.from_dict(r) for r in a["ranges"]]
-        if any(r is None for r in ranges):
-            continue
-        adv = Advisory(
-            advisory_id=a["advisory_id"],
-            package=a["package"],
-            ranges=ranges,
-            severity=a["severity"],
-            likelihood=a["likelihood"],
-            published_day=a["published_day"],
-            exploited_day=a.get("exploited_day"),
-        )
-        STATE["advisories"][k] = adv
-
-    STATE["exposures"] = {}
-    STATE["plans"] = {}
-
-    update_all_exposures(data.get("highest_day", 0))
-
-    saved_exposure_keys = data.get("exposure_keys", {})
-    for did, exps in saved_exposure_keys.items():
-        if did in STATE["exposures"]:
-            for aid, key_data in exps.items():
-                if aid in STATE["exposures"][did]:
-                    exp = STATE["exposures"][did][aid]
-                    exp.opened_day = key_data.get("o", key_data.get("opened_day", 0))
-                    exp.fix_by = key_data.get("f", key_data.get("fix_by", 0))
-                    exp.overdue = STATE["highest_day"] > exp.fix_by
-
-    STATE["feed_token"] = data.get("feed_token", "")
-    STATE["scanner_token"] = data.get("scanner_token", "")
-    STATE["ops_token"] = data.get("ops_token", "")
-    STATE["highest_day"] = data.get("highest_day", 0)
-    STATE["idempotency_keys"] = {}
-    STATE["all_tokens_ever"] = set(data.get("all_tokens_ever", []))
-
-    update_all_exposures(STATE["highest_day"])
-    update_deployments_for_day(STATE["highest_day"])
-
-
-def validate_package_name(name: str) -> bool:
-    return bool(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", name))
-
-
-def validate_id(name: str) -> bool:
-    return bool(re.fullmatch(r"[A-Za-z0-9_.:-]{1,64}", name))
-
-
-def compute_fix_by(opened_day: int, severity: int) -> int:
-    if severity >= 90:
-        return opened_day + 7
-    elif severity >= 70:
-        return opened_day + 30
-    elif severity >= 40:
-        return opened_day + 90
+    global state
+    if os.path.exists(STATE_PATH):
+        try:
+            with open(STATE_PATH, "r") as f:
+                state = json.load(f)
+        except Exception:
+            state = new_state()
     else:
-        return opened_day + 180
+        state = new_state()
 
 
-def update_exposures_for_deployment(deployment: Deployment, day: int):
-    dep_exposures = STATE["exposures"].get(deployment.deployment_id, {})
-    current_packages = deployment.packages
-    advisories = STATE["advisories"]
-
-    new_exposures = {}
-
-    for advisory in advisories.values():
-        if advisory.package not in current_packages:
-            continue
-        version = current_packages[advisory.package]
-        if advisory.contains_version(version):
-            key = advisory.advisory_id
-            existing = dep_exposures.get(key)
-            if existing:
-                existing.version = version
-                new_exposures[key] = existing
-            else:
-                fix_by = compute_fix_by(day, advisory.severity)
-                exploited = advisory.exploited_day is not None and advisory.exploited_day <= day
-                overdue = STATE["highest_day"] > fix_by
-                new_exposures[key] = Exposure(
-                    deployment_id=deployment.deployment_id,
-                    advisory_id=advisory.advisory_id,
-                    package=advisory.package,
-                    version=version,
-                    opened_day=day,
-                    fix_by=fix_by,
-                    exploited=exploited,
-                    overdue=overdue,
-                )
-
-    STATE["exposures"][deployment.deployment_id] = new_exposures
+def save_state():
+    tmp = STATE_PATH + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(state, f)
+    os.replace(tmp, STATE_PATH)
 
 
-def update_all_exposures(day: int):
-    for deployment in STATE["deployments"].values():
-        update_exposures_for_deployment(deployment, day)
-
-    for dep_id, exposures in STATE["exposures"].items():
-        for exp in exposures.values():
-            exp.exploited = STATE["advisories"][exp.advisory_id].exploited_day is not None and \
-                STATE["advisories"][exp.advisory_id].exploited_day <= STATE["highest_day"]
-            exp.overdue = STATE["highest_day"] > exp.fix_by
-
-
-def update_deployments_for_day(day: int):
-    for deployment in STATE["deployments"].values():
-        deployment.criticality = deployment.get_criticality_on_day(day)
-        deployment.windows = deployment.get_windows_on_day(day)
+# ---------- version / name helpers ----------
+def parse_version(v):
+    if not isinstance(v, str):
+        return None
+    m = VERSION_RE.match(v)
+    if not m:
+        return None
+    return tuple(int(x) for x in v.split("."))
 
 
-def check_idempotency(caller: str, key: str, path: str, body: dict) -> tuple[bool, dict | None]:
-    if caller not in STATE["idempotency_keys"]:
-        STATE["idempotency_keys"][caller] = {}
-    if key in STATE["idempotency_keys"][caller]:
-        stored = STATE["idempotency_keys"][caller][key]
-        if stored["path"] != path or stored["body"] != body:
-            return False, None
-        return True, stored["response"]
-    return False, None
+def version_str(t):
+    return "%d.%d.%d" % (t[0], t[1], t[2])
 
 
-def store_idempotency(caller: str, key: str, path: str, body: dict, response: dict):
-    if caller not in STATE["idempotency_keys"]:
-        STATE["idempotency_keys"][caller] = {}
-    STATE["idempotency_keys"][caller][key] = {"path": path, "body": body, "response": response}
+def parse_range(r):
+    intr = r.get("introduced")
+    fixed = r.get("fixed")
+    it = parse_version(intr) if intr is not None else None
+    ft = parse_version(fixed) if fixed is not None else None
+    return (it, ft)
 
 
-def get_caller_from_token(token: str) -> str | None:
-    if token == STATE["feed_token"]:
-        return "feed"
-    if token == STATE["scanner_token"]:
-        return "scanner"
-    if token == STATE["ops_token"]:
-        return "ops"
-    for team in STATE["teams"].values():
-        if team.token == token:
-            return f"team:{team.team_id}"
+def in_range(v, r):
+    intr, fixed = r
+    if intr is not None and v < intr:
+        return False
+    if fixed is not None and not (v < fixed):
+        return False
+    return True
+
+
+def valid_package(name):
+    return isinstance(name, str) and bool(PACKAGE_RE.match(name))
+
+
+def valid_id(s):
+    return isinstance(s, str) and bool(ID_RE.match(s))
+
+
+# ---------- state accessors ----------
+def find_deployment(dep_id):
+    for d in state["deployments"]:
+        if d["deployment_id"] == dep_id:
+            return d
     return None
 
 
+def deployment_runs(dep_id):
+    scan = state["scans"].get(dep_id)
+    if not scan:
+        return {}
+    return {p["package"]: p["version"] for p in scan["packages"]}
+
+
+def effective(dep_id, day):
+    dep = find_deployment(dep_id)
+    crit = dep["criticality"]
+    wins = list(dep["windows"])
+    for ch in sorted(state["changes"].get(dep_id, []), key=lambda c: c["day"]):
+        if ch["day"] <= day:
+            if "criticality" in ch:
+                crit = ch["criticality"]
+            if "windows" in ch:
+                wins = list(ch["windows"])
+    return crit, wins
+
+
+def compute_fix_by(severity, opened):
+    if severity >= 90:
+        return opened + 7
+    if severity >= 70:
+        return opened + 30
+    if severity >= 40:
+        return opened + 90
+    return opened + 180
+
+
+def refresh_exposures_for_deployment(dep_id, day):
+    runs = deployment_runs(dep_id)
+    candidates = {}
+    for adv_id, adv in state["advisories"].items():
+        pkg = adv["package"]
+        if pkg in runs:
+            v = parse_version(runs[pkg])
+            if v is not None and any(in_range(v, parse_range(r)) for r in adv["ranges"]):
+                candidates[adv_id] = pkg
+    keys = [k for k in state["open_exposures"] if k.startswith(dep_id + SEP)]
+    for k in keys:
+        adv_id = k[len(dep_id) + 1:]
+        if adv_id not in candidates:
+            del state["open_exposures"][k]
+    for adv_id, pkg in candidates.items():
+        k = dep_id + SEP + adv_id
+        v = parse_version(runs[pkg])
+        adv = state["advisories"][adv_id]
+        if k not in state["open_exposures"]:
+            fix_by = compute_fix_by(adv["severity"], day)
+            state["open_exposures"][k] = {
+                "deployment_id": dep_id,
+                "advisory_id": adv_id,
+                "package": pkg,
+                "version": version_str(v),
+                "opened_day": day,
+                "fix_by": fix_by,
+            }
+        else:
+            state["open_exposures"][k]["version"] = version_str(v)
+
+
+def refresh_exposures_for_advisory(adv_id, day):
+    adv = state["advisories"][adv_id]
+    pkg = adv["package"]
+    for dep_id, scan in state["scans"].items():
+        runs = {p["package"]: p["version"] for p in scan["packages"]}
+        if pkg in runs:
+            v = parse_version(runs[pkg])
+            if v is not None and any(in_range(v, parse_range(r)) for r in adv["ranges"]):
+                k = dep_id + SEP + adv_id
+                if k not in state["open_exposures"]:
+                    fix_by = compute_fix_by(adv["severity"], day)
+                    state["open_exposures"][k] = {
+                        "deployment_id": dep_id,
+                        "advisory_id": adv_id,
+                        "package": pkg,
+                        "version": version_str(v),
+                        "opened_day": day,
+                        "fix_by": fix_by,
+                    }
+
+
+def exposure_weight(exp, adv, day, crit):
+    w = crit * adv["severity"]
+    ed = adv.get("exploited_day")
+    if ed is not None and ed <= day:
+        w *= 10
+    if day > exp["fix_by"]:
+        w *= 5
+    return w
+
+
+# ---------- validation helpers ----------
+def require_fields(body, required, allowed):
+    if not isinstance(body, dict):
+        return "body must be an object"
+    for f in required:
+        if f not in body:
+            return "missing field: %s" % f
+    for f in body:
+        if f not in allowed:
+            return "unknown field: %s" % f
+    return None
+
+
+def require_int(value, lo, hi):
+    if not isinstance(value, int) or isinstance(value, bool):
+        return False
+    return lo <= value <= hi
+
+
+# ---------- HTTP handler ----------
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, *args):
         pass
 
-    def send_json(self, status: int, payload: Any) -> None:
+    def send_json(self, status, payload):
         body = b"" if payload is None else json.dumps(payload).encode()
         self.send_response(status)
         if body:
@@ -431,51 +243,933 @@ class Handler(BaseHTTPRequestHandler):
         if body:
             self.wfile.write(body)
 
-    def fail(self, status: int, code: str, message: str | None = None) -> None:
-        self.send_json(status, {"error": {"code": code, "message": message or code}})
+    def fail(self, status, code):
+        self.send_json(status, {"error": {"code": code, "message": code}})
 
-    def body(self) -> dict | None:
-        length = int(self.headers.get("Content-Length") or 0)
-        raw = self.rfile.read(length) if length else b""
-        if not raw:
-            return {}
+    def get_body(self):
         try:
-            parsed = json.loads(raw)
-            return parsed if isinstance(parsed, dict) else None
+            length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
-            return None
+            length = 0
+        return self.rfile.read(length) if length else b""
 
-    def require_token(self, allowed_callers: list[str]) -> tuple[str, str] | None:
+    def parse_json(self, raw):
+        if not raw:
+            return None, raw
+        try:
+            return json.loads(raw), raw
+        except ValueError:
+            return None, raw
+
+    def authenticate(self):
         auth = self.headers.get("Authorization", "")
         if not auth.startswith("Bearer "):
-            self.fail(401, "unauthenticated")
-            return None
+            return None, None
         token = auth[7:]
-        caller = get_caller_from_token(token)
+        caller = state["tokens"].get(token)
+        if caller is None:
+            return None, None
+        return caller, state["kinds"].get(caller, "team")
+
+    def may(self, caller, kind, endpoint):
+        if caller == "ops":
+            return True
+        if kind == "feed" and endpoint in ("releases", "advisories", "advisories_exploited"):
+            return True
+        if kind == "scanner" and endpoint == "scans":
+            return True
+        if kind == "team" and endpoint in ("deployments_get", "exposures"):
+            return True
+        return False
+
+    def caller_team(self, caller):
+        if state["kinds"].get(caller) == "team":
+            return caller
+        return None
+
+    def route(self, method):
+        path = urlparse(self.path).path.rstrip("/") or "/"
+
+        if method == "GET" and path == "/health":
+            self.send_json(200, None)
+            return
+
+        if path.startswith("/_test/"):
+            self._test_route(method, path)
+            return
+
+        with state_lock:
+            self._authed_route(method, path)
+
+    def _test_route(self, method, path):
+        if method == "POST" and path == "/_test/reset":
+            self.reset()
+        elif method == "GET" and path == "/_test/export":
+            self.export_()
+        elif method == "POST" and path == "/_test/import":
+            self.import_()
+        else:
+            self.fail(404, "not_found")
+
+    def _authed_route(self, method, path):
+        caller, kind = self.authenticate()
         if caller is None:
             self.fail(401, "unauthenticated")
-            return None
-        caller_type = caller.split(":")[0]
-        if caller_type not in allowed_callers:
-            self.fail(403, "forbidden")
-            return None
-        return caller, token
+            return
 
-    def check_stale_time(self, day: int) -> bool:
-        if day < STATE["highest_day"]:
-            self.fail(409, "stale_time")
-            return False
-        return True
+        # ---- tokens ----
+        if method == "POST" and path == "/tokens":
+            if not self.may(caller, kind, "tokens"):
+                self.fail(403, "forbidden")
+                return
+            self.tokens_endpoint(caller)
+            return
 
-    def check_idempotency_key(self, caller: str, path: str, body: dict) -> dict | None:
-        key = self.headers.get("Idempotency-Key", "")
-        if not (1 <= len(key) <= 200):
-            self.fail(422, "validation_failed")
-            return None
-        repeated, response = check_idempotency(caller, key, path, body)
-        if repeated:
-            return response
+        # ---- releases ----
+        if method == "POST" and path == "/releases":
+            if not self.may(caller, kind, "releases"):
+                self.fail(403, "forbidden")
+                return
+            self.releases_endpoint(caller)
+            return
+
+        # ---- advisories ----
+        if method == "POST" and path == "/advisories":
+            if not self.may(caller, kind, "advisories"):
+                self.fail(403, "forbidden")
+                return
+            self.advisories_endpoint(caller)
+            return
+
+        m = re.match(r"^/advisories/([^/]+)/exploited$", path)
+        if m and method == "POST":
+            if not self.may(caller, kind, "advisories_exploited"):
+                self.fail(403, "forbidden")
+                return
+            self.advisories_exploited_endpoint(caller, m.group(1))
+            return
+
+        m = re.match(r"^/advisories/([^/]+)$", path)
+        if m and method == "GET":
+            if not self.may(caller, kind, "advisories"):
+                self.fail(403, "forbidden")
+                return
+            self.advisories_get_endpoint(m.group(1))
+            return
+
+        # ---- deployments scans ----
+        m = re.match(r"^/deployments/([^/]+)/scans$", path)
+        if m and method == "POST":
+            if not self.may(caller, kind, "scans"):
+                self.fail(403, "forbidden")
+                return
+            self.scans_endpoint(caller, m.group(1))
+            return
+
+        # ---- deployments get ----
+        m = re.match(r"^/deployments/([^/]+)$", path)
+        if m and method == "GET":
+            if not self.may(caller, kind, "deployments_get"):
+                self.fail(403, "forbidden")
+                return
+            self.deployments_get_endpoint(caller, m.group(1))
+            return
+
+        # ---- deployments changes ----
+        m = re.match(r"^/deployments/([^/]+)/changes$", path)
+        if m and method == "POST":
+            if not self.may(caller, kind, "tokens"):
+                self.fail(403, "forbidden")
+                return
+            self.changes_endpoint(caller, m.group(1))
+            return
+
+        # ---- plans ----
+        if method == "POST" and path == "/plans":
+            if not self.may(caller, kind, "tokens"):
+                self.fail(403, "forbidden")
+                return
+            self.plans_endpoint(caller)
+            return
+
+        # ---- exposures ----
+        if method == "GET" and path == "/exposures":
+            if not self.may(caller, kind, "exposures"):
+                self.fail(403, "forbidden")
+                return
+            self.exposures_endpoint(caller)
+            return
+
+        # ---- summary ----
+        if method == "GET" and path == "/summary":
+            if not self.may(caller, kind, "summary"):
+                self.fail(403, "forbidden")
+                return
+            self.summary_endpoint()
+            return
+
+        self.fail(404, "not_found")
+
+    # ---------- idempotency ----------
+    def idem_check(self, caller, key, path, body_raw):
+        """Returns ('cached', status, body) or ('reuse',) or None."""
+        by_key = state["idempotency"].setdefault(caller, {})
+        entry = by_key.get(key)
+        if entry is not None:
+            if entry["path"] == path and entry["body"] == body_raw.decode("latin-1"):
+                return ("cached", entry["status"], entry["response"])
+            return ("reuse",)
         return None
+
+    def idem_store(self, caller, key, path, body_raw, status, response):
+        state["idempotency"].setdefault(caller, {})[key] = {
+            "path": path,
+            "body": body_raw.decode("latin-1"),
+            "status": status,
+            "response": response,
+        }
+
+    def idem_respond(self, caller, key, path, raw):
+        """Returns (status, response) to send immediately, or None to proceed."""
+        res = self.idem_check(caller, key, path, raw)
+        if res is None:
+            return None
+        if res == ("reuse",):
+            return (409, {"error": {"code": "idempotency_key_reuse", "message": "idempotency_key_reuse"}})
+        _, status, response = res
+        return (status, response)
+
+    # ---------- reset ----------
+    def reset(self):
+        raw = self.get_body()
+        body, _ = self.parse_json(raw)
+        err = require_fields(body, ["teams", "deployments", "feed_token", "scanner_token", "ops_token"],
+                             ["teams", "deployments", "feed_token", "scanner_token", "ops_token"])
+        if err:
+            self.fail(422, "validation_failed")
+            return
+        if not isinstance(body["teams"], list) or not isinstance(body["deployments"], list):
+            self.fail(422, "validation_failed")
+            return
+        ft = body["feed_token"]; st = body["scanner_token"]; ot = body["ops_token"]
+        for t in (ft, st, ot):
+            if not isinstance(t, str) or not t:
+                self.fail(422, "validation_failed")
+                return
+        team_ids = []
+        team_tokens = []
+        for t in body["teams"]:
+            if not isinstance(t, dict) or set(t.keys()) != {"team_id", "token"}:
+                self.fail(422, "validation_failed")
+                return
+            if not valid_id(t["team_id"]) or not isinstance(t["token"], str) or not t["token"]:
+                self.fail(422, "validation_failed")
+                return
+            team_ids.append(t["team_id"])
+            team_tokens.append(t["token"])
+        if len(set(team_ids)) != len(team_ids):
+            self.fail(422, "validation_failed")
+            return
+        dep_ids = []
+        for d in body["deployments"]:
+            if not isinstance(d, dict) or set(d.keys()) != {"deployment_id", "team_id", "criticality", "windows"}:
+                self.fail(422, "validation_failed")
+                return
+            if not valid_id(d["deployment_id"]):
+                self.fail(422, "validation_failed")
+                return
+            if d["team_id"] not in team_ids:
+                self.fail(422, "validation_failed")
+                return
+            if not require_int(d["criticality"], 1, 5):
+                self.fail(422, "validation_failed")
+                return
+            wins = d["windows"]
+            if not isinstance(wins, list) or not wins:
+                self.fail(422, "validation_failed")
+                return
+            if any(not isinstance(w, int) or isinstance(w, bool) or w < 0 or w > 6 for w in wins):
+                self.fail(422, "validation_failed")
+                return
+            if len(set(wins)) != len(wins):
+                self.fail(422, "validation_failed")
+                return
+            dep_ids.append(d["deployment_id"])
+        if len(set(dep_ids)) != len(dep_ids):
+            self.fail(422, "validation_failed")
+            return
+        all_tokens = team_tokens + [ft, st, ot]
+        if len(set(all_tokens)) != len(all_tokens):
+            self.fail(422, "validation_failed")
+            return
+        # valid -> replace
+        state.clear()
+        state.update({
+            "version": 1,
+            "highest_day": 0,
+            "teams": [{"team_id": t["team_id"], "token": t["token"]} for t in body["teams"]],
+            "deployments": [{"deployment_id": d["deployment_id"], "team_id": d["team_id"],
+                             "criticality": d["criticality"], "windows": list(d["windows"])}
+                            for d in body["deployments"]],
+            "changes": {},
+            "feed_token": ft, "scanner_token": st, "ops_token": ot,
+            "tokens": {t["token"]: t["team_id"] for t in body["teams"]}
+            | {ft: "feed", st: "scanner", ot: "ops"},
+            "kinds": {t["team_id"]: "team" for t in body["teams"]}
+            | {"feed": "feed", "scanner": "scanner", "ops": "ops"},
+            "releases": {}, "advisories": {}, "scans": {}, "open_exposures": {},
+            "plans": {}, "idempotency": {}, "all_tokens": list(all_tokens),
+        })
+        save_state()
+        self.send_json(204, None)
+
+    # ---------- export / import ----------
+    def export_(self):
+        self.send_json(200, state)
+
+    def import_(self):
+        raw = self.get_body()
+        body, _ = self.parse_json(raw)
+        if not isinstance(body, dict) or body.get("version") != 1:
+            self.fail(422, "validation_failed")
+            return
+        required = {"version", "highest_day", "teams", "deployments", "changes",
+                    "feed_token", "scanner_token", "ops_token", "tokens", "kinds",
+                    "releases", "advisories", "scans", "open_exposures", "plans",
+                    "idempotency", "all_tokens"}
+        if not required.issubset(body.keys()):
+            self.fail(422, "validation_failed")
+            return
+        state.clear()
+        state.update(body)
+        save_state()
+        self.send_json(204, None)
+
+    # ---------- tokens ----------
+    def tokens_endpoint(self, caller):
+        raw = self.get_body()
+        body, _ = self.parse_json(raw)
+        if not isinstance(body, dict):
+            self.fail(422, "validation_failed")
+            return
+        err = require_fields(body, ["token", "day"], ["token", "day", "team_id", "feed", "scanner", "role"])
+        if err:
+            self.fail(422, "validation_failed")
+            return
+        token = body["token"]
+        day = body["day"]
+        if not isinstance(token, str) or not token:
+            self.fail(422, "validation_failed")
+            return
+        if not require_int(day, 0, 2**63 - 1):
+            self.fail(422, "validation_failed")
+            return
+        # key header
+        key = self.headers.get("Idempotency-Key", "")
+        if not isinstance(key, str) or not (1 <= len(key) <= 200):
+            self.fail(422, "validation_failed")
+            return
+        # exactly one recipient indicator
+        indicators = [k for k in ("team_id", "feed", "scanner", "role") if k in body]
+        if len(indicators) != 1:
+            self.fail(422, "validation_failed")
+            return
+        if token in state["all_tokens"]:
+            self.fail(409, "token_taken")
+            return
+        # recipient
+        recipient = None  # (kind, caller_id)
+        rid = indicators[0]
+        if rid == "team_id":
+            team_id = body["team_id"]
+            if not valid_id(team_id) or team_id not in {t["team_id"] for t in state["teams"]}:
+                self.fail(404, "not_found")
+                return
+            recipient = ("team", team_id)
+        elif rid == "feed":
+            recipient = ("feed", "feed")
+        elif rid == "scanner":
+            recipient = ("scanner", "scanner")
+        elif rid == "role":
+            role = body["role"]
+            if role not in ("feed", "scanner"):
+                self.fail(422, "validation_failed")
+                return
+            recipient = (role, role)
+        # idempotency (path = /tokens)
+        path = "/tokens"
+        early = self.idem_respond(caller, key, path, raw)
+        if early is not None:
+            status, response = early
+            self.send_json(status, response)
+            return
+        # stale_time
+        if day < state["highest_day"]:
+            self.idem_store(caller, key, path, raw, 409, {"error": {"code": "stale_time", "message": "stale_time"}})
+            save_state()
+            self.send_json(409, {"error": {"code": "stale_time", "message": "stale_time"}})
+            return
+        # apply
+        kind, cid = recipient
+        # remove old token for this caller
+        old_tok = None
+        for tok, c in list(state["tokens"].items()):
+            if c == cid:
+                old_tok = tok
+                break
+        if old_tok is not None:
+            del state["tokens"][old_tok]
+        state["tokens"][token] = cid
+        state["kinds"][cid] = kind
+        state["all_tokens"].append(token)
+        if day > state["highest_day"]:
+            state["highest_day"] = day
+        self.idem_store(caller, key, path, raw, 200, {"token": {"team_id": cid, "day": day}})
+        save_state()
+        self.send_json(200, {"token": {"team_id": cid, "day": day}})
+
+    # ---------- releases ----------
+    def releases_endpoint(self, caller):
+        raw = self.get_body()
+        body, _ = self.parse_json(raw)
+        if not isinstance(body, dict):
+            self.fail(422, "validation_failed")
+            return
+        err = require_fields(body, ["package", "version", "day"], ["package", "version", "day"])
+        if err:
+            self.fail(422, "validation_failed")
+            return
+        package = body["package"]; version = body["version"]; day = body["day"]
+        if not valid_package(package):
+            self.fail(422, "validation_failed")
+            return
+        if parse_version(version) is None:
+            self.fail(422, "validation_failed")
+            return
+        if not require_int(day, 0, 2**63 - 1):
+            self.fail(422, "validation_failed")
+            return
+        key = self.headers.get("Idempotency-Key", "")
+        if not isinstance(key, str) or not (1 <= len(key) <= 200):
+            self.fail(422, "validation_failed")
+            return
+        path = "/releases"
+        early = self.idem_respond(caller, key, path, raw)
+        if early is not None:
+            status, response = early
+            self.send_json(status, response)
+            return
+        if day < state["highest_day"]:
+            self.idem_store(caller, key, path, raw, 409, {"error": {"code": "stale_time", "message": "stale_time"}})
+            save_state()
+            self.send_json(409, {"error": {"code": "stale_time", "message": "stale_time"}})
+            return
+        pkg_rel = state["releases"].setdefault(package, {})
+        if version in pkg_rel:
+            self.idem_store(caller, key, path, raw, 409, {"error": {"code": "already_released", "message": "already_released"}})
+            save_state()
+            self.send_json(409, {"error": {"code": "already_released", "message": "already_released"}})
+            return
+        pkg_rel[version] = day
+        if day > state["highest_day"]:
+            state["highest_day"] = day
+        self.idem_store(caller, key, path, raw, 201, {"release": {"package": package, "version": version, "day": day}})
+        save_state()
+        self.send_json(201, {"release": {"package": package, "version": version, "day": day}})
+
+    # ---------- advisories ----------
+    def advisories_endpoint(self, caller):
+        raw = self.get_body()
+        body, _ = self.parse_json(raw)
+        if not isinstance(body, dict):
+            self.fail(422, "validation_failed")
+            return
+        err = require_fields(body, ["advisory_id", "package", "ranges", "severity", "likelihood", "day"],
+                             ["advisory_id", "package", "ranges", "severity", "likelihood", "day"])
+        if err:
+            self.fail(422, "validation_failed")
+            return
+        advisory_id = body["advisory_id"]; package = body["package"]
+        ranges = body["ranges"]; severity = body["severity"]; likelihood = body["likelihood"]; day = body["day"]
+        if not valid_id(advisory_id):
+            self.fail(422, "validation_failed")
+            return
+        if not valid_package(package):
+            self.fail(422, "validation_failed")
+            return
+        if not isinstance(ranges, list) or not (1 <= len(ranges) <= 10):
+            self.fail(422, "validation_failed")
+            return
+        parsed_ranges = []
+        for r in ranges:
+            if not isinstance(r, dict) or set(r.keys()) != {"introduced", "fixed"}:
+                self.fail(422, "validation_failed")
+                return
+            pr = parse_range(r)
+            parsed_ranges.append(pr)
+            if pr[0] is not None and pr[1] is not None and not (pr[0] < pr[1]):
+                self.fail(422, "validation_failed")
+                return
+        if not require_int(severity, 0, 100):
+            self.fail(422, "validation_failed")
+            return
+        if not require_int(likelihood, 0, 1000):
+            self.fail(422, "validation_failed")
+            return
+        if not require_int(day, 0, 2**63 - 1):
+            self.fail(422, "validation_failed")
+            return
+        key = self.headers.get("Idempotency-Key", "")
+        if not isinstance(key, str) or not (1 <= len(key) <= 200):
+            self.fail(422, "validation_failed")
+            return
+        path = "/advisories"
+        early = self.idem_respond(caller, key, path, raw)
+        if early is not None:
+            status, response = early
+            self.send_json(status, response)
+            return
+        if day < state["highest_day"]:
+            self.idem_store(caller, key, path, raw, 409, {"error": {"code": "stale_time", "message": "stale_time"}})
+            save_state()
+            self.send_json(409, {"error": {"code": "stale_time", "message": "stale_time"}})
+            return
+        if advisory_id in state["advisories"]:
+            self.idem_store(caller, key, path, raw, 409, {"error": {"code": "already_exists", "message": "already_exists"}})
+            save_state()
+            self.send_json(409, {"error": {"code": "already_exists", "message": "already_exists"}})
+            return
+        state["advisories"][advisory_id] = {
+            "advisory_id": advisory_id, "package": package,
+            "ranges": [{"introduced": r[0] and version_str(r[0]) or None, "fixed": r[1] and version_str(r[1]) or None}
+                       for r in parsed_ranges],
+            "severity": severity, "likelihood": likelihood,
+            "published_day": day, "exploited_day": None,
+        }
+        # open exposures for deployments already running vulnerable version
+        refresh_exposures_for_advisory(advisory_id, day)
+        if day > state["highest_day"]:
+            state["highest_day"] = day
+        adv = state["advisories"][advisory_id]
+        self.idem_store(caller, key, path, raw, 201, {"advisory": adv})
+        save_state()
+        self.send_json(201, {"advisory": adv})
+
+    def advisories_exploited_endpoint(self, caller, advisory_id):
+        if advisory_id not in state["advisories"]:
+            self.fail(404, "not_found")
+            return
+        raw = self.get_body()
+        body, _ = self.parse_json(raw)
+        if not isinstance(body, dict):
+            self.fail(422, "validation_failed")
+            return
+        err = require_fields(body, ["day"], ["day"])
+        if err:
+            self.fail(422, "validation_failed")
+            return
+        day = body["day"]
+        if not require_int(day, 0, 2**63 - 1):
+            self.fail(422, "validation_failed")
+            return
+        key = self.headers.get("Idempotency-Key", "")
+        if not isinstance(key, str) or not (1 <= len(key) <= 200):
+            self.fail(422, "validation_failed")
+            return
+        path = "/advisories/%s/exploited" % advisory_id
+        early = self.idem_respond(caller, key, path, raw)
+        if early is not None:
+            status, response = early
+            self.send_json(status, response)
+            return
+        if day < state["highest_day"]:
+            self.idem_store(caller, key, path, raw, 409, {"error": {"code": "stale_time", "message": "stale_time"}})
+            save_state()
+            self.send_json(409, {"error": {"code": "stale_time", "message": "stale_time"}})
+            return
+        adv = state["advisories"][advisory_id]
+        if adv["exploited_day"] is not None:
+            self.idem_store(caller, key, path, raw, 409, {"error": {"code": "already_exploited", "message": "already_exploited"}})
+            save_state()
+            self.send_json(409, {"error": {"code": "already_exploited", "message": "already_exploited"}})
+            return
+        adv["exploited_day"] = day
+        if day > state["highest_day"]:
+            state["highest_day"] = day
+        self.idem_store(caller, key, path, raw, 200, {"advisory": adv})
+        save_state()
+        self.send_json(200, {"advisory": adv})
+
+    def advisories_get_endpoint(self, advisory_id):
+        if advisory_id not in state["advisories"]:
+            self.fail(404, "not_found")
+            return
+        self.send_json(200, {"advisory": state["advisories"][advisory_id]})
+
+    # ---------- scans ----------
+    def scans_endpoint(self, caller, dep_id):
+        if find_deployment(dep_id) is None:
+            self.fail(404, "not_found")
+            return
+        raw = self.get_body()
+        body, _ = self.parse_json(raw)
+        if not isinstance(body, dict):
+            self.fail(422, "validation_failed")
+            return
+        err = require_fields(body, ["day", "packages"], ["day", "packages"])
+        if err:
+            self.fail(422, "validation_failed")
+            return
+        day = body["day"]; packages = body["packages"]
+        if not require_int(day, 0, 2**63 - 1):
+            self.fail(422, "validation_failed")
+            return
+        if not isinstance(packages, list):
+            self.fail(422, "validation_failed")
+            return
+        seen = set()
+        parsed = []
+        for p in packages:
+            if not isinstance(p, dict) or set(p.keys()) != {"package", "version"}:
+                self.fail(422, "validation_failed")
+                return
+            pkg = p["package"]; ver = p["version"]
+            if not valid_package(pkg):
+                self.fail(422, "validation_failed")
+                return
+            if pkg in seen:
+                self.fail(422, "validation_failed")
+                return
+            seen.add(pkg)
+            v = parse_version(ver)
+            if v is None:
+                self.fail(422, "validation_failed")
+                return
+            # released?
+            pkg_rel = state["releases"].get(pkg, {})
+            if ver not in pkg_rel:
+                self.fail(409, "unknown_release")
+                return
+            parsed.append({"package": pkg, "version": ver})
+        key = self.headers.get("Idempotency-Key", "")
+        if not isinstance(key, str) or not (1 <= len(key) <= 200):
+            self.fail(422, "validation_failed")
+            return
+        path = "/deployments/%s/scans" % dep_id
+        early = self.idem_respond(caller, key, path, raw)
+        if early is not None:
+            status, response = early
+            self.send_json(status, response)
+            return
+        if day < state["highest_day"]:
+            self.idem_store(caller, key, path, raw, 409, {"error": {"code": "stale_time", "message": "stale_time"}})
+            save_state()
+            self.send_json(409, {"error": {"code": "stale_time", "message": "stale_time"}})
+            return
+        state["scans"][dep_id] = {"packages": parsed, "last_scan_day": day}
+        refresh_exposures_for_deployment(dep_id, day)
+        if day > state["highest_day"]:
+            state["highest_day"] = day
+        self.idem_store(caller, key, path, raw, 200, {"deployment": serialize_deployment(dep_id)})
+        save_state()
+        self.send_json(200, {"deployment": serialize_deployment(dep_id)})
+
+    # ---------- deployments get ----------
+    def deployments_get_endpoint(self, caller, dep_id):
+        dep = find_deployment(dep_id)
+        if dep is None:
+            self.fail(404, "not_found")
+            return
+        ct = self.caller_team(caller)
+        if ct is not None and dep["team_id"] != ct:
+            self.fail(404, "not_found")
+            return
+        self.send_json(200, {"deployment": serialize_deployment(dep_id)})
+
+    # ---------- changes ----------
+    def changes_endpoint(self, caller, dep_id):
+        dep = find_deployment(dep_id)
+        if dep is None:
+            self.fail(404, "not_found")
+            return
+        raw = self.get_body()
+        body, _ = self.parse_json(raw)
+        if not isinstance(body, dict):
+            self.fail(422, "validation_failed")
+            return
+        err = require_fields(body, ["day"], ["day", "criticality", "windows"])
+        if err:
+            self.fail(422, "validation_failed")
+            return
+        day = body["day"]
+        if not require_int(day, 0, 2**63 - 1):
+            self.fail(422, "validation_failed")
+            return
+        has = False
+        if "criticality" in body:
+            if not require_int(body["criticality"], 1, 5):
+                self.fail(422, "validation_failed")
+                return
+            has = True
+        if "windows" in body:
+            wins = body["windows"]
+            if not isinstance(wins, list) or not wins:
+                self.fail(422, "validation_failed")
+                return
+            if any(not isinstance(w, int) or isinstance(w, bool) or w < 0 or w > 6 for w in wins):
+                self.fail(422, "validation_failed")
+                return
+            if len(set(wins)) != len(wins):
+                self.fail(422, "validation_failed")
+                return
+            has = True
+        if not has:
+            self.fail(422, "validation_failed")
+            return
+        key = self.headers.get("Idempotency-Key", "")
+        if not isinstance(key, str) or not (1 <= len(key) <= 200):
+            self.fail(422, "validation_failed")
+            return
+        path = "/deployments/%s/changes" % dep_id
+        early = self.idem_respond(caller, key, path, raw)
+        if early is not None:
+            status, response = early
+            self.send_json(status, response)
+            return
+        if day < state["highest_day"]:
+            self.idem_store(caller, key, path, raw, 409, {"error": {"code": "stale_time", "message": "stale_time"}})
+            save_state()
+            self.send_json(409, {"error": {"code": "stale_time", "message": "stale_time"}})
+            return
+        ch = {"day": day}
+        if "criticality" in body:
+            ch["criticality"] = body["criticality"]
+        if "windows" in body:
+            ch["windows"] = list(body["windows"])
+        state["changes"].setdefault(dep_id, []).append(ch)
+        if day > state["highest_day"]:
+            state["highest_day"] = day
+        self.idem_store(caller, key, path, raw, 200, {"deployment": serialize_deployment(dep_id)})
+        save_state()
+        self.send_json(200, {"deployment": serialize_deployment(dep_id)})
+
+    # ---------- plans ----------
+    def plans_endpoint(self, caller):
+        raw = self.get_body()
+        body, _ = self.parse_json(raw)
+        if not isinstance(body, dict):
+            self.fail(422, "validation_failed")
+            return
+        err = require_fields(body, ["day", "slots"], ["day", "slots"])
+        if err:
+            self.fail(422, "validation_failed")
+            return
+        day = body["day"]; slots = body["slots"]
+        if not require_int(day, 0, 2**63 - 1):
+            self.fail(422, "validation_failed")
+            return
+        if not require_int(slots, 0, 1000):
+            self.fail(422, "validation_failed")
+            return
+        key = self.headers.get("Idempotency-Key", "")
+        if not isinstance(key, str) or not (1 <= len(key) <= 200):
+            self.fail(422, "validation_failed")
+            return
+        path = "/plans"
+        early = self.idem_respond(caller, key, path, raw)
+        if early is not None:
+            status, response = early
+            self.send_json(status, response)
+            return
+        if day < state["highest_day"]:
+            self.idem_store(caller, key, path, raw, 409, {"error": {"code": "stale_time", "message": "stale_time"}})
+            save_state()
+            self.send_json(409, {"error": {"code": "stale_time", "message": "stale_time"}})
+            return
+        dkey = str(day)
+        if dkey in state["plans"]:
+            self.idem_store(caller, key, path, raw, 409, {"error": {"code": "already_planned", "message": "already_planned"}})
+            save_state()
+            self.send_json(409, {"error": {"code": "already_planned", "message": "already_planned"}})
+            return
+        upgrades = self.compute_plan(day, slots)
+        state["plans"][dkey] = {"day": day, "slots": slots, "upgrades": upgrades}
+        if day > state["highest_day"]:
+            state["highest_day"] = day
+        self.idem_store(caller, key, path, raw, 201, {"plan": {"day": day, "slots": slots, "upgrades": upgrades}})
+        save_state()
+        self.send_json(201, {"plan": {"day": day, "slots": slots, "upgrades": upgrades}})
+
+    def compute_plan(self, day, slots):
+        by_dep_pkg = {}
+        for key, exp in state["open_exposures"].items():
+            dep_id, adv_id = key.split(SEP, 1)
+            dep = find_deployment(dep_id)
+            if dep is None:
+                continue
+            crit, wins = effective(dep_id, day)
+            if (day % 7) not in wins:
+                continue
+            adv = state["advisories"].get(adv_id)
+            if adv is None:
+                continue
+            pkg = adv["package"]
+            runs = deployment_runs(dep_id)
+            if pkg not in runs:
+                continue
+            run_v = parse_version(runs[pkg])
+            if run_v is None:
+                continue
+            by_dep_pkg.setdefault((dep_id, pkg), []).append((key, adv, run_v, exp))
+
+        cand_list = []
+        for (dep_id, pkg), items in by_dep_pkg.items():
+            run_v = items[0][2]
+            pkg_releases = state["releases"].get(pkg, {})
+            for w_str in pkg_releases:
+                W = parse_version(w_str)
+                if W is None or not (W > run_v):
+                    continue
+                closed = []
+                for (key, adv, rv, exp) in items:
+                    if any(in_range(W, parse_range(r)) for r in adv["ranges"]):
+                        continue
+                    closed.append(key)
+                if closed:
+                    cand_list.append((dep_id, pkg, w_str, closed))
+
+        weights = {}
+        for (dep_id, pkg), items in by_dep_pkg.items():
+            crit, _ = effective(dep_id, day)
+            for (key, adv, rv, exp) in items:
+                weights[key] = exposure_weight(exp, adv, day, crit)
+
+        remaining = set()
+        for items in by_dep_pkg.values():
+            for (k, _, _, _) in items:
+                remaining.add(k)
+
+        used = set()
+        upgrades = []
+        for _ in range(slots):
+            best = None
+            best_weight = -1
+            best_key = None
+            for (dep_id, pkg, w_str, closed) in cand_list:
+                if (dep_id, pkg) in used:
+                    continue
+                eff = [k for k in closed if k in remaining]
+                if not eff:
+                    continue
+                wsum = sum(weights.get(k, 0) for k in eff)
+                k = (dep_id, pkg, w_str)
+                if best is None or wsum > best_weight or (wsum == best_weight and k < best_key):
+                    best_weight = wsum
+                    best = (dep_id, pkg, w_str, eff)
+                    best_key = k
+            if best is None:
+                break
+            dep_id, pkg, w_str, eff = best
+            used.add((dep_id, pkg))
+            remaining -= set(eff)
+            upgrades.append({"deployment_id": dep_id, "package": pkg, "version": w_str})
+        return upgrades
+
+    # ---------- exposures ----------
+    def exposures_endpoint(self, caller):
+        qs = parse_qs(urlparse(self.path).query)
+        ct = self.caller_team(caller)
+        dep_param = qs.get("deployment_id", [None])[0]
+        limit_s = qs.get("limit", ["100"])[0]
+        after = qs.get("after", [None])[0]
+        # limit
+        try:
+            limit = int(limit_s)
+        except ValueError:
+            self.fail(422, "validation_failed")
+            return
+        if not (1 <= limit <= 500):
+            self.fail(422, "validation_failed")
+            return
+        # after
+        after_key = None
+        if after is not None:
+            parts = after.split("/")
+            if len(parts) != 2 or not parts[0] or not parts[1]:
+                self.fail(422, "validation_failed")
+                return
+            after_key = parts[0] + SEP + parts[1]
+        # deployment filter
+        if dep_param is not None:
+            dep = find_deployment(dep_param)
+            if dep is None:
+                self.fail(404, "not_found")
+                return
+            if ct is not None and dep["team_id"] != ct:
+                self.fail(404, "not_found")
+                return
+            filter_dep = dep_param
+        else:
+            filter_dep = None
+        # collect
+        exposures = []
+        for key, exp in state["open_exposures"].items():
+            dep_id = key.split(SEP, 1)[0]
+            if filter_dep is not None and dep_id != filter_dep:
+                continue
+            if ct is not None:
+                dep = find_deployment(dep_id)
+                if dep is None or dep["team_id"] != ct:
+                    continue
+            exposures.append(exp)
+        exposures.sort(key=lambda e: (e["deployment_id"], e["advisory_id"]))
+        # after
+        if after_key is not None:
+            exposures = [e for e in exposures if (e["deployment_id"] + SEP + e["advisory_id"]) > after_key]
+        page = exposures[:limit]
+        has_more = len(exposures) > limit
+        result = []
+        for e in page:
+            adv = state["advisories"].get(e["advisory_id"])
+            exploited = adv is not None and adv.get("exploited_day") is not None
+            overdue = state["highest_day"] > e["fix_by"]
+            result.append({
+                "deployment_id": e["deployment_id"],
+                "advisory_id": e["advisory_id"],
+                "package": e["package"],
+                "version": e["version"],
+                "opened_day": e["opened_day"],
+                "fix_by": e["fix_by"],
+                "exploited": exploited,
+                "overdue": overdue,
+            })
+        self.send_json(200, {"exposures": result, "has_more": has_more})
+
+    # ---------- summary ----------
+    def summary_endpoint(self):
+        day = state["highest_day"]
+        open_exps = list(state["open_exposures"].values())
+        open_count = len(open_exps)
+        overdue = 0
+        exploited_open = 0
+        risk = 0
+        for exp in open_exps:
+            adv = state["advisories"].get(exp["advisory_id"])
+            if adv is None:
+                continue
+            dep = find_deployment(exp["deployment_id"])
+            crit = dep["criticality"] if dep else 1
+            crit, _ = effective(exp["deployment_id"], day)
+            w = exposure_weight(exp, adv, day, crit)
+            risk += w
+            if day > exp["fix_by"]:
+                overdue += 1
+            if adv.get("exploited_day") is not None:
+                exploited_open += 1
+        self.send_json(200, {
+            "day": day, "open_exposures": open_count, "overdue": overdue,
+            "exploited_open": exploited_open, "risk": risk,
+        })
 
     def do_GET(self):
         self.route("GET")
@@ -483,886 +1177,22 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.route("POST")
 
-    def do_PATCH(self):
-        self.route("PATCH")
 
-    def route(self, method: str):
-        path = urlparse(self.path).path.rstrip("/") or "/"
-        parsed = urlparse(self.path)
-        query = parse_qs(parsed.query)
-
-        if method == "GET" and path == "/health":
-            return self.send_json(200, {"status": "ok"})
-
-        if method == "POST" and path == "/_test/reset":
-            return self.handle_reset()
-
-        if method == "GET" and path == "/_test/export":
-            return self.handle_export()
-
-        if method == "POST" and path == "/_test/import":
-            return self.handle_import()
-
-        if method == "POST" and path == "/tokens":
-            return self.handle_tokens()
-
-        if method == "POST" and path == "/releases":
-            return self.handle_releases()
-
-        if method == "POST" and path == "/advisories":
-            return self.handle_advisories()
-
-        if method == "POST" and path.startswith("/advisories/") and path.endswith("/exploited"):
-            advisory_id = path[len("/advisories/"):-len("/exploited")]
-            return self.handle_advisory_exploited(advisory_id)
-
-        if method == "GET" and path.startswith("/advisories/"):
-            advisory_id = path[len("/advisories/"):]
-            return self.handle_advisory_get(advisory_id)
-
-        if method == "POST" and path.startswith("/deployments/") and path.endswith("/scans"):
-            deployment_id = path[len("/deployments/"):-len("/scans")]
-            return self.handle_scan(deployment_id)
-
-        if method == "GET" and path.startswith("/deployments/"):
-            deployment_id = path[len("/deployments/"):]
-            return self.handle_deployment_get(deployment_id)
-
-        if method == "POST" and path.startswith("/deployments/") and path.endswith("/changes"):
-            deployment_id = path[len("/deployments/"):-len("/changes")]
-            return self.handle_deployment_changes(deployment_id)
-
-        if method == "GET" and path == "/exposures":
-            return self.handle_exposures(query)
-
-        if method == "POST" and path == "/plans":
-            return self.handle_plans()
-
-        if method == "GET" and path == "/summary":
-            return self.handle_summary()
-
-        return self.fail(501, "not_implemented")
-
-    def handle_reset(self):
-        data = self.body()
-        if data is None:
-            return self.fail(422, "validation_failed")
-        required = ["teams", "deployments", "feed_token", "scanner_token", "ops_token"]
-        if not all(k in data for k in required):
-            return self.fail(422, "validation_failed")
-        if any(k not in required for k in data):
-            return self.fail(422, "validation_failed")
-
-        teams = data["teams"]
-        deployments = data["deployments"]
-        feed_token = data["feed_token"]
-        scanner_token = data["scanner_token"]
-        ops_token = data["ops_token"]
-
-        if not all(isinstance(t, dict) and "team_id" in t and "token" in t for t in teams):
-            return self.fail(422, "validation_failed")
-        if not all(isinstance(d, dict) and all(k in d for k in ["deployment_id", "team_id", "criticality", "windows"]) for d in deployments):
-            return self.fail(422, "validation_failed")
-
-        team_ids = {t["team_id"] for t in teams}
-        tokens = [t["token"] for t in teams] + [feed_token, scanner_token, ops_token]
-        if len(tokens) != len(set(tokens)) or any(not t for t in tokens):
-            return self.fail(422, "validation_failed")
-        if not all(validate_id(t["team_id"]) for t in teams):
-            return self.fail(422, "validation_failed")
-
-        for d in deployments:
-            if d["team_id"] not in team_ids:
-                return self.fail(422, "validation_failed")
-            if not validate_id(d["deployment_id"]):
-                return self.fail(422, "validation_failed")
-            if not isinstance(d["criticality"], int) or not (1 <= d["criticality"] <= 5):
-                return self.fail(422, "validation_failed")
-            windows = d["windows"]
-            if not isinstance(windows, list) or len(windows) == 0 or len(windows) != len(set(windows)):
-                return self.fail(422, "validation_failed")
-            if not all(isinstance(w, int) and 0 <= w <= 6 for w in windows):
-                return self.fail(422, "validation_failed")
-
-        STATE.clear()
-        STATE["teams"] = {t["team_id"]: Team(t["team_id"], t["token"]) for t in teams}
-        STATE["deployments"] = {}
-        for d in deployments:
-            dep = Deployment(
-                deployment_id=d["deployment_id"],
-                team_id=d["team_id"],
-                criticality=d["criticality"],
-                windows=d["windows"],
-            )
-            dep.criticality_history = [(0, d["criticality"])]
-            dep.windows_history = [(0, d["windows"].copy())]
-            STATE["deployments"][d["deployment_id"]] = dep
-        STATE["releases"] = {}
-        STATE["releases_by_package"] = {}
-        STATE["advisories"] = {}
-        STATE["exposures"] = {}
-        STATE["plans"] = {}
-        STATE["feed_token"] = feed_token
-        STATE["scanner_token"] = scanner_token
-        STATE["ops_token"] = ops_token
-        STATE["highest_day"] = 0
-        STATE["idempotency_keys"] = {}
-        STATE["all_tokens_ever"] = set(tokens)
-
-        update_deployments_for_day(STATE["highest_day"])
-
-        if os.path.exists(STATE_FILE):
-            os.remove(STATE_FILE)
-        save_state()
-        return self.send_json(204, None)
-
-    def handle_export(self):
-        caller_token = self.headers.get("Authorization", "")
-        if not caller_token.startswith("Bearer ") or caller_token[7:] != STATE["ops_token"]:
-            return self.fail(401, "unauthenticated")
-
-        export_data = {
-            "teams": [{"team_id": t.team_id, "token": t.token} for t in STATE["teams"].values()],
-            "deployments": [
-                {
-                    "deployment_id": d.deployment_id,
-                    "team_id": d.team_id,
-                    "criticality": d.criticality,
-                    "windows": d.windows,
-                }
-                for d in STATE["deployments"].values()
-            ],
-            "feed_token": STATE["feed_token"],
-            "scanner_token": STATE["scanner_token"],
-            "ops_token": STATE["ops_token"],
-            "releases": [r.to_dict() for r in STATE["releases"].values()],
-            "advisories": [a.to_dict() for a in STATE["advisories"].values()],
-            "exposures": [
-                exp.to_dict()
-                for exps in STATE["exposures"].values()
-                for exp in exps.values()
-            ],
-            "plans": [p.to_dict() for p in STATE["plans"].values()],
-            "highest_day": STATE["highest_day"],
-            "idempotency_keys": {
-                caller: [
-                    {"key": k, "path": v["path"], "body": v["body"], "response": v["response"]}
-                    for k, v in keys.items()
-                ]
-                for caller, keys in STATE["idempotency_keys"].items()
-            },
-            "all_tokens_ever": list(STATE["all_tokens_ever"]),
-            "deployment_criticality_history": {
-                d.deployment_id: d.criticality_history for d in STATE["deployments"].values()
-            },
-            "deployment_windows_history": {
-                d.deployment_id: d.windows_history for d in STATE["deployments"].values()
-            },
-        }
-        return self.send_json(200, export_data)
-
-    def handle_import(self):
-        caller_token = self.headers.get("Authorization", "")
-        if not caller_token.startswith("Bearer ") or caller_token[7:] != STATE["ops_token"]:
-            return self.fail(401, "unauthenticated")
-
-        data = self.body()
-        if data is None:
-            return self.fail(422, "validation_failed")
-
-        try:
-            STATE.clear()
-            STATE["teams"] = {t["team_id"]: Team(t["team_id"], t["token"]) for t in data["teams"]}
-            STATE["deployments"] = {}
-            highest_day = data.get("highest_day", 0)
-            for d in data["deployments"]:
-                dep = Deployment(
-                    deployment_id=d["deployment_id"],
-                    team_id=d["team_id"],
-                    criticality=d["criticality"],
-                    windows=d["windows"],
-                )
-                if "criticality_history" in data.get("deployment_criticality_history", {}):
-                    dep.criticality_history = data["deployment_criticality_history"][d["deployment_id"]]
-                if "windows_history" in data.get("deployment_windows_history", {}):
-                    dep.windows_history = data["deployment_windows_history"][d["deployment_id"]]
-                dep.criticality = dep.get_criticality_on_day(highest_day)
-                dep.windows = dep.get_windows_on_day(highest_day)
-                STATE["deployments"][d["deployment_id"]] = dep
-
-            STATE["feed_token"] = data["feed_token"]
-            STATE["scanner_token"] = data["scanner_token"]
-            STATE["ops_token"] = data["ops_token"]
-            STATE["releases"] = {
-                f"{r['package']}:{r['version']}": Release(r["package"], Version.parse(r["version"]), r["day"])
-                for r in data["releases"]
-            }
-            STATE["advisories"] = {}
-            for a in data["advisories"]:
-                ranges = [Range.from_dict(r) for r in a["ranges"]]
-                if any(r is None for r in ranges):
-                    return self.fail(422, "validation_failed")
-                adv = Advisory(
-                    advisory_id=a["advisory_id"],
-                    package=a["package"],
-                    ranges=ranges,
-                    severity=a["severity"],
-                    likelihood=a["likelihood"],
-                    published_day=a["published_day"],
-                    exploited_day=a.get("exploited_day"),
-                )
-                STATE["advisories"][adv.advisory_id] = adv
-
-            STATE["exposures"] = {}
-            for e in data.get("exposures", []):
-                dep_id = e["deployment_id"]
-                if dep_id not in STATE["exposures"]:
-                    STATE["exposures"][dep_id] = {}
-                exp = Exposure(
-                    deployment_id=e["deployment_id"],
-                    advisory_id=e["advisory_id"],
-                    package=e["package"],
-                    version=Version.parse(e["version"]),
-                    opened_day=e["opened_day"],
-                    fix_by=e["fix_by"],
-                    exploited=e["exploited"],
-                    overdue=e["overdue"],
-                )
-                STATE["exposures"][dep_id][e["advisory_id"]] = exp
-
-            STATE["plans"] = {
-                p["day"]: Plan(p["day"], p["slots"], p["upgrades"])
-                for p in data["plans"]
-            }
-            STATE["highest_day"] = data["highest_day"]
-            STATE["idempotency_keys"] = {}
-            for caller, keys in data.get("idempotency_keys", {}).items():
-                STATE["idempotency_keys"][caller] = {}
-                for k in keys:
-                    STATE["idempotency_keys"][caller][k["key"]] = {
-                        "path": k["path"],
-                        "body": k["body"],
-                        "response": k["response"],
-                    }
-            STATE["all_tokens_ever"] = set(data.get("all_tokens_ever", []))
-
-            update_deployments_for_day(STATE["highest_day"])
-        except Exception:
-            return self.fail(422, "validation_failed")
-
-        return self.send_json(204, None)
-
-    def handle_tokens(self):
-        caller_info = self.require_token(["ops"])
-        if not caller_info:
-            return
-        caller, _ = caller_info
-
-        data = self.body()
-        if data is None:
-            return self.fail(422, "validation_failed")
-
-        if "day" not in data or not isinstance(data["day"], int) or data["day"] < 0:
-            return self.fail(422, "validation_failed")
-        day = data["day"]
-
-        if not self.check_stale_time(day):
-            return
-
-        repeated = self.check_idempotency_key(caller, "/tokens", data)
-        if repeated is not None:
-            return self.send_json(repeated["status"], repeated["body"])
-
-        role_keys = ["role", "feed", "scanner"]
-        role_count = sum(1 for k in role_keys if k in data)
-        has_team_id = "team_id" in data
-
-        if role_count == 0 and not has_team_id:
-            return self.fail(422, "validation_failed")
-        if role_count > 1:
-            return self.fail(422, "validation_failed")
-
-        new_token = data.get("token")
-        if not new_token or not isinstance(new_token, str):
-            return self.fail(422, "validation_failed")
-
-        if new_token in STATE["all_tokens_ever"]:
-            return self.fail(409, "token_taken")
-
-        target = None
-        team_id = None
-        if "role" in data:
-            role = data["role"]
-            if role not in ["feed", "scanner", "team"]:
-                return self.fail(422, "validation_failed")
-            if role == "feed":
-                target = "feed"
-                STATE["feed_token"] = new_token
-            elif role == "scanner":
-                target = "scanner"
-                STATE["scanner_token"] = new_token
-            else:
-                if not has_team_id:
-                    return self.fail(422, "validation_failed")
-                team_id = data["team_id"]
-                if team_id not in STATE["teams"]:
-                    return self.fail(404, "not_found")
-                target = f"team:{team_id}"
-                STATE["teams"][team_id].token = new_token
-        elif "feed" in data:
-            target = "feed"
-            STATE["feed_token"] = new_token
-        elif "scanner" in data:
-            target = "scanner"
-            STATE["scanner_token"] = new_token
-        else:
-            team_id = data["team_id"]
-            if team_id not in STATE["teams"]:
-                return self.fail(404, "not_found")
-            target = f"team:{team_id}"
-            STATE["teams"][team_id].token = new_token
-
-        STATE["all_tokens_ever"].add(new_token)
-        STATE["highest_day"] = max(STATE["highest_day"], day)
-        update_deployments_for_day(STATE["highest_day"])
-
-        response = {"token": {"team_id": team_id, "day": day}}
-        store_idempotency(caller, self.headers.get("Idempotency-Key", ""), "/tokens", data, {"status": 200, "body": response})
-        save_state()
-        return self.send_json(200, response)
-
-    def handle_releases(self):
-        caller_info = self.require_token(["feed"])
-        if not caller_info:
-            return
-        caller, _ = caller_info
-
-        data = self.body()
-        if data is None:
-            return self.fail(422, "validation_failed")
-
-        required = ["package", "version", "day"]
-        if not all(k in data for k in required) or any(k not in required for k in data):
-            return self.fail(422, "validation_failed")
-
-        package = data["package"]
-        version_str = data["version"]
-        day = data["day"]
-
-        if not isinstance(package, str) or not validate_package_name(package):
-            return self.fail(422, "validation_failed")
-        if not isinstance(version_str, str):
-            return self.fail(422, "validation_failed")
-        version = Version.parse(version_str)
-        if version is None:
-            return self.fail(422, "validation_failed")
-        if not isinstance(day, int) or day < 0:
-            return self.fail(422, "validation_failed")
-
-        if not self.check_stale_time(day):
-            return
-
-        repeated = self.check_idempotency_key(caller, "/releases", data)
-        if repeated is not None:
-            return self.send_json(repeated["status"], repeated["body"])
-
-        key = f"{package}:{version_str}"
-        if key in STATE["releases"]:
-            return self.fail(409, "already_released")
-
-        release = Release(package, version, day)
-        STATE["releases"][key] = release
-        if package not in STATE["releases_by_package"]:
-            STATE["releases_by_package"][package] = []
-        STATE["releases_by_package"][package].append(release)
-        STATE["releases_by_package"][package].sort(key=lambda r: r.version)
-        STATE["highest_day"] = max(STATE["highest_day"], day)
-        update_deployments_for_day(STATE["highest_day"])
-
-        response = {"release": release.to_dict()}
-        store_idempotency(caller, self.headers.get("Idempotency-Key", ""), "/releases", data, {"status": 201, "body": response})
-        save_state()
-        return self.send_json(201, response)
-
-    def handle_advisories(self):
-        caller_info = self.require_token(["feed"])
-        if not caller_info:
-            return
-        caller, _ = caller_info
-
-        data = self.body()
-        if data is None:
-            return self.fail(422, "validation_failed")
-
-        required = ["advisory_id", "package", "ranges", "severity", "likelihood", "day"]
-        if not all(k in data for k in required) or any(k not in required for k in data):
-            return self.fail(422, "validation_failed")
-
-        advisory_id = data["advisory_id"]
-        package = data["package"]
-        ranges_data = data["ranges"]
-        severity = data["severity"]
-        likelihood = data["likelihood"]
-        day = data["day"]
-
-        if not isinstance(advisory_id, str) or not validate_id(advisory_id):
-            return self.fail(422, "validation_failed")
-        if not isinstance(package, str) or not validate_package_name(package):
-            return self.fail(422, "validation_failed")
-        if not isinstance(ranges_data, list) or not (1 <= len(ranges_data) <= 10):
-            return self.fail(422, "validation_failed")
-        if not isinstance(severity, int) or not (0 <= severity <= 100):
-            return self.fail(422, "validation_failed")
-        if not isinstance(likelihood, int) or not (0 <= likelihood <= 1000):
-            return self.fail(422, "validation_failed")
-        if not isinstance(day, int) or day < 0:
-            return self.fail(422, "validation_failed")
-
-        ranges = []
-        for r in ranges_data:
-            if not isinstance(r, dict):
-                return self.fail(422, "validation_failed")
-            range_obj = Range.from_dict(r)
-            if range_obj is None:
-                return self.fail(422, "validation_failed")
-            ranges.append(range_obj)
-
-        if not self.check_stale_time(day):
-            return
-
-        repeated = self.check_idempotency_key(caller, "/advisories", data)
-        if repeated is not None:
-            return self.send_json(repeated["status"], repeated["body"])
-
-        if advisory_id in STATE["advisories"]:
-            return self.fail(409, "already_exists")
-
-        advisory = Advisory(
-            advisory_id=advisory_id,
-            package=package,
-            ranges=ranges,
-            severity=severity,
-            likelihood=likelihood,
-            published_day=day,
-        )
-        STATE["advisories"][advisory_id] = advisory
-        STATE["highest_day"] = max(STATE["highest_day"], day)
-        update_deployments_for_day(STATE["highest_day"])
-
-        update_all_exposures(day)
-
-        response = {"advisory": advisory.to_dict()}
-        store_idempotency(caller, self.headers.get("Idempotency-Key", ""), "/advisories", data, {"status": 201, "body": response})
-        save_state()
-        return self.send_json(201, response)
-
-    def handle_advisory_exploited(self, advisory_id: str):
-        caller_info = self.require_token(["feed"])
-        if not caller_info:
-            return
-        caller, _ = caller_info
-
-        if advisory_id not in STATE["advisories"]:
-            return self.fail(404, "not_found")
-
-        data = self.body()
-        if data is None:
-            return self.fail(422, "validation_failed")
-
-        if "day" not in data or not isinstance(data["day"], int) or data["day"] < 0:
-            return self.fail(422, "validation_failed")
-        if any(k != "day" for k in data):
-            return self.fail(422, "validation_failed")
-        day = data["day"]
-
-        if not self.check_stale_time(day):
-            return
-
-        repeated = self.check_idempotency_key(caller, f"/advisories/{advisory_id}/exploited", data)
-        if repeated is not None:
-            return self.send_json(repeated["status"], repeated["body"])
-
-        advisory = STATE["advisories"][advisory_id]
-        if advisory.exploited_day is not None:
-            return self.fail(409, "already_exploited")
-
-        advisory.exploited_day = day
-        STATE["highest_day"] = max(STATE["highest_day"], day)
-        update_deployments_for_day(STATE["highest_day"])
-
-        update_all_exposures(day)
-
-        response = {"advisory": advisory.to_dict()}
-        store_idempotency(caller, self.headers.get("Idempotency-Key", ""), f"/advisories/{advisory_id}/exploited", data, {"status": 200, "body": response})
-        save_state()
-        return self.send_json(200, response)
-
-    def handle_advisory_get(self, advisory_id: str):
-        caller_info = self.require_token(["ops"])
-        if not caller_info:
-            return
-
-        if advisory_id not in STATE["advisories"]:
-            return self.fail(404, "not_found")
-
-        advisory = STATE["advisories"][advisory_id]
-        return self.send_json(200, {"advisory": advisory.to_dict()})
-
-    def handle_scan(self, deployment_id: str):
-        caller_info = self.require_token(["scanner"])
-        if not caller_info:
-            return
-        caller, _ = caller_info
-
-        if deployment_id not in STATE["deployments"]:
-            return self.fail(404, "not_found")
-
-        data = self.body()
-        if data is None:
-            return self.fail(422, "validation_failed")
-
-        required = ["day", "packages"]
-        if not all(k in data for k in required) or any(k not in required for k in data):
-            return self.fail(422, "validation_failed")
-
-        day = data["day"]
-        packages_data = data["packages"]
-
-        if not isinstance(day, int) or day < 0:
-            return self.fail(422, "validation_failed")
-        if not isinstance(packages_data, list):
-            return self.fail(422, "validation_failed")
-
-        seen_packages = set()
-        packages = {}
-        for p in packages_data:
-            if not isinstance(p, dict) or "package" not in p or "version" not in p:
-                return self.fail(422, "validation_failed")
-            pkg = p["package"]
-            ver_str = p["version"]
-            if pkg in seen_packages:
-                return self.fail(422, "validation_failed")
-            seen_packages.add(pkg)
-            if not isinstance(pkg, str) or not validate_package_name(pkg):
-                return self.fail(422, "validation_failed")
-            if not isinstance(ver_str, str):
-                return self.fail(422, "validation_failed")
-            version = Version.parse(ver_str)
-            if version is None:
-                return self.fail(422, "validation_failed")
-            key = f"{pkg}:{ver_str}"
-            if key not in STATE["releases"]:
-                return self.fail(409, "unknown_release")
-            packages[pkg] = version
-
-        if not self.check_stale_time(day):
-            return
-
-        repeated = self.check_idempotency_key(caller, f"/deployments/{deployment_id}/scans", data)
-        if repeated is not None:
-            return self.send_json(repeated["status"], repeated["body"])
-
-        deployment = STATE["deployments"][deployment_id]
-        deployment.packages = packages
-        deployment.last_scan_day = day
-        STATE["highest_day"] = max(STATE["highest_day"], day)
-        update_deployments_for_day(STATE["highest_day"])
-
-        update_exposures_for_deployment(deployment, day)
-
-        response = {"deployment": deployment.to_dict(day)}
-        store_idempotency(caller, self.headers.get("Idempotency-Key", ""), f"/deployments/{deployment_id}/scans", data, {"status": 200, "body": response})
-        save_state()
-        return self.send_json(200, response)
-
-    def handle_deployment_get(self, deployment_id: str):
-        caller_info = self.require_token(["ops", "team"])
-        if not caller_info:
-            return
-        caller, _ = caller_info
-
-        if deployment_id not in STATE["deployments"]:
-            return self.fail(404, "not_found")
-
-        deployment = STATE["deployments"][deployment_id]
-        if caller.startswith("team:") and caller.split(":")[1] != deployment.team_id:
-            return self.fail(404, "not_found")
-
-        return self.send_json(200, {"deployment": deployment.to_dict()})
-
-    def handle_deployment_changes(self, deployment_id: str):
-        caller_info = self.require_token(["ops"])
-        if not caller_info:
-            return
-        caller, _ = caller_info
-
-        if deployment_id not in STATE["deployments"]:
-            return self.fail(404, "not_found")
-
-        data = self.body()
-        if data is None:
-            return self.fail(422, "validation_failed")
-
-        if "day" not in data or not isinstance(data["day"], int) or data["day"] < 0:
-            return self.fail(422, "validation_failed")
-        if not ("criticality" in data or "windows" in data):
-            return self.fail(422, "validation_failed")
-        if any(k not in ["day", "criticality", "windows"] for k in data):
-            return self.fail(422, "validation_failed")
-
-        day = data["day"]
-
-        if "criticality" in data:
-            crit = data["criticality"]
-            if not isinstance(crit, int) or not (1 <= crit <= 5):
-                return self.fail(422, "validation_failed")
-
-        if "windows" in data:
-            windows = data["windows"]
-            if not isinstance(windows, list) or len(windows) == 0 or len(windows) != len(set(windows)):
-                return self.fail(422, "validation_failed")
-            if not all(isinstance(w, int) and 0 <= w <= 6 for w in windows):
-                return self.fail(422, "validation_failed")
-
-        if not self.check_stale_time(day):
-            return
-
-        repeated = self.check_idempotency_key(caller, f"/deployments/{deployment_id}/changes", data)
-        if repeated is not None:
-            return self.send_json(repeated["status"], repeated["body"])
-
-        deployment = STATE["deployments"][deployment_id]
-
-        if "criticality" in data:
-            deployment.criticality = data["criticality"]
-            deployment.criticality_history.append((day, deployment.criticality))
-
-        if "windows" in data:
-            deployment.windows = data["windows"]
-            deployment.windows_history.append((day, deployment.windows.copy()))
-
-        STATE["highest_day"] = max(STATE["highest_day"], day)
-        update_deployments_for_day(STATE["highest_day"])
-
-        response = {"deployment": deployment.to_dict(day)}
-        store_idempotency(caller, self.headers.get("Idempotency-Key", ""), f"/deployments/{deployment_id}/changes", data, {"status": 200, "body": response})
-        save_state()
-        return self.send_json(200, response)
-
-    def handle_exposures(self, query: dict):
-        update_all_exposures(STATE["highest_day"])
-        caller_info = self.require_token(["ops", "team"])
-        if not caller_info:
-            return
-        caller, _ = caller_info
-
-        deployment_id_filter = query.get("deployment_id", [None])[0]
-        limit_str = query.get("limit", ["100"])[0]
-        after_str = query.get("after", [None])[0]
-
-        try:
-            limit = int(limit_str)
-        except ValueError:
-            return self.fail(422, "validation_failed")
-        if not (1 <= limit <= 500):
-            return self.fail(422, "validation_failed")
-
-        after = None
-        if after_str:
-            parts = after_str.split("/")
-            if len(parts) != 2:
-                return self.fail(422, "validation_failed")
-            after = (parts[0], parts[1])
-
-        if deployment_id_filter:
-            if deployment_id_filter not in STATE["deployments"]:
-                return self.fail(404, "not_found")
-            if caller.startswith("team:") and caller.split(":")[1] != STATE["deployments"][deployment_id_filter].team_id:
-                return self.fail(404, "not_found")
-
-        all_exposures = []
-        for dep_id, exposures in STATE["exposures"].items():
-            if deployment_id_filter and dep_id != deployment_id_filter:
-                continue
-            if caller.startswith("team:") and STATE["deployments"][dep_id].team_id != caller.split(":")[1]:
-                continue
-            for exp in exposures.values():
-                all_exposures.append(exp)
-
-        all_exposures.sort(key=lambda e: e.sort_key())
-
-        if after:
-            filtered = []
-            found = False
-            for exp in all_exposures:
-                if found:
-                    filtered.append(exp)
-                elif exp.sort_key() == after:
-                    found = True
-            all_exposures = filtered
-
-        has_more = len(all_exposures) > limit
-        result = [e.to_dict() for e in all_exposures[:limit]]
-
-        return self.send_json(200, {"exposures": result, "has_more": has_more})
-
-    def handle_plans(self):
-        caller_info = self.require_token(["ops"])
-        if not caller_info:
-            return
-        caller, _ = caller_info
-
-        data = self.body()
-        if data is None:
-            return self.fail(422, "validation_failed")
-
-        required = ["day", "slots"]
-        if not all(k in data for k in required) or any(k not in required for k in data):
-            return self.fail(422, "validation_failed")
-
-        day = data["day"]
-        slots = data["slots"]
-
-        if not isinstance(day, int) or day < 0:
-            return self.fail(422, "validation_failed")
-        if not isinstance(slots, int) or not (0 <= slots <= 1000):
-            return self.fail(422, "validation_failed")
-
-        if not self.check_stale_time(day):
-            return
-
-        update_all_exposures(STATE["highest_day"])
-
-        repeated = self.check_idempotency_key(caller, "/plans", data)
-        if repeated is not None:
-            return self.send_json(repeated["status"], repeated["body"])
-
-        if day in STATE["plans"]:
-            return self.fail(409, "already_planned")
-
-        upgrades = []
-        used_dep_pkg = set()
-
-        # For each deployment/package, find the best upgrade version that closes the most total weight
-        dep_pkg_options = {}  # (dep_id, pkg) -> list of (version, total_weight_closed, [advisory_ids])
-
-        for dep_id, exposures in STATE["exposures"].items():
-            deployment = STATE["deployments"][dep_id]
-            if not deployment.is_in_window(day):
-                continue
-
-            # Group exposures by package
-            pkg_exposures = {}
-            for exp in exposures.values():
-                advisory = STATE["advisories"][exp.advisory_id]
-                if advisory.package not in pkg_exposures:
-                    pkg_exposures[advisory.package] = []
-                pkg_exposures[advisory.package].append((exp, advisory))
-
-            for pkg, exp_adv_list in pkg_exposures.items():
-                current_version = None
-                # All exposures for this package should have the same current version
-                for exp, _ in exp_adv_list:
-                    current_version = exp.version
-                    break
-
-                pkg_releases = STATE["releases_by_package"].get(pkg, [])
-                # Binary search for first release > current_version
-                lo, hi = 0, len(pkg_releases)
-                while lo < hi:
-                    mid = (lo + hi) // 2
-                    if pkg_releases[mid].version <= current_version:
-                        lo = mid + 1
-                    else:
-                        hi = mid
-
-                # For each candidate release version, compute total weight of exposures it would close
-                version_options = []
-                for r in pkg_releases[lo:]:
-                    closed_weight = 0
-                    closed_adv_ids = []
-                    for exp, advisory in exp_adv_list:
-                        if not advisory.contains_version(r.version):
-                            weight = self.compute_weight(deployment, advisory, day)
-                            closed_weight += weight
-                            closed_adv_ids.append(advisory.advisory_id)
-                    if closed_weight > 0:
-                        version_options.append((r.version, closed_weight, closed_adv_ids))
-
-                if version_options:
-                    # Pick version that maximizes closed weight; tie-break by older version
-                    version_options.sort(key=lambda x: (-x[1], x[0]))
-                    best_version, best_weight, best_adv_ids = version_options[0]
-                    dep_pkg_options[(dep_id, pkg)] = (best_version, best_weight, best_adv_ids)
-
-        # Sort deployment/packages by best weight (highest first), then dep_id, then pkg
-        sorted_options = sorted(
-            dep_pkg_options.items(),
-            key=lambda x: (-x[1][1], x[0][0], x[0][1])
-        )
-
-        for (dep_id, pkg), (version, weight, adv_ids) in sorted_options:
-            if len(upgrades) >= slots:
-                break
-            upgrades.append({"deployment_id": dep_id, "package": pkg, "version": str(version)})
-
-        plan = Plan(day, slots, upgrades)
-        STATE["plans"][day] = plan
-        STATE["highest_day"] = max(STATE["highest_day"], day)
-        update_deployments_for_day(STATE["highest_day"])
-
-        response = {"plan": plan.to_dict()}
-        store_idempotency(caller, self.headers.get("Idempotency-Key", ""), "/plans", data, {"status": 201, "body": response})
-        save_state()
-        return self.send_json(201, response)
-
-    def compute_weight(self, deployment: Deployment, advisory: Advisory, day: int) -> int:
-        criticality = deployment.get_criticality_on_day(day)
-        exploited = advisory.exploited_day is not None and advisory.exploited_day <= day
-        fix_by = compute_fix_by(0, advisory.severity)
-        for exp in STATE["exposures"].get(deployment.deployment_id, {}).values():
-            if exp.advisory_id == advisory.advisory_id:
-                fix_by = exp.fix_by
-                break
-        overdue = day > fix_by
-        weight = criticality * advisory.severity
-        if exploited:
-            weight *= 10
-        if overdue:
-            weight *= 5
-        return weight
-
-    def handle_summary(self):
-        update_all_exposures(STATE["highest_day"])
-        caller_info = self.require_token(["ops"])
-        if not caller_info:
-            return
-
-        day = STATE["highest_day"]
-        open_exposures = 0
-        overdue = 0
-        exploited_open = 0
-        risk = 0
-
-        for dep_id, exposures in STATE["exposures"].items():
-            deployment = STATE["deployments"][dep_id]
-            for exp in exposures.values():
-                open_exposures += 1
-                if exp.overdue:
-                    overdue += 1
-                if exp.exploited:
-                    exploited_open += 1
-                advisory = STATE["advisories"][exp.advisory_id]
-                risk += self.compute_weight(deployment, advisory, day)
-
-        response = {
-            "day": day,
-            "open_exposures": open_exposures,
-            "overdue": overdue,
-            "exploited_open": exploited_open,
-            "risk": risk,
-        }
-        return self.send_json(200, response)
+def serialize_deployment(dep_id):
+    dep = find_deployment(dep_id)
+    crit, wins = effective(dep_id, state["highest_day"])
+    scan = state["scans"].get(dep_id)
+    packages = []
+    if scan:
+        packages = sorted([(p["package"], p["version"]) for p in scan["packages"]])
+    return {
+        "deployment_id": dep_id,
+        "team_id": dep["team_id"],
+        "criticality": crit,
+        "windows": list(wins),
+        "packages": [{"package": p, "version": v} for p, v in packages],
+        "last_scan_day": scan["last_scan_day"] if scan else None,
+    }
 
 
 class Server(ThreadingHTTPServer):
@@ -1370,10 +1200,10 @@ class Server(ThreadingHTTPServer):
     daemon_threads = True
 
 
-def main() -> None:
+def main():
     load_state()
     port = int(os.environ.get("PORT", "8080"))
-    print(f"exposure service listening on 0.0.0.0:{port}", flush=True)
+    print("exposure listening on 0.0.0.0:%d" % port, flush=True)
     Server(("0.0.0.0", port), Handler).serve_forever()
 
 
