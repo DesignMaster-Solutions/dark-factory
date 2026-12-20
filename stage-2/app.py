@@ -226,18 +226,18 @@ def new_state():
         "scans": {},
         "open_exposures": {},
         "plans": {},
-        "idempotency": {},
         "all_tokens": [],
         "freezes": {},
     }
 
 
 state = new_state()
+idempotency = {}
 state_lock = threading.Lock()
 
 
 def load_state():
-    global state
+    global state, idempotency
     if os.path.exists(STATE_PATH):
         try:
             with open(STATE_PATH, "r") as f:
@@ -246,44 +246,42 @@ def load_state():
             state = new_state()
     else:
         state = new_state()
+    idem_path = STATE_PATH + ".idem"
+    if os.path.exists(idem_path):
+        try:
+            with open(idem_path, "r") as f:
+                idempotency = json.load(f)
+        except Exception:
+            idempotency = {}
+    else:
+        idempotency = {}
 
 
-def _do_save_state():
+def _do_persist():
     tmp = STATE_PATH + ".tmp"
     with open(tmp, "w") as f:
         json.dump(encode_state(state), f)
     os.replace(tmp, STATE_PATH)
 
 
-_save_counter = 0
-_dirty = False
+def _do_save_idem():
+    tmp = STATE_PATH + ".idem.tmp"
+    with open(tmp, "w") as f:
+        json.dump(idempotency, f)
+    os.replace(tmp, STATE_PATH + ".idem")
 
 
-def save_state():
-    global _save_counter, _dirty
-    _dirty = True
-    _save_counter += 1
-    if _save_counter >= 20:
-        _save_counter = 0
-        _dirty = False
-        _do_save_state()
+def persist():
+    _do_persist()
 
 
-def flush_state():
-    global _save_counter, _dirty
-    if _dirty:
-        _do_save_state()
-        _dirty = False
-        _save_counter = 0
+def save_idem():
+    _do_save_idem()
 
 
-import threading as _threading
-
-
-def _periodic_flush():
-    while True:
-        _threading.Event().wait(5.0)
-        flush_state()
+def persist():
+    _do_persist()
+    _do_save_idem()
 
 
 def encode_vkey(vkey):
@@ -333,7 +331,7 @@ def encode_state(s):
         "ops_token": s["ops_token"], "tokens": s["tokens"], "kinds": s["kinds"],
         "releases": rel, "yanks": yanks, "advisories": advs,
         "scans": scans, "open_exposures": s["open_exposures"],
-        "plans": s["plans"], "idempotency": s["idempotency"],
+        "plans": s["plans"],
         "all_tokens": s["all_tokens"], "freezes": s["freezes"],
     }
 
@@ -374,7 +372,7 @@ def decode_state(s):
         "ops_token": s["ops_token"], "tokens": s["tokens"], "kinds": s["kinds"],
         "releases": rel, "yanks": yanks, "advisories": advs,
         "scans": scans, "open_exposures": s["open_exposures"],
-        "plans": s["plans"], "idempotency": s["idempotency"],
+        "plans": s["plans"],
         "all_tokens": s["all_tokens"], "freezes": s["freezes"],
     }
 
@@ -521,7 +519,7 @@ def require_int(value, lo, hi):
 
 # ---------- idempotency ----------
 def idem_check(caller, key, path, body_raw):
-    by_key = state["idempotency"].setdefault(caller, {})
+    by_key = idempotency.setdefault(caller, {})
     entry = by_key.get(key)
     if entry is not None:
         if entry["path"] == path and entry["body"] == body_raw.decode("latin-1"):
@@ -531,7 +529,7 @@ def idem_check(caller, key, path, body_raw):
 
 
 def idem_store(caller, key, path, body_raw, status, response):
-    state["idempotency"].setdefault(caller, {})[key] = {
+    idempotency.setdefault(caller, {})[key] = {
         "path": path,
         "body": body_raw.decode("latin-1"),
         "status": status,
@@ -877,17 +875,19 @@ class Handler(BaseHTTPRequestHandler):
             "scans": {},
             "open_exposures": {},
             "plans": {},
-            "idempotency": {},
             "all_tokens": list(all_tokens),
             "freezes": {},
         })
-        _do_save_state()
+        idempotency.clear()
+        persist()
         self.send_json(204, None)
 
     # ---------- export / import ----------
 
     def export_(self):
-        self.send_json(200, encode_state(state))
+        doc = encode_state(state)
+        doc["idempotency"] = idempotency
+        self.send_json(200, doc)
 
     def import_(self):
         raw = self.get_body()
@@ -910,7 +910,7 @@ class Handler(BaseHTTPRequestHandler):
         required = {"version", "highest_day", "teams", "deployments", "changes",
                     "feed_token", "scanner_token", "ops_token", "tokens", "kinds",
                     "releases", "yanks", "advisories", "scans", "open_exposures",
-                    "plans", "idempotency", "all_tokens", "freezes"}
+                    "plans", "all_tokens", "freezes"}
         if not required.issubset(decoded.keys()):
             self.fail(422, "validation_failed")
             return
@@ -922,9 +922,15 @@ class Handler(BaseHTTPRequestHandler):
             if e not in rel or not isinstance(rel[e], dict):
                 self.fail(422, "validation_failed")
                 return
+        idem = body.get("idempotency")
+        if not isinstance(idem, dict):
+            self.fail(422, "validation_failed")
+            return
         state.clear()
         state.update(decoded)
-        _do_save_state()
+        idempotency.clear()
+        idempotency.update(idem)
+        persist()
         self.send_json(204, None)
 
     def import_stage1(self, body):
@@ -1026,11 +1032,12 @@ class Handler(BaseHTTPRequestHandler):
             "scans": new_scans,
             "open_exposures": new_open_exposures,
             "plans": new_plans,
-            "idempotency": body["idempotency"],
             "all_tokens": body["all_tokens"],
             "freezes": {},
         })
-        save_state()
+        idempotency.clear()
+        idempotency.update(body["idempotency"])
+        persist()
         self.send_json(204, None)
 
     # ---------- tokens ----------
@@ -1088,7 +1095,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if day < state["highest_day"]:
             idem_store(caller, key, path, raw, 409, {"error": {"code": "stale_time", "message": "stale_time"}})
-            save_state()
+            persist()
             self.send_json(409, {"error": {"code": "stale_time", "message": "stale_time"}})
             return
         kind, cid = recipient
@@ -1105,7 +1112,7 @@ class Handler(BaseHTTPRequestHandler):
         if day > state["highest_day"]:
             state["highest_day"] = day
         idem_store(caller, key, path, raw, 200, {"token": {"team_id": cid, "day": day}})
-        save_state()
+        persist()
         self.send_json(200, {"token": {"team_id": cid, "day": day}})
 
     # ---------- releases ----------
@@ -1147,13 +1154,13 @@ class Handler(BaseHTTPRequestHandler):
             return
         if day < state["highest_day"]:
             idem_store(caller, key, path, raw, 409, {"error": {"code": "stale_time", "message": "stale_time"}})
-            save_state()
+            persist()
             self.send_json(409, {"error": {"code": "stale_time", "message": "stale_time"}})
             return
         pkg_rel = state["releases"].setdefault(ecosystem, {}).setdefault(package, {})
         if vkey in pkg_rel:
             idem_store(caller, key, path, raw, 409, {"error": {"code": "already_released", "message": "already_released"}})
-            save_state()
+            persist()
             self.send_json(409, {"error": {"code": "already_released", "message": "already_released"}})
             return
         pkg_rel[vkey] = {"ecosystem": ecosystem, "package": package, "text": version,
@@ -1162,7 +1169,7 @@ class Handler(BaseHTTPRequestHandler):
             state["highest_day"] = day
         info = pkg_rel[vkey]
         idem_store(caller, key, path, raw, 201, {"release": serialize_release(info)})
-        save_state()
+        persist()
         self.send_json(201, {"release": serialize_release(info)})
 
     # ---------- advisories ----------
@@ -1233,12 +1240,12 @@ class Handler(BaseHTTPRequestHandler):
             return
         if day < state["highest_day"]:
             idem_store(caller, key, path, raw, 409, {"error": {"code": "stale_time", "message": "stale_time"}})
-            save_state()
+            persist()
             self.send_json(409, {"error": {"code": "stale_time", "message": "stale_time"}})
             return
         if advisory_id in state["advisories"]:
             idem_store(caller, key, path, raw, 409, {"error": {"code": "already_exists", "message": "already_exists"}})
-            save_state()
+            persist()
             self.send_json(409, {"error": {"code": "already_exists", "message": "already_exists"}})
             return
         state["advisories"][advisory_id] = {
@@ -1252,7 +1259,7 @@ class Handler(BaseHTTPRequestHandler):
             state["highest_day"] = day
         adv = state["advisories"][advisory_id]
         idem_store(caller, key, path, raw, 201, {"advisory": serialize_advisory(adv)})
-        save_state()
+        persist()
         self.send_json(201, {"advisory": serialize_advisory(adv)})
 
     def advisories_exploited_endpoint(self, caller, advisory_id):
@@ -1284,20 +1291,20 @@ class Handler(BaseHTTPRequestHandler):
             return
         if day < state["highest_day"]:
             idem_store(caller, key, path, raw, 409, {"error": {"code": "stale_time", "message": "stale_time"}})
-            save_state()
+            persist()
             self.send_json(409, {"error": {"code": "stale_time", "message": "stale_time"}})
             return
         adv = state["advisories"][advisory_id]
         if adv["exploited_day"] is not None:
             idem_store(caller, key, path, raw, 409, {"error": {"code": "already_exploited", "message": "already_exploited"}})
-            save_state()
+            persist()
             self.send_json(409, {"error": {"code": "already_exploited", "message": "already_exploited"}})
             return
         adv["exploited_day"] = day
         if day > state["highest_day"]:
             state["highest_day"] = day
         idem_store(caller, key, path, raw, 200, {"advisory": serialize_advisory(adv)})
-        save_state()
+        persist()
         self.send_json(200, {"advisory": serialize_advisory(adv)})
 
     def advisories_get_endpoint(self, advisory_id):
@@ -1371,7 +1378,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if day < state["highest_day"]:
             idem_store(caller, key, path, raw, 409, {"error": {"code": "stale_time", "message": "stale_time"}})
-            save_state()
+            persist()
             self.send_json(409, {"error": {"code": "stale_time", "message": "stale_time"}})
             return
         state["scans"][dep_id] = {"packages": parsed, "last_scan_day": day}
@@ -1379,7 +1386,7 @@ class Handler(BaseHTTPRequestHandler):
         if day > state["highest_day"]:
             state["highest_day"] = day
         idem_store(caller, key, path, raw, 200, {"deployment": serialize_deployment(dep_id)})
-        save_state()
+        persist()
         self.send_json(200, {"deployment": serialize_deployment(dep_id)})
 
     # ---------- deployments get ----------
@@ -1446,7 +1453,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if day < state["highest_day"]:
             idem_store(caller, key, path, raw, 409, {"error": {"code": "stale_time", "message": "stale_time"}})
-            save_state()
+            persist()
             self.send_json(409, {"error": {"code": "stale_time", "message": "stale_time"}})
             return
         ch = {"day": day}
@@ -1458,7 +1465,7 @@ class Handler(BaseHTTPRequestHandler):
         if day > state["highest_day"]:
             state["highest_day"] = day
         idem_store(caller, key, path, raw, 200, {"deployment": serialize_deployment(dep_id)})
-        save_state()
+        persist()
         self.send_json(200, {"deployment": serialize_deployment(dep_id)})
 
     # ---------- yanks ----------
@@ -1500,19 +1507,19 @@ class Handler(BaseHTTPRequestHandler):
             return
         if day < state["highest_day"]:
             idem_store(caller, key, path, raw, 409, {"error": {"code": "stale_time", "message": "stale_time"}})
-            save_state()
+            persist()
             self.send_json(409, {"error": {"code": "stale_time", "message": "stale_time"}})
             return
         pkg_rel = state["releases"].get(ecosystem, {}).get(package, {})
         if vkey not in pkg_rel:
             idem_store(caller, key, path, raw, 409, {"error": {"code": "unknown_release", "message": "unknown_release"}})
-            save_state()
+            persist()
             self.send_json(409, {"error": {"code": "unknown_release", "message": "unknown_release"}})
             return
         yank_key = (ecosystem, package, vkey)
         if yank_key in state["yanks"]:
             idem_store(caller, key, path, raw, 409, {"error": {"code": "already_yanked", "message": "already_yanked"}})
-            save_state()
+            persist()
             self.send_json(409, {"error": {"code": "already_yanked", "message": "already_yanked"}})
             return
         state["yanks"][yank_key] = day
@@ -1522,7 +1529,7 @@ class Handler(BaseHTTPRequestHandler):
         info = pkg_rel[vkey]
         idem_store(caller, key, path, raw, 200, {"yank": {"ecosystem": ecosystem, "package": package,
                                                               "version": info["text"], "day": day}})
-        save_state()
+        persist()
         self.send_json(200, {"yank": {"ecosystem": ecosystem, "package": package,
                                       "version": info["text"], "day": day}})
 
@@ -1578,7 +1585,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if day < state["highest_day"]:
             idem_store(caller, key, path, raw, 409, {"error": {"code": "stale_time", "message": "stale_time"}})
-            save_state()
+            persist()
             self.send_json(409, {"error": {"code": "stale_time", "message": "stale_time"}})
             return
         fr = {"deployment_id": dep_id, "from": from_day, "until": until_day, "day": day}
@@ -1586,7 +1593,7 @@ class Handler(BaseHTTPRequestHandler):
         if day > state["highest_day"]:
             state["highest_day"] = day
         idem_store(caller, key, path, raw, 201, {"freeze": fr})
-        save_state()
+        persist()
         self.send_json(201, {"freeze": fr})
 
     # ---------- plans ----------
@@ -1619,13 +1626,13 @@ class Handler(BaseHTTPRequestHandler):
             return
         if day < state["highest_day"]:
             idem_store(caller, key, path, raw, 409, {"error": {"code": "stale_time", "message": "stale_time"}})
-            save_state()
+            persist()
             self.send_json(409, {"error": {"code": "stale_time", "message": "stale_time"}})
             return
         dkey = str(day)
         if dkey in state["plans"]:
             idem_store(caller, key, path, raw, 409, {"error": {"code": "already_planned", "message": "already_planned"}})
-            save_state()
+            persist()
             self.send_json(409, {"error": {"code": "already_planned", "message": "already_planned"}})
             return
         upgrades = self.compute_plan(day, slots)
@@ -1633,7 +1640,7 @@ class Handler(BaseHTTPRequestHandler):
         if day > state["highest_day"]:
             state["highest_day"] = day
         idem_store(caller, key, path, raw, 201, {"plan": {"day": day, "slots": slots, "upgrades": upgrades}})
-        save_state()
+        persist()
         self.send_json(201, {"plan": {"day": day, "slots": slots, "upgrades": upgrades}})
 
     def compute_plan(self, day, slots):
@@ -2070,8 +2077,6 @@ class Server(ThreadingHTTPServer):
 
 def main():
     load_state()
-    _t = _threading.Thread(target=_periodic_flush, daemon=True)
-    _t.start()
     port = int(os.environ.get("PORT", "8080"))
     print("exposure listening on 0.0.0.0:%d" % port, flush=True)
     Server(("0.0.0.0", port), Handler).serve_forever()
