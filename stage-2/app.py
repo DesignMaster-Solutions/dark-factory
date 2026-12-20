@@ -1883,49 +1883,58 @@ select { padding: 6px 10px; font-size: 14px; }
   function api(path){
     return fetch(path, {headers: {'Authorization': 'Bearer ' + tokenInput.value}});
   }
+  function loadSummary(){
+    return api('/summary').then(function(r){
+      if (r.status !== 200){ return null; }
+      return r.json();
+    }).catch(function(){ return null; });
+  }
+  function loadExposures(){
+    var eco = ecoSel.value;
+    var expUrl = '/exposures' + (eco ? '?ecosystem=' + encodeURIComponent(eco) : '');
+    return api(expUrl).then(function(r){
+      if (r.status !== 200){ return null; }
+      return r.json();
+    }).catch(function(){ return null; });
+  }
   function render(){
     hideFleet();
     var token = tokenInput.value;
     if (!token){ return; }
-    var eco = ecoSel.value;
-    var expUrl = '/exposures' + (eco ? '?ecosystem=' + encodeURIComponent(eco) : '');
-    Promise.all([api('/summary'), api(expUrl)]).then(function(resps){
-      if (resps[0].status !== 200 || resps[1].status !== 200){
-        showError(); return;
+    Promise.all([loadSummary(), loadExposures()]).then(function(results){
+      var sum = results[0];
+      var exps = results[1];
+      if (sum){
+        summaryEls.day.textContent = sum.day;
+        summaryEls['open-exposures'].textContent = sum.open_exposures;
+        summaryEls.overdue.textContent = sum.overdue;
+        summaryEls['exploited-open'].textContent = sum.exploited_open;
+        summaryEls.risk.textContent = sum.risk;
       }
-      return Promise.all([resps[0].json(), resps[1].json()]);
-    }).then(function(d){
-      if (!d) return;
-      var sum = d[0]; var exps = d[1];
-      summaryEls.day.textContent = sum.day;
-      summaryEls['open-exposures'].textContent = sum.open_exposures;
-      summaryEls.overdue.textContent = sum.overdue;
-      summaryEls['exploited-open'].textContent = sum.exploited_open;
-      summaryEls.risk.textContent = sum.risk;
-      var list = exps.exposures.slice(0, 50);
-      if (list.length === 0){
-        exposuresDiv.innerHTML = '<div class="empty">No exposures.</div>';
-      } else {
-        list.forEach(function(e){
-          var row = document.createElement('div');
-          row.className = 'row';
-          row.setAttribute('data-testid', 'exposure-' + e.deployment_id + '/' + e.advisory_id);
-          var stateClass = e.exploited ? 'exploited' : (e.overdue ? 'overdue' : 'open');
-          var stateText = e.exploited ? 'exploited' : (e.overdue ? 'overdue' : 'open');
-          row.innerHTML =
-            '<div class="pkg" data-testid="exposure-' + e.deployment_id + '/' + e.advisory_id + '-package">' +
-            e.ecosystem + ' ' + e.package + '</div>' +
-            '<div class="version" data-testid="exposure-' + e.deployment_id + '/' + e.advisory_id + '-version">' +
-            e.version + '</div>' +
-            '<div class="due" data-testid="exposure-' + e.deployment_id + '/' + e.advisory_id + '-due">' +
-            e.fix_by + '</div>' +
-            '<div class="state ' + stateClass + '" data-testid="exposure-' + e.deployment_id + '/' + e.advisory_id + '-state">' +
-            stateText + '</div>';
-          exposuresDiv.appendChild(row);
-        });
+      if (exps){
+        var list = exps.exposures.slice(0, 50);
+        if (list.length === 0){
+          exposuresDiv.innerHTML = '<div class="empty">No exposures.</div>';
+        } else {
+          list.forEach(function(e){
+            var row = document.createElement('div');
+            row.className = 'row';
+            row.setAttribute('data-testid', 'exposure-' + e.deployment_id + '/' + e.advisory_id);
+            var stateClass = e.exploited ? 'exploited' : (e.overdue ? 'overdue' : 'open');
+            var stateText = e.exploited ? 'exploited' : (e.overdue ? 'overdue' : 'open');
+            row.innerHTML =
+              '<div class="pkg" data-testid="exposure-' + e.deployment_id + '/' + e.advisory_id + '-package">' +
+              e.ecosystem + ' ' + e.package + '</div>' +
+              '<div class="version" data-testid="exposure-' + e.deployment_id + '/' + e.advisory_id + '-version">' +
+              e.version + '</div>' +
+              '<div class="due" data-testid="exposure-' + e.deployment_id + '/' + e.advisory_id + '-due">' +
+              e.fix_by + '</div>' +
+              '<div class="state ' + stateClass + '" data-testid="exposure-' + e.deployment_id + '/' + e.advisory_id + '-state">' +
+              stateText + '</div>';
+            exposuresDiv.appendChild(row);
+          });
+        }
       }
-    }).catch(function(){
-      showError();
     });
   }
   openBtn.addEventListener('click', render);
