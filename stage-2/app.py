@@ -882,7 +882,11 @@ class Handler(BaseHTTPRequestHandler):
             "freezes": {},
         })
         _do_save_state()
-        self.send_json(204, None)    def export_(self):
+        self.send_json(204, None)
+
+    # ---------- export / import ----------
+
+    def export_(self):
         self.send_json(200, encode_state(state))
 
     def import_(self):
