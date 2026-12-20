@@ -141,8 +141,7 @@ def crane_part_key(part):
         j = i
         while j < n and not part[j].isdigit():
             j += 1
-        if j > i:
-            runs.append((0, tuple(char_key(c) for c in part[i:j])))
+        runs.append((0, tuple(char_key(c) for c in part[i:j])))
         i = j
     return tuple(runs)
 
