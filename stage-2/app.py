@@ -248,11 +248,42 @@ def load_state():
         state = new_state()
 
 
-def save_state():
+def _do_save_state():
     tmp = STATE_PATH + ".tmp"
     with open(tmp, "w") as f:
         json.dump(encode_state(state), f)
     os.replace(tmp, STATE_PATH)
+
+
+_save_counter = 0
+_dirty = False
+
+
+def save_state():
+    global _save_counter, _dirty
+    _dirty = True
+    _save_counter += 1
+    if _save_counter >= 20:
+        _save_counter = 0
+        _dirty = False
+        _do_save_state()
+
+
+def flush_state():
+    global _save_counter, _dirty
+    if _dirty:
+        _do_save_state()
+        _dirty = False
+        _save_counter = 0
+
+
+import threading as _threading
+
+
+def _periodic_flush():
+    while True:
+        _threading.Event().wait(5.0)
+        flush_state()
 
 
 def encode_vkey(vkey):
@@ -850,11 +881,8 @@ class Handler(BaseHTTPRequestHandler):
             "all_tokens": list(all_tokens),
             "freezes": {},
         })
-        save_state()
-        self.send_json(204, None)
-
-    # ---------- export / import ----------
-    def export_(self):
+        _do_save_state()
+        self.send_json(204, None)    def export_(self):
         self.send_json(200, encode_state(state))
 
     def import_(self):
@@ -892,7 +920,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
         state.clear()
         state.update(decoded)
-        save_state()
+        _do_save_state()
         self.send_json(204, None)
 
     def import_stage1(self, body):
@@ -2038,6 +2066,8 @@ class Server(ThreadingHTTPServer):
 
 def main():
     load_state()
+    _t = _threading.Thread(target=_periodic_flush, daemon=True)
+    _t.start()
     port = int(os.environ.get("PORT", "8080"))
     print("exposure listening on 0.0.0.0:%d" % port, flush=True)
     Server(("0.0.0.0", port), Handler).serve_forever()
