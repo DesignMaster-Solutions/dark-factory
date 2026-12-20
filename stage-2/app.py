@@ -637,10 +637,6 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(200, None)
             return
 
-        if method == "GET" and path == "/dashboard":
-            self.send_raw(200, DASHBOARD_HTML.encode("utf-8"), "text/html; charset=utf-8")
-            return
-
         if path.startswith("/_test/"):
             self._test_route(method, path)
             return
@@ -659,6 +655,11 @@ class Handler(BaseHTTPRequestHandler):
             self.fail(404, "not_found")
 
     def _authed_route(self, method, path):
+        # ---- dashboard ----
+        if method == "GET" and path == "/dashboard":
+            self.dashboard_endpoint()
+            return
+
         caller, kind = self.authenticate()
         if caller is None:
             self.fail(401, "unauthenticated")
@@ -1798,6 +1799,103 @@ class Handler(BaseHTTPRequestHandler):
             "exploited_open": exploited_open, "risk": risk,
         })
 
+    def dashboard_endpoint(self):
+        qs = parse_qs(urlparse(self.path).query)
+        token_param = qs.get("token", [None])[0]
+        ecosystem_param = qs.get("ecosystem", [None])[0]
+        if ecosystem_param is not None and ecosystem_param not in ECOSYSTEM_SET:
+            ecosystem_param = None
+
+        day_val = "-"; open_val = "-"; overdue_val = "-"; exploited_val = "-"; risk_val = "-"
+        exposures_html = '<div class="empty">No exposures.</div>'
+
+        if token_param and token_param == state.get("ops_token"):
+            day = state["highest_day"]
+            open_exps = list(state["open_exposures"].values())
+            open_count = len(open_exps)
+            overdue = 0; exploited_open = 0; risk = 0
+            for exp in open_exps:
+                adv = state["advisories"].get(exp["advisory_id"])
+                if adv is None:
+                    continue
+                if ecosystem_param is not None and exp["ecosystem"] != ecosystem_param:
+                    continue
+                crit, _ = effective(exp["deployment_id"], day)
+                w = exposure_weight(exp, adv, day, crit)
+                risk += w
+                if day > exp["fix_by"]:
+                    overdue += 1
+                if adv.get("exploited_day") is not None:
+                    exploited_open += 1
+            day_val = str(day)
+            open_val = str(open_count)
+            overdue_val = str(overdue)
+            exploited_val = str(exploited_open)
+            risk_val = str(risk)
+
+            rows = []
+            for exp in sorted(open_exps, key=lambda e: (e["deployment_id"], e["advisory_id"])):
+                if ecosystem_param is not None and exp["ecosystem"] != ecosystem_param:
+                    continue
+                adv = state["advisories"].get(exp["advisory_id"])
+                exploited = adv is not None and adv.get("exploited_day") is not None
+                overdue_e = day > exp["fix_by"]
+                stateClass = "exploited" if exploited else ("overdue" if overdue_e else "open")
+                stateText = "exploited" if exploited else ("overdue" if overdue_e else "open")
+                rows.append(
+                    '<div class="row" data-testid="exposure-%s/%s">'
+                    '<div class="pkg" data-testid="exposure-%s/%s-package">%s %s</div>'
+                    '<div class="version" data-testid="exposure-%s/%s-version">%s</div>'
+                    '<div class="due" data-testid="exposure-%s/%s-due">%s</div>'
+                    '<div class="state %s" data-testid="exposure-%s/%s-state">%s</div>'
+                    '</div>' % (
+                        exp["deployment_id"], exp["advisory_id"],
+                        exp["deployment_id"], exp["advisory_id"],
+                        exp["ecosystem"], exp["package"],
+                        exp["deployment_id"], exp["advisory_id"],
+                        exp["version"],
+                        exp["deployment_id"], exp["advisory_id"],
+                        exp["fix_by"],
+                        stateClass,
+                        exp["deployment_id"], exp["advisory_id"],
+                        stateText,
+                    )
+                )
+            exposures_html = ''.join(rows[:50]) if rows else '<div class="empty">No exposures.</div>'
+
+        html = DASHBOARD_HTML
+        html = html.replace(
+            '<div class="val" data-testid="summary-day">-</div>',
+            '<div class="val" data-testid="summary-day">%s</div>' % day_val,
+        )
+        html = html.replace(
+            '<div class="val" data-testid="summary-open-exposures">-</div>',
+            '<div class="val" data-testid="summary-open-exposures">%s</div>' % open_val,
+        )
+        html = html.replace(
+            '<div class="val" data-testid="summary-overdue">-</div>',
+            '<div class="val" data-testid="summary-overdue">%s</div>' % overdue_val,
+        )
+        html = html.replace(
+            '<div class="val" data-testid="summary-exploited-open">-</div>',
+            '<div class="val" data-testid="summary-exploited-open">%s</div>' % exploited_val,
+        )
+        html = html.replace(
+            '<div class="val" data-testid="summary-risk">-</div>',
+            '<div class="val" data-testid="summary-risk">%s</div>' % risk_val,
+        )
+        html = html.replace(
+            '<div id="exposures" data-testid="exposures"></div>',
+            '<div id="exposures" data-testid="exposures">%s</div>' % exposures_html,
+        )
+        # Pre-fill token input if provided
+        if token_param:
+            html = html.replace(
+                '<input type="text" data-testid="dashboard-token" placeholder="ops token">',
+                '<input type="text" data-testid="dashboard-token" placeholder="ops token" value="%s">' % token_param,
+            )
+        self.send_raw(200, html.encode("utf-8"), "text/html; charset=utf-8")
+
     def do_GET(self):
         self.route("GET")
 
@@ -1897,53 +1995,40 @@ select { padding: 6px 10px; font-size: 14px; }
       return r.json();
     }).catch(function(){ return null; });
   }
+  function nav(token, eco){
+    var url = '/dashboard';
+    var params = [];
+    if (token) params.push('token=' + encodeURIComponent(token));
+    if (eco) params.push('ecosystem=' + encodeURIComponent(eco));
+    if (params.length) url += '?' + params.join('&');
+    window.location.href = url;
+  }
   function render(){
     hideFleet();
     var token = tokenInput.value;
     if (!token){ return; }
-    Promise.all([loadSummary(), loadExposures()]).then(function(results){
-      var sum = results[0];
-      var exps = results[1];
-      if (sum){
-        summaryEls.day.textContent = sum.day;
-        summaryEls['open-exposures'].textContent = sum.open_exposures;
-        summaryEls.overdue.textContent = sum.overdue;
-        summaryEls['exploited-open'].textContent = sum.exploited_open;
-        summaryEls.risk.textContent = sum.risk;
-      }
-      if (exps){
-        var list = exps.exposures.slice(0, 50);
-        if (list.length === 0){
-          exposuresDiv.innerHTML = '<div class="empty">No exposures.</div>';
-        } else {
-          list.forEach(function(e){
-            var row = document.createElement('div');
-            row.className = 'row';
-            row.setAttribute('data-testid', 'exposure-' + e.deployment_id + '/' + e.advisory_id);
-            var stateClass = e.exploited ? 'exploited' : (e.overdue ? 'overdue' : 'open');
-            var stateText = e.exploited ? 'exploited' : (e.overdue ? 'overdue' : 'open');
-            row.innerHTML =
-              '<div class="pkg" data-testid="exposure-' + e.deployment_id + '/' + e.advisory_id + '-package">' +
-              e.ecosystem + ' ' + e.package + '</div>' +
-              '<div class="version" data-testid="exposure-' + e.deployment_id + '/' + e.advisory_id + '-version">' +
-              e.version + '</div>' +
-              '<div class="due" data-testid="exposure-' + e.deployment_id + '/' + e.advisory_id + '-due">' +
-              e.fix_by + '</div>' +
-              '<div class="state ' + stateClass + '" data-testid="exposure-' + e.deployment_id + '/' + e.advisory_id + '-state">' +
-              stateText + '</div>';
-            exposuresDiv.appendChild(row);
-          });
-        }
-      }
-    });
+    var eco = ecoSel.value;
+    nav(token, eco);
   }
+  (function(){
+    var qs = (window.location.search || '').slice(1);
+    var params = {};
+    qs.split('&').forEach(function(p){
+      var kv = p.split('=');
+      if (kv.length === 2) params[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1]);
+    });
+    if (params.token) tokenInput.value = params.token;
+  })();
   openBtn.addEventListener('click', render);
   refreshBtn.addEventListener('click', render);
-  ecoSel.addEventListener('change', render);
+  ecoSel.addEventListener('change', function(){
+    nav(tokenInput.value, ecoSel.value);
+  });
 })();
 </script>
 </html>
 """
+
 
 
 class Server(ThreadingHTTPServer):
