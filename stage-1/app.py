@@ -1178,6 +1178,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def serialize_deployment(dep_id):
     dep = find_deployment(dep_id)
+    crit, wins = effective(dep_id, state["highest_day"])
     scan = state["scans"].get(dep_id)
     packages = []
     if scan:
@@ -1185,8 +1186,8 @@ def serialize_deployment(dep_id):
     return {
         "deployment_id": dep_id,
         "team_id": dep["team_id"],
-        "criticality": dep["criticality"],
-        "windows": list(dep["windows"]),
+        "criticality": crit,
+        "windows": list(wins),
         "packages": [{"package": p, "version": v} for p, v in packages],
         "last_scan_day": scan["last_scan_day"] if scan else None,
     }
