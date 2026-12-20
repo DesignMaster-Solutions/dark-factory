@@ -233,11 +233,12 @@ def new_state():
 
 state = new_state()
 idempotency = {}
+_idem_written = set()
 state_lock = threading.Lock()
 
 
 def load_state():
-    global state, idempotency
+    global state, idempotency, _idem_written
     if os.path.exists(STATE_PATH):
         try:
             with open(STATE_PATH, "r") as f:
@@ -247,14 +248,28 @@ def load_state():
     else:
         state = new_state()
     idem_path = STATE_PATH + ".idem"
+    idempotency = {}
+    _idem_written = set()
     if os.path.exists(idem_path):
         try:
             with open(idem_path, "r") as f:
-                idempotency = json.load(f)
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    entry = json.loads(line)
+                    caller = entry["caller"]
+                    key = entry["key"]
+                    idempotency.setdefault(caller, {})[key] = {
+                        "path": entry["path"],
+                        "body": entry["body"],
+                        "status": entry["status"],
+                        "response": entry["response"],
+                    }
+                    _idem_written.add((caller, key))
         except Exception:
             idempotency = {}
-    else:
-        idempotency = {}
+            _idem_written = set()
 
 
 def _do_persist():
@@ -264,24 +279,42 @@ def _do_persist():
     os.replace(tmp, STATE_PATH)
 
 
-def _do_save_idem():
-    tmp = STATE_PATH + ".idem.tmp"
-    with open(tmp, "w") as f:
-        json.dump(idempotency, f)
-    os.replace(tmp, STATE_PATH + ".idem")
+_idem_file = None
+
+
+def _idem_path():
+    return STATE_PATH + ".idem"
+
+
+def _append_idem(caller, key, path, body, status, response):
+    global _idem_file
+    if (caller, key) in _idem_written:
+        return
+    _idem_written.add((caller, key))
+    if _idem_file is None:
+        _idem_file = open(_idem_path(), "a")
+    record = json.dumps({
+        "caller": caller, "key": key, "path": path,
+        "body": body, "status": status, "response": response,
+    })
+    _idem_file.write(record + "\n")
+    _idem_file.flush()
 
 
 def persist():
     _do_persist()
 
 
-def save_idem():
-    _do_save_idem()
-
-
-def persist():
-    _do_persist()
-    _do_save_idem()
+def _reset_idem_file():
+    global _idem_written, _idem_file
+    if _idem_file is not None:
+        _idem_file.close()
+        _idem_file = None
+    try:
+        os.remove(_idem_path())
+    except OSError:
+        pass
+    _idem_written = set()
 
 
 def encode_vkey(vkey):
@@ -529,12 +562,14 @@ def idem_check(caller, key, path, body_raw):
 
 
 def idem_store(caller, key, path, body_raw, status, response):
+    body_str = body_raw.decode("latin-1")
     idempotency.setdefault(caller, {})[key] = {
         "path": path,
-        "body": body_raw.decode("latin-1"),
+        "body": body_str,
         "status": status,
         "response": response,
     }
+    _append_idem(caller, key, path, body_str, status, response)
 
 
 def idem_respond(caller, key, path, raw):
@@ -879,6 +914,7 @@ class Handler(BaseHTTPRequestHandler):
             "freezes": {},
         })
         idempotency.clear()
+        _reset_idem_file()
         persist()
         self.send_json(204, None)
 
@@ -930,6 +966,7 @@ class Handler(BaseHTTPRequestHandler):
         state.update(decoded)
         idempotency.clear()
         idempotency.update(idem)
+        _reset_idem_file()
         persist()
         self.send_json(204, None)
 
@@ -1037,6 +1074,7 @@ class Handler(BaseHTTPRequestHandler):
         })
         idempotency.clear()
         idempotency.update(body["idempotency"])
+        _reset_idem_file()
         persist()
         self.send_json(204, None)
 
