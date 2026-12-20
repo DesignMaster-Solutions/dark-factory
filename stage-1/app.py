@@ -160,9 +160,9 @@ def refresh_exposures_for_deployment(dep_id, day):
             del state["open_exposures"][k]
     for adv_id, pkg in candidates.items():
         k = dep_id + SEP + adv_id
+        v = parse_version(runs[pkg])
+        adv = state["advisories"][adv_id]
         if k not in state["open_exposures"]:
-            v = parse_version(runs[pkg])
-            adv = state["advisories"][adv_id]
             fix_by = compute_fix_by(adv["severity"], day)
             state["open_exposures"][k] = {
                 "deployment_id": dep_id,
@@ -172,6 +172,8 @@ def refresh_exposures_for_deployment(dep_id, day):
                 "opened_day": day,
                 "fix_by": fix_by,
             }
+        else:
+            state["open_exposures"][k]["version"] = version_str(v)
 
 
 def refresh_exposures_for_advisory(adv_id, day):
