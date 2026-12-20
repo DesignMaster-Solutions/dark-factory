@@ -41,11 +41,11 @@ SLIDES = [
       "9 Dec: 4 fresh rooms, each on its own Docker daemon: 2 of the first 3 closed; the stall was traced "
       "and fixed, and the 4th room closed with both gates green",
       "To try your own team, follow band/SETUP.md in the repository. Run zsh band/new_run.sh --check to validate the configuration offline before opening a room."]),
-    ("Official task", "Exposure, 17 Dec 2026. Watch the BAND room at https://youtu.be/CmYg3BL5skg",
-     ["Stage 1 passed in 3 h 31 min (run 15, commit 944a532): loss 56.5% of the starting policy, ceiling 75%, check exit 0. Stage 2 did not pass.",
+    ("Official task", "Exposure, 20 Dec 2026. Watch the BAND rooms at https://youtu.be/SOt6Dv6fY_w",
+     ["Run 28, one room per stage: stage 1 passed in 53 min (c5eb374, loss 56.2%), stage 2 in 1 h 51 min after three BLOCKED verdicts (3739d8c, loss 63.6%, ceiling 75%). Stage 3 did not pass.",
       "Run 10 passed the sample in 17 min but reported the wrong opening day in all three quarters. Checker now plays the quarters and rejects that result.",
-      "OpenCode ran poolside/laguna-xs-2.1 for Planner and nvidia/nemotron-3-ultra-550b-a55b for Builder and Checker.",
-      "Cost of the passing room: 1,522,653 input and 127,768 output tokens (20 events), NVIDIA API Catalog free endpoint, US$0 in model charges."]),
+      "OpenCode ran poolside/laguna-xs-2.1 for Planner and nvidia/nemotron-3.5-super-vl-120b-a12b for Builder and Checker.",
+      "Cost of the two passing rooms: 1,644,644 input and 293,733 output tokens (32 events), NVIDIA API Catalog free endpoint, US$0 in model charges."]),
 ]
 
 
