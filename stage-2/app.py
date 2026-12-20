@@ -157,7 +157,7 @@ def parse_crane(text):
         return None
     upstream = m.group(0)
     text = text[m.end():]
-    revision = 0
+    revision = crane_part_key("0")
     if text:
         if not text.startswith("-"):
             return None
