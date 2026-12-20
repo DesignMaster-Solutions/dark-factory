@@ -1,0 +1,30 @@
+Checking revision: ee024f90330a2e5539c3b7b7a58501fbf305edb8
+highest contiguous stage: 0
+claimed stage: none (a suite passed under 50% of its checks)
+resp = <Response [501 Not Implemented]>, expected = 201
+AssertionError: expected 201, got 501. POST /releases -> 501 '{"error": {"code": "not_implemented", "message": "not_implemented"}}'
+resp = <Response [501 Not Implemented]>, expected = 201
+AssertionError: expected 201, got 501. POST /releases -> 501 '{"error": {"code": "not_implemented", "message": "not_implemented"}}'
+resp = <Response [501 Not Implemented]>, expected = 201
+AssertionError: expected 201, got 501. POST /releases -> 501 '{"error": {"code": "not_implemented", "message": "not_implemented"}}'
+Request: assert_status(fleet.team("t1").get("/deployments/d1"), 200)
+resp = <Response [501 Not Implemented]>, expected = 200
+AssertionError: expected 200, got 501. GET /deployments/d1 -> 501 '{"error": {"code": "not_implemented", "message": "not_implemented"}}'
+Request: got = assert_status(post(fleet.ops, "/deployments/d1/changes",
+resp = <Response [501 Not Implemented]>, expected = 200
+AssertionError: expected 200, got 501. POST /deployments/d1/changes -> 501 '{"error": {"code": "not_implemented", "message": "not_implemented"}}'
+Request: assert_status(post(fleet.ops, "/tokens", {"role": "feed", "token": "feed-2", "day": 0}),
+resp = <Response [501 Not Implemented]>, expected = 200
+AssertionError: expected 200, got 501. POST /tokens -> 501 '{"error": {"code": "not_implemented", "message": "not_implemented"}}'
+Request: self.send("/releases", self.feed, release, 201)
+Request: raise WorldError(f"day {self.day}: POST {path} {body} answered {status}: "
+world_1.WorldError: day 0: POST /releases {'package': 'libz', 'version': '1.0.0', 'day': 0} answered 501: {'error': {'code': 'not_implemented', 'message': 'not_implemented'}}
+FAILED AssertionError: expected 201, got 501. POST /releases -> 501 '{"error": {"code": "not_implemented", "message"...
+FAILED AssertionError: expected 201, got 501. POST /releases -> 501 '{"error": {"code": "not_implemented...
+FAILED AssertionError: expected 201, got 501. POST /releases -> 501 '{"error": {"code": "not_implemented", "message": "no...
+FAILED AssertionError: expected 200, got 501. GET /deployments/d1 -> 501 '{"error": {"code": "not_implem...
+FAILED AssertionError: expected 200, got 501. POST /deployments/d1/changes -> 501 '{"error": {"co...
+FAILED AssertionError: expected 200, got 501. POST /tokens -> 501 '{"error": {"code": "not_implemented", "mess...
+FAILED world_1.WorldError: day 0: POST /releases {'package': 'libz', 'version': '1.0.0', 'day': 0} answered 501: {'er...
+7 failed, 1 passed, 2 warnings in 0.42s
+Check exit: 1

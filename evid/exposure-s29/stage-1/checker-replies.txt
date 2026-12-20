@@ -1,0 +1,3 @@
+2026-12-20 18:14:59 [INFO] df.route: checker reply before review rules: "I'll verify the stage-1 readiness item. Let me inspect the repository first, then run the check.\n\nThe builder has already committed stage-1. Let me inspect the stage-1 contents and the offline.sh script, then run the check.\n\nThe builder committed stage-1 and reports PASSED. I'm the Checker, so I nee"
+2026-12-20 18:15:15 [INFO] df.route: checker reply before review rules: 'PASSED'
+2026-12-20 18:15:26 [INFO] df.route: checker reply before review rules: 'PASSES'
