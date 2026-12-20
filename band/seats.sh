@@ -1,16 +1,17 @@
 #!/bin/zsh
 # Start the three seats: one `opencode serve` per seat on a shared workspace, one BAND agent each.
-# usage: [DF_ROOM=<room>] seats.sh <workspace> <logdir> [seats-only]   (DF_ROOM: answer only that room) keys: Clauditor vault band:df-<seat>, env:NVIDIA_API_KEY (free API Catalog)
+# usage: [DF_ROOM=<room>] seats.sh <workspace> <logdir> [seats-only]   (DF_ROOM: answer only that room) keys: DF_BAND_CONFIG and NVIDIA_API_KEY (SETUP.md), or Clauditor vault
 # stop: kill $(cat <logdir>/pids)   (only the processes this script started)
 set -eu
 W=${1:A}; L=${2:A}; ONLY=${3:-}; D=${0:A:h}; mkdir -p $W $L
 H=$(mktemp -d)  # clean HOME: the machine-wide OpenCode AGENTS.md must not leak into the seats (measured 5 Dec)
 mkdir -p $H/.config/opencode/plugin; cp $D/bash_timeout.js $H/.config/opencode/plugin/; unset XDG_CONFIG_HOME
-export NVIDIA_API_KEY=${NVIDIA_API_KEY:-$(cld vault get env:NVIDIA_API_KEY)} OPENCODE_DISABLE_CLAUDE_CODE=1
-C=$(mktemp -d)/agent_config.yaml; : > $C; chmod 600 $C
-for s in planner builder checker; do
-  printf 'df_%s:\n  agent_id: "%s"\n  api_key: "%s"\n' $s "$(cld vault get band:df-$s --field username)" "$(cld vault get band:df-$s)" >> $C
-done
+if (( ! ${+DF_BAND_CONFIG} )); then
+  export NVIDIA_API_KEY=${NVIDIA_API_KEY:-$(cld vault get env:NVIDIA_API_KEY)}
+fi
+export OPENCODE_DISABLE_CLAUDE_CODE=1
+C=$(mktemp -d)/agent_config.yaml
+DF_WS="$W" python3 "$D/team_config.py" "$C"
 [[ -f $W/opencode.json ]] || python3 "$D/models_config.py" "$D/../mandates" > "$W/opencode.json"
 p=4096
 for s in planner builder checker; do
@@ -25,7 +26,7 @@ for s in planner builder checker; do
   fi
   O=$H/opencode-$s.json
   case $s in planner) echo '{"permission":{"edit":"deny","bash":"deny","task":"deny"}}' ;; checker|builder) python3 "$D/checker_config.py" "$s" ;; esac > $O
-  if [[ -z $ONLY ]]; then cd $W; HOME=$H OPENCODE_CONFIG=$O nohup opencode serve --hostname=127.0.0.1 --port=$p > $L/opencode-$s.log 2>&1 & echo $! >> $L/pids; fi
+  if [[ -z $ONLY ]]; then cd $W; HOME=$H OPENCODE_CONFIG=$O nohup env -u DF_BAND_CONFIG opencode serve --hostname=127.0.0.1 --port=$p > $L/opencode-$s.log 2>&1 & echo $! >> $L/pids; fi
   until curl -s -m 2 -o /dev/null http://127.0.0.1:$p/ || (( SECONDS > 60 )); do sleep 1; done  # seat needs its server up
   cd $D; nohup uv run python seat.py $s $p $W $C --daemon > $L/seat-$s.log 2>&1 & echo $! >> $L/pids
   p=$((p+1))

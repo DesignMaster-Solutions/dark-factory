@@ -1,6 +1,6 @@
 """One Dark Factory seat as its own BAND participant: OpenCode (open-weight model) behind OpencodeAdapter.
 usage: uv run python seat.py <planner|builder|checker> <opencode port> <workspace> <agent_config.yaml>
-The config file holds the agent id and key (from the Clauditor vault) and must live OUTSIDE the workspace,
+The config file holds the agent id and key (see SETUP.md) and must live OUTSIDE the workspace,
 or OpenCode could read the key and post it to the room (BAND docs, OpenCode page, warning)."""
 import asyncio
 import os

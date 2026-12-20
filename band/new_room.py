@@ -7,18 +7,12 @@ Prints the room id.
 usage: uv run python new_room.py
 """
 import asyncio
-import subprocess
 
 from band.config.settings import DEFAULT_REST_URL
 from band.platform.link import AsyncRestClient
 from band.runtime.tools.human import HumanTools
 
-SEATS = ("planner", "builder", "checker")
-
-
-def vault(name, field=None):
-    cmd = ["cld", "vault", "get", name] + (["--field", field] if field else [])
-    return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
+from team_config import SEATS, vault
 
 
 def person():

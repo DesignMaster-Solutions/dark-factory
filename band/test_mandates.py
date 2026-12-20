@@ -41,7 +41,8 @@ class MandateTests(unittest.TestCase):
                                    for role, row in participants().items()))
             for role, row in participants().items():
                 with self.subTest(role=role), patch.object(Agent, "from_config") as start, \
-                        patch("band.configure_logging"), patch.object(sys, "argv", [
+                        patch("new_room.vault", return_value="fixture-checker"), patch("band.configure_logging"), \
+                        patch.object(sys, "argv", [
                             "seat.py", role, "4096", str(workspace), str(cfg)]):
                     start.return_value.run = AsyncMock()
                     runpy.run_path(str(ROOT / "band/seat.py"))

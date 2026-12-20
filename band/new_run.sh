@@ -5,6 +5,12 @@
 # result: <dir>/run-<stage>/ per room, <dir>/meta.txt and <dir>/result.txt at the end (evid/watch-run.sh <dir>)
 set -eu
 D=${0:A:h}
+# Other teams can bring their own identities without Clauditor. See band/SETUP.md.
+if [[ ${1:-} == --help ]]; then cat "$D/SETUP.md"; exit 0; fi
+if [[ ${1:-} == --check ]]; then exec python3 "$D/team_config.py" --check; fi
+if (( ${+DF_BAND_CONFIG} )) && [[ ${DF_LOOP:-} != 1 ]]; then
+  DF_WS="${1:A}/result" python3 "$D/team_config.py" --check >&2
+fi
 if [[ ${DF_LOOP:-} != 1 ]]; then
   X=${1:A}; MAX=${2:-28800}  # run 12 first kept every rule when its 4 h were over
   export DF_KIT=${DF_KIT:A} DF_TRACK DF_WS=$X/result DF_QUARTERS=${D:h}/gate/quarters.py DF_LOOP=1
