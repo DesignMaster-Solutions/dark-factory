@@ -566,6 +566,16 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def send_raw(self, status, body_bytes, content_type):
+        body = b"" if body_bytes is None else body_bytes
+        self.send_response(status)
+        if body:
+            self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if body:
+            self.wfile.write(body)
+
     def send_json(self, status, payload, content_type="application/json; charset=utf-8"):
         body = b"" if payload is None else json.dumps(payload).encode()
         self.send_response(status)
@@ -628,7 +638,7 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if method == "GET" and path == "/dashboard":
-            self.send_json(200, DASHBOARD_HTML, "text/html; charset=utf-8")
+            self.send_raw(200, DASHBOARD_HTML.encode("utf-8"), "text/html; charset=utf-8")
             return
 
         if path.startswith("/_test/"):
