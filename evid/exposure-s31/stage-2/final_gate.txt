@@ -1,0 +1,11 @@
+Checking revision: 13a0696768417a20af6f9a0d52ed15991e11339f
+highest contiguous stage: 2
+claimed stage: 2 on the shipped checks
+QUARTER 1 kept every rule, loss 151560372 is 175.6% of the starting policy's 86292676, slowest answer 0.37 s
+QUARTER 2 kept every rule, loss 124729661 is 371.8% of the starting policy's 33545621, slowest answer 0.28 s
+QUARTER 3 kept every rule, loss 133359396 is 244.5% of the starting policy's 54541659, slowest answer 0.26 s
+QUARTER 1 started on stage 1 BROKEN: WorldError: POST /plans {'day': 29, 'slots': 36} repeated with its key answered (201, {'plan': {'day': 29, 'slots': 36, 'upgrades': [{'deployment_id': 'd181', 'package': 'lib007', 'version': '2.1.5', 'ecosystem': 'plain'}, {'deployment_id': 'd086', 'package': 'lib007', 'version': '2.1.5', 'ecosystem': 'plain'}, {'deployment_id': 'd199', 'package': 'lib007', 'version': '2.1.5', 'ecosystem': 'plain'}, {'deployment_id': 'd109', 'package': 'lib007', 'version': '2.1.5', 'ecosystem': 'plain'}, {'deployment_id': 'd014', 'package': 'lib023', 'version': '1.5.2', 'ecosystem': 'plain'}, {'deployment_id': 'd129', 'package': 'lib002', 'version': '2.0.5', 'ecosystem': 'plain'}, {'deployment_id': 'd152', 'package': 'lib002', 'version': '2.0.5', 'ecosystem': 'plain'}, {'deployment_id': 'd004', 'package': 'lib002', 'version': '2.0.5', 'ecosystem': 'plain'}, {'deployment_id': 'd136', 'package': 'lib002', 'version': '2.0.5', 'ecosystem': 'plain'}, {'deployment_id': 'd136', 'package': 'lib007', 'version': '2.1.5', 'ecosystem': 'plain'}, {'deployment_id': 'd076', 'package': 'lib002', 'version': '2.0.5', 'ecosystem': 'plain'}, {'deployment_id': 'd080', 'package': 'lib007', 'version': '2.1.5', 'ecosystem': 'plain'}, {'deployment_id': 'd108', 'package': 'lib007', 'version': '2.1.5', 'ecosystem': 'plain'}, {'deployment_id': 'd179', 'package': 'lib007', 'version': '2.1.5', 'ecosystem': 'plain'}, {'deployment_id': 'd019', 'package': 'lib001', 'version': '1.3.8', 'ecosystem': 'plain'}, {'deployment_id': 'd181', 'pa
+What the service was told about 528bb6427dc61666b1ccb5e6a53009cb in this quarter, in order:
+  POST /plans {"day": 29, "slots": 36}
+  (moved to stage 2 by export and import on day 30)
+Check exit: 1
