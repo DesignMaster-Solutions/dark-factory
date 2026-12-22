@@ -1,0 +1,18 @@
+Checking revision: e35d6411699f386d2b9e06a875471d581bd87f5a
+highest contiguous stage: 2
+claimed stage: 2 on the shipped checks
+QUARTER 1 BROKEN: WorldError: day 7: d095 is outside its windows
+What the service was told about 528bb6427dc61666b1ccb5e6a53009cb in this quarter, in order:
+  (the service was killed and started again on day 1)
+  POST /plans {"day": 7, "slots": 18}
+QUARTER 2 BROKEN: WorldError: day 3: d092 is outside its windows
+What the service was told about 9ac70b4d4d20e53ad815c2a41d51570e in this quarter, in order:
+  POST /plans {"day": 3, "slots": 18}
+QUARTER 3 BROKEN: WorldError: day 17: d041 is outside its windows
+What the service was told about 7a1f0a44b46e8b9cc497d03719e3fd1e in this quarter, in order:
+  POST /plans {"day": 17, "slots": 18}
+QUARTER 1 started on stage 1 BROKEN: WorldError: day 84: d128 is outside its windows
+What the service was told about 528bb6427dc61666b1ccb5e6a53009cb in this quarter, in order:
+  (moved to stage 2 by export and import on day 30)
+  POST /plans {"day": 84, "slots": 36}
+Check exit: 1
