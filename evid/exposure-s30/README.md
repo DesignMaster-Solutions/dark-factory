@@ -20,7 +20,7 @@ and in the stage 1 import its plans put a deployment outside its windows (`stage
 
 From about 21:53 the check could not reach Docker (`Cannot connect to the Docker daemon`, exit 3). Checker and Builder
 repeated the same BLOCKED and the same commit to each other until 22:40. When Docker answered again (23:46) the check
-measured the window failure, exit 1, three times, and the Builder answered each with the unchanged commit. The Planner
+measured the window failure again (exit 1), and the Builder answered each with the unchanged commit. The Planner
 closed the job at 01:18 after two replies without a verdict. What stopped Docker was not established.
 
 Room `c5c44250-f914-4a4e-8599-4425e133e29c`. Tokens (input / output): Planner 78,724 / 482 · Builder 2,071,936 / 240,170 ·
